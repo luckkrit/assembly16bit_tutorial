@@ -1,0 +1,19 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start assembly lab",
+            "type": "process",
+            "command": "make",
+            "args": ["start"],
+            "problemMatcher": []
+        },
+        {
+            "label": "Stop assembly lab",
+            "type": "process",
+            "command": "make",
+            "args": ["stop"],
+            "problemMatcher": []
+        }
+    ]
+}
