@@ -1,2 +1,14 @@
-
-nop                     ; Stop here and inspect AL
+; %include "examples/ex1.asm"
+; %include "examples/ex2.asm"
+; %include "examples/ex3.asm"
+; %include "examples/ex4.asm"
+; %include "examples/ex5.asm"
+; %include "examples/ex6.asm"
+; %include "examples/ex7.asm"
+; %include "examples/ex8.asm"
+; %include "examples/ex9.asm"
+; %include "examples/ex10.asm"
+; %include "examples/ex11.asm"
+; %include "examples/ex12.asm"
+; %include "examples/ex13.asm"
+%include "examples/ex14.asm"

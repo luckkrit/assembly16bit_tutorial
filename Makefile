@@ -2,7 +2,7 @@ SHELL := /bin/bash
 .PHONY: all start stop check
 all: build/disk.img
 
-build/lab.elf: boot.asm main.asm linker.ld
+build/lab.elf: boot.asm main.asm linker.ld $(wildcard examples/*.asm)
 	mkdir -p build
 	nasm -f elf32 -g -F dwarf boot.asm -o build/boot.o
 	ld -m elf_i386 -T linker.ld build/boot.o -o $@
