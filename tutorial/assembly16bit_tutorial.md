@@ -1,0 +1,704 @@
+---
+title: "Assembly 16-Bit Tutorial"
+format:
+  revealjs:
+    theme: dark
+    highlight-style: monokai
+    auto-animate-duration: 0.8
+    code-line-numbers: true
+    slide-number: true
+---
+
+### CPU Archictecture
+
+![](cpu_architecture.png)
+
+- CPU Lifecycle
+  1. Fetch อ่านคำสั่งจาก Memory
+  2. Decode ถอดรหัสคำสั่ง
+  3. Execute ประมวลผลคำสั่ง
+
+---
+
+### What is Register?
+
+- A register is a small, very fast storage cell inside the processor.
+- 8086 registers are 16 bits wide; four of them can also be split into two 8-bit halves.
+- The 8086 has 14 registers: 
+  - 4 general-purpose data registers, 
+  - 4 pointer/index registers, 
+  - 4 segment registers, the instruction pointer (IP) 
+  - and the FLAGS register.
+
+---
+
+### The 8086 Register Set
+
+![](8086_registers.png)
+
+---
+
+## Registers
+
+---
+
+### General-Purpose Registers
+
+:::{.notes}
+examples/ex1.asm
+:::
+
+```asm
+mov ax, 10
+mov bx, 0x0A
+mov cx, 0b00001010
+mov dx, 0Ah
+
+nop
+```
+
+
+| Register | Hexadecimal | Decimal |
+|---|---|---:|
+| AX | 000A | 10 |
+| BX | 000A | 10 |
+| CX | 000A | 10 |
+| DX | 000A | 10 |
+
+---
+
+### High and Low Registers
+
+
+:::{.notes}
+examples/ex2.asm
+:::
+
+```asm
+mov ax, 0x1234
+mov ah, 0xAB
+mov al, 0xCD
+
+mov bx, 0x5678
+mov bh, 0xEF
+mov bl, 0x01
+
+nop
+```
+
+---
+
+### High and Low Registers (cont.)
+
+| Instruction | AX | AH | AL | BX | BH | BL |
+|---|---|---|---|---|---|---|
+| `mov ax, 0x1234` | 1234 | 12 | 34 | 0000 | 00 | 00 |
+| `mov ah, 0xAB` | AB34 | AB | 34 | 0000 | 00 | 00 |
+| `mov al, 0xCD` | ABCD | AB | CD | 0000 | 00 | 00 |
+| `mov bx, 0x5678` | ABCD | AB | CD | 5678 | 56 | 78 |
+| `mov bh, 0xEF` | ABCD | AB | CD | EF78 | EF | 78 |
+| `mov bl, 0x01` | ABCD | AB | CD | EF01 | EF | 01 |
+
+---
+
+### Copy Register to Register
+
+:::{.notes}
+examples/ex3.asm
+:::
+
+```asm
+mov ax, 0x1234
+
+mov bx, ax
+mov cx, bx
+mov dx, cx
+
+mov ax, 0xFFFF
+
+```
+
+---
+
+### Copy Register to Register (cont.)
+
+| Instruction | AX | AH | AL | BX | BH | BL |
+|---|---|---|---|---|---|---|
+| `mov ax, 0x1234` | 1234 | 12 | 34 | 0000 | 00 | 00 |
+| `mov ah, 0xAB` | AB34 | AB | 34 | 0000 | 00 | 00 |
+| `mov al, 0xCD` | ABCD | AB | CD | 0000 | 00 | 00 |
+| `mov bx, 0x5678` | ABCD | AB | CD | 5678 | 56 | 78 |
+| `mov bh, 0xEF` | ABCD | AB | CD | EF78 | EF | 78 |
+| `mov bl, 0x01` | ABCD | AB | CD | EF01 | EF | 01 |
+
+---
+
+### Moving Between High and Low Registers
+
+:::{.notes}
+examples/ex4.asm
+:::
+
+```asm
+mov ax, 0x1234
+mov bx, 0xABCD
+
+mov ch, al
+mov cl, ah
+
+mov dh, bl
+mov dl, bh
+
+nop
+```
+
+---
+
+### Operand Size
+
+:::{.notes}
+examples/ex5.asm
+:::
+
+```asm
+
+mov ax, 0x1234
+mov bx, ax
+
+mov al, 0xAB
+mov bl, al
+
+; mov ax, bl    ; Invalid
+; mov al, bx    ; Invalid
+; mov ah, cx    ; Invalid
+
+nop
+```
+
+---
+
+### Operand Size (cont.)
+
+| Instruction | Source | Destination | Valid |
+|---|---:|---:|:---:|
+| `mov ax, bx` | 16 bits | 16 bits | ✅ |
+| `mov al, bl` | 8 bits | 8 bits | ✅ |
+| `mov ah, bl` | 8 bits | 8 bits | ✅ |
+| `mov ax, bl` | 8 bits | 16 bits | ❌ |
+| `mov al, bx` | 16 bits | 8 bits | ❌ |
+
+
+:::{.notes}
+
+```asm
+mov bl, 0xAB
+
+mov ax, 0 ; expand size to 0000 (16 bits)
+mov al, bl
+
+nop
+```
+:::
+
+---
+
+### 8-bit vs. 16-bit Operations
+
+:::{.notes}
+examples/ex6.asm
+:::
+
+```asm
+mov ax, 0x12FF
+
+add al, 1
+
+mov bx, 0x12FF
+
+add bx, 1
+
+nop
+```
+
+---
+
+### 8-bit vs. 16-bit Operations (cont.)
+
+- Carry Flag (CF) ทำหน้าที่เก็บ บิตที่ทดเกินออกมาจากหลักซ้ายสุด (Most Significant Bit - MSB) ของขนาดตัวดำเนินการ (Operand) ที่กำลังคำนวณอยู่
+
+| Instruction | AX | BX | CF |
+|---|---|---|---|
+| `mov ax, 0x12FF` | 12FF | 0000 | 0 |
+| `add al, 1` | **1200** | 0000 | 1 |
+| `mov bx, 0x12FF` | 1200 | 12FF | 1 |
+| `add bx, 1` | 1200 | **1300** | 0 |
+
+---
+
+## Arithmetic
+
+---
+
+### Addition and Subtraction
+
+:::{.notes}
+examples/ex7.asm
+:::
+
+```asm
+mov ax, 10
+mov bx, 5
+
+add ax, bx
+sub ax, 3
+
+mov cx, ax
+add cx, bx
+
+nop
+```
+
+---
+
+### Addition and Subtraction (cont.)
+
+| Instruction | AX | BX | CX |
+|---|---|---|---|
+| `mov ax, 10` | 000A | 0000 | 0000 |
+| `mov bx, 5` | 000A | 0005 | 0000 |
+| `add ax, bx` | 000F | 0005 | 0000 |
+| `sub ax, 3` | 000C | 0005 | 0000 |
+| `mov cx, ax` | 000C | 0005 | 000C |
+| `add cx, bx` | 000C | 0005 | 0011 |
+
+---
+
+### Increment and Decrement
+
+:::{.notes}
+examples/ex8.asm
+
+```asm
+inc ax
+add ax, 1 ; ผลลัพธ์ใน AX เหมือนกัน แต่ INC จะไม่เปลี่ยน Carry Flag (CF) ขณะที่ ADD จะปรับค่า CF ตามผลลัพธ์
+```
+:::
+
+```asm
+mov ax, 5
+mov bx, 10
+
+inc ax
+inc ax
+
+dec bx
+dec bx
+
+add ax, bx
+
+nop
+```
+
+---
+
+### Increment and Decrement (cont.)
+
+| Instruction | AX (Decimal) | BX (Decimal) |
+|---|---:|---:|
+| `mov ax, 5` | 5 | 0 |
+| `mov bx, 10` | 5 | 10 |
+| `inc ax` | 6 | 10 |
+| `inc ax` | 7 | 10 |
+| `dec bx` | 7 | 9 |
+| `dec bx` | 7 | 8 |
+| `add ax, bx` | 15 | 8 |
+
+---
+
+### FLAGS Register
+
+| Flag | เงื่อนไขที่ทำให้เป็น 1 | Name |
+|---|---|--|
+| **ZF** | ผลลัพธ์เป็นศูนย์ | Zero Flag |
+| **SF** | Most Significant Bit ของผลลัพธ์เป็น 1 | Sign Flag |
+| **CF** | เกิด Carry จากการบวก หรือ Borrow จากการลบ | Carry Flag (Unsigned Overflow) |
+| **OF** | ผลลัพธ์แบบ Signed เกินช่วงที่จัดเก็บได้ | Overflow Flag (Signed Overflow) |
+
+::: {.notes}
+
+- เพิ่ม Watch ใน VS Code
+
+| Register / Flag | Watch Expression |
+|---|---|
+| AX | `$eax & 0xffff` |
+| AL | `$eax & 0xff` |
+| FLAGS | `$eflags & 0xffff` |
+| CF | `($eflags >> 0) & 1` |
+| ZF | `($eflags >> 6) & 1` |
+| SF | `($eflags >> 7) & 1` |
+| OF | `($eflags >> 11) & 1` |
+
+:::
+
+---
+
+### Zero Flag (ZF)
+
+:::{.notes}
+examples/ex9.asm
+:::
+
+```asm
+mov ax, 5
+mov bx, 5
+
+sub ax, bx
+
+inc ax
+
+dec ax
+
+nop
+```
+
+---
+
+### Zero Flag (ZF) (cont.)
+
+| Instruction | AX | ZF |
+|---|---|---:|
+| `mov ax, 5` | 0005 | ไม่เปลี่ยน |
+| `mov bx, 5` | 0005 | ไม่เปลี่ยน |
+| `sub ax, bx` | 0000 | 1 |
+| `inc ax` | 0001 | 0 |
+| `dec ax` | 0000 | 1 |
+
+:::{.notes}
+
+- ถ้า AX มีค่าเป็นศูนย์ ZF จะต้องเป็น 1 เสมอหรือไม่?
+
+```asm
+mov ax, 5 ; ไม่ทำให้ ZF เปลี่ยน
+add ax, 1 ; ทำให้ ZF เปลี่ยน
+
+mov ax, 0
+
+nop
+```
+
+:::
+
+---
+
+### Sign Flag (SF)
+
+:::{.notes}
+examples/ex10.asm
+:::
+
+```asm
+mov al, 5
+mov bl, 8
+
+sub al, bl
+
+nop
+
+```
+
+- จะได้ -3 ที่เก็บในรูป Two's Complment
+```
+11111101
+```
+
+---
+
+### Sign Flag (SF) (cont.)
+
+| Representation | Value |
+|---|---|
+| Binary | 11111101 |
+| Hexadecimal | FD |
+| Unsigned Decimal | 253 |
+| Signed Decimal | -3 |
+
+- Flags
+
+| AL | SF | ZF | CF | OF |
+|---|---:|---:|---:|---:|
+| FD | 1 | 0 | 1 | 0 |
+
+---
+
+### Carry Flag (CF)
+
+:::{.notes}
+examples/ex11.asm
+:::
+
+
+```asm
+mov al, 255
+
+add al, 1
+
+nop
+```
+
+- Output
+
+| CF | AL |
+|---:|---|
+| 1 | 00 |
+
+---
+
+### Carry Flag (CF) (cont.)
+
+- เนื่องจาก AL มีขนาด 8 bits จึงรองรับ Unsigned Integer ได้ตั้งแต่ 0–255
+
+$$
+\begin{aligned}
+255+1 &= 256 \\
+11111111_2+1_2 &= 100000000_2
+\end{aligned}
+$$
+
+---
+
+### Carry Flag (CF) (cont.)
+
+- ในกรณีที่ลบกันแล้วติดลบ ก็จะมี Borrow ทำให้จะมีการเก็บ Carry = 1 ด้วย
+
+
+
+```asm
+mov al, 0
+
+sub al, 1
+
+nop
+
+```
+
+- Output
+
+| CF | AL |
+|---:|---|
+| 1 | FF |
+
+---
+
+### Carry Flag (CF) (cont.)
+
+$$
+\begin{aligned}
+0 - 1 &= 0 + (-1) \\
+00000000_2 + 11111111_2 &= 11111111_2  
+\end{aligned}
+$$
+
+---
+
+### Overflow Flag (OF)
+
+- OF = 1 ก็ต่อเมื่อ "ตัวตั้งและตัวบวกมีเครื่องหมายเหมือนกัน (บิตซ้ายสุดเหมือนกัน) แต่ผลลัพธ์ที่ได้กลับมีเครื่องหมายตรงข้าม"
+
+:::{.notes}
+examples/ex12.asm
+:::
+
+```asm
+
+mov al, 127
+
+add al, 1
+
+nop
+
+```
+
+$$
+\begin{aligned}
+01111111_2 + 00000001_2 = 10000000_2 \quad (-128_{10})
+\end{aligned}
+$$
+
+| AL | CF | ZF | SF | OF |
+|---|---:|---:|---:|---:|
+| 80 | 0 | 0 | 1 | 1 |
+
+---
+
+### NEG Instruction
+
+
+:::{.notes}
+examples/ex13.asm
+:::
+
+```asm
+mov al, 5
+
+neg al
+
+neg al
+
+nop
+```
+
+- OUTPUT
+
+| Instruction | Binary | Hex | Signed Decimal |
+|---|---|---|---:|
+| `mov al, 5` | 00000101 | 05 | 5 |
+| `neg al` | 11111011 | FB | -5 |
+| `neg al` | 00000101 | 05 | 5 |
+
+---
+
+### CMP Instruction
+
+:::{.notes}
+examples/ex14.asm
+:::
+
+- CMP ทำงานคล้าย SUB แต่เก็บเฉพาะผลกระทบต่อ FLAGS
+
+```asm
+mov ax, 10
+mov bx, 10
+
+cmp ax, bx
+
+mov bx, 5
+cmp ax, bx
+
+mov bx, 20
+cmp ax, bx
+
+nop
+```
+
+---
+
+### CMP Instruction (cont.)
+
+| Comparison | AX | BX | ZF | SF | CF |
+|---|---:|---:|---:|---:|---:|
+| `10 - 10` | 10 | 10 | 1 | 0 | 0 |
+| `10 - 5` | 10 | 5 | 0 | 0 | 0 |
+| `10 - 20` | 10 | 20 | 0 | 1 | 1 |
+
+---
+
+## Memory Addressing
+
+---
+
+### 1. Addressing Modes
+
+- Addressing Mode คือวิธีการระบุตำแหน่งของ Operand ที่ Instruction ต้องการใช้งาน
+
+| Addressing Mode | Example | Description |
+|---|---|---|
+| Immediate | `mov ax, 5` | ค่าคงที่ |
+| Register | `mov ax, bx` | ข้อมูลใน Register |
+| Direct Memory | `mov ax, [0x1000]` | ข้อมูลใน Memory ที่ระบุ Offset โดยตรง |
+| Register Indirect | `mov ax, [bx]` | ใช้ Register เก็บ Offset |
+
+---
+
+### 1. Addressing Modes (cont.)
+
+| Addressing Mode | Example | Description |
+|---|---|---|
+| Base + Displacement | `mov ax, [bx+2]` | Offset จาก Register บวกค่าคงที่ |
+| Base + Index | `mov ax, [bx+si]` | Offset จากผลรวมของ Register |
+| Base + Index + Displacement | `mov ax, [bx+si+2]` | ผลรวมของ Register และค่าคงที่ |
+
+
+---
+
+### Example 1 — Register vs Memory
+
+:::{.notes}
+examples/ex15.asm
+:::
+
+```asm
+
+mov bx, 0x1000
+
+mov word [bx], 0x1234
+
+mov ax, bx
+mov cx, [bx]
+
+nop
+```
+
+| Register | Value | Description |
+|---|---|---|
+| AX | `1000` | ค่าใน BX |
+| BX | `1000` | Offset |
+| CX | `1234` | ข้อมูลใน Memory |
+
+
+---
+
+### Example 2 - Direct Memory Addressing
+
+
+:::{.notes}
+examples/ex16.asm
+
+- ใส่ลงใน Debugger Console (/3 คือ 3 block) ส่วน /3x คือแสดงเป็น hex 3 block
+
+```
+-exec x/3xh 0x1000
+```
+
+- แสดงเป็น unsigned integer
+
+```
+-exec x/3uh 0x1000
+```
+
+:::
+
+```asm
+mov word [0x1000], 10
+mov word [0x1002], 20
+
+mov ax, [0x1000]
+mov bx, [0x1002]
+
+add ax, bx
+
+mov [0x1004], ax
+
+nop
+```
+
+---
+
+### Example 2 - Direct Memory Addressing (cont.)
+
+| Address | Word (Hex) | Decimal |
+|---|---|---:|
+| `0x1000` | 000A | 10 |
+| `0x1002` | 0014 | 20 |
+| `0x1004` | 001E | 30 |
+
+---
+
+### 2. Data Size
+
+| Data Type | Size | Bits 
+|---|---:|---:|
+| BYTE | 1 Byte | 8 |
+| WORD | 2 Bytes | 16 |
+| DWORD | 4 Bytes | 32 |
+| QWORD | 8 Bytes | 64 |
+
