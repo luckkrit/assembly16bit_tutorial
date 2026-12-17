@@ -1223,4 +1223,35 @@ nop
 ### 9. Exercise (cont.)
 
 1. จงแสดงข้อมูลใน Memory ตั้งแต่ 0x1000 ถึง 0x1003
+2. AX, BX, CX และ DX มีค่าเท่าไร?
+3. ทำไม CX จึงมีค่าต่างจาก AX และ DX?
+4. หากเปลี่ยน mov byte [bx+1], 0xAB เป็น mov word [bx+1], 0xAB ผลลัพธ์จะเปลี่ยนแปลงอย่างไร?
 
+
+:::{.notes}
+
+
+| Instruction | 1000 | 1001 | 1002 | 1003 |
+|---|---|---|---|---|
+| Initial | ?? | ?? | ?? | ?? |
+| `mov word [bx], 0x1234` | 34 | 12 | ?? | ?? |
+| `mov word [bx+2], 0x5678` | 34 | 12 | 78 | 56 |
+| `mov byte [bx+1], 0xAB` | 34 | AB | 78 | 56 |
+
+
+| Register | Value |
+|---|---|
+| AX | AB34 |
+| BX | 1000 |
+| CX | 78AB |
+| DX | 5678 |
+
+
+| Debug Console | Description |
+|---|---|
+| `-exec x/8xb 0x1000` | อ่าน 8 Bytes ในฐาน 16 |
+| `-exec x/4xh 0x1000` | อ่าน 4 Words ในฐาน 16 |
+| `-exec x/4uh 0x1000` | อ่าน 4 Words แบบ Unsigned Decimal |
+| `-exec x/4dh 0x1000` | อ่าน 4 Words แบบ Signed Decimal |
+| `-exec x/8cb 0x1000` | อ่าน 8 Bytes แบบ Character |
+:::
