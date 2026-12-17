@@ -154,7 +154,7 @@ nop
 mov word [0x1000], 10 
 mov word [0x1002], 20 
 mov bx, 0x1000 ; p = &x , bx = p
-mov si, [0x1002] ; q = &y , si = q
+mov si, 0x1002 ; q = &y , si = q
 
 ; *p = *p + *q
 mov ax, [bx]
@@ -198,3 +198,35 @@ nop
 
 ; -exec x/4uh 0x1000
 ; 0x1000:	1	15	4	10
+
+
+;;;;;
+
+; 1
+
+; A
+mov ax, 0x347F
+add al, 1
+nop ; ax = 0x3480, ah = 34, al = 80, CF = 0, OF = 1 (signed overflow)
+
+; B
+mov ax, 0x34FF
+add al, 1
+nop ; ax = 0x3400, ah = 34, al = 00, CF = 1, OF = 0
+
+; C
+mov ax, 0x34FF
+add ax, 1
+nop ; ax = 0x3500, ah = 35, al = 00, CF = 0, OF = 0
+
+; D
+mov ax, 0x7FFF
+add ax, 1
+nop ; ax = 0x8000, ah = 80, al = 00, CF = 0, OF = 1 (signed overflow)
+
+; E
+mov ax, 0x8000
+add ax, 0x8000
+nop ; ax = 0x0000, ah = 00, al = 00, CF = 1, OF = 1 (signed overflow)
+
+; ในกรณี E, CF จะกลายเป็น 1 เพราะบิตซ้ายสุด เป็น 1 ทั้งคู่ บวกกันแล้วได้ 0 เกิด carry 1 แต่บิตมันไม่พอเก็บ และเลข 2 อันนี้เป็นจำนวนติดลบ เลยทำให้เกิด overflow เมื่อบวกกัน แล้วกลายเป็นบวก

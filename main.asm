@@ -22,4 +22,4 @@
 ; %include "examples/ex22.asm"
 ; %include "examples/ex23.asm"
 ; %include "examples/ex24.asm"
-%include "examples/hw_2.asm"
+%include "examples/hw.asm"
