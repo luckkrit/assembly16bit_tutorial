@@ -7,6 +7,7 @@ format:
     auto-animate-duration: 0.8
     code-line-numbers: true
     slide-number: true
+    auto-stretch: false
 ---
 
 ### CPU Archictecture
@@ -624,6 +625,25 @@ nop
 
 :::{.notes}
 examples/ex15.asm
+
+- เทียบกับ C
+
+```c
+uint16_t x = 0x1234;
+
+uint16_t *p = &x;
+
+uint16_t *a = p;
+uint16_t c = *p;
+```
+
+| Assembly | C เชิงแนวคิด |
+|---|---|
+| `BX` | `p` |
+| `[BX]` | `*p` |
+| `mov ax, bx` | `a = p;` |
+| `mov cx, [bx]` | `c = *p;` |
+
 :::
 
 ```asm
@@ -643,6 +663,16 @@ nop
 | AX | `1000` | ค่าใน BX |
 | BX | `1000` | Offset |
 | CX | `1234` | ข้อมูลใน Memory |
+
+---
+
+### Example 1 — Register vs Memory (cont.)
+
+- BX ใน Real Mode เก็บเพียง Offset และทำงานร่วมกับ DS เพื่อเข้าถึงข้อมูลใน Memory
+
+![](memory_offset.png)
+
+
 
 
 ---
@@ -681,11 +711,15 @@ mov [0x1004], ax
 nop
 ```
 
+![](memory_offset2.png)
+
 ---
 
 ### Example 2 - Direct Memory Addressing (cont.)
 
-| Address | Word (Hex) | Decimal |
+![](memory_offset3.png)
+
+| Address (Offset) | Word (Hex) | Decimal |
 |---|---|---:|
 | `0x1000` | 000A | 10 |
 | `0x1002` | 0014 | 20 |
@@ -702,3 +736,56 @@ nop
 | DWORD | 4 Bytes | 32 |
 | QWORD | 8 Bytes | 64 |
 
+---
+
+### Example 3 - BYTE vs. WORD
+
+```asm
+mov byte [0x1000], 0x12
+mov byte [0x1001], 0x34
+
+mov al, [0x1000]
+mov bl, [0x1001]
+
+mov cx, [0x1000]
+
+nop
+```
+
+![](memory_offset4.png)
+
+---
+
+### Example 3 - BYTE vs. WORD (cont.)
+
+- Memory Layout
+
+| Address | Data |
+|---|---|
+| `0x1000` | 12 |
+| `0x1001` | 34 |
+
+---
+
+### Example 3 - BYTE vs. WORD (cont.)
+
+- OUTPUT
+
+| Register | Value |
+|---|---|
+| AL | `12` |
+| BL | `34` |
+| CX | `3412` |
+
+![](register_cx.png)
+
+---
+
+### Little Endian
+
+```asm
+mov ax, 0x1234
+mov [0x1000], ax
+```
+
+![](little_endian.excalidraw.png){width="60%" fig-align="center"}
