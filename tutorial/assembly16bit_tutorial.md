@@ -533,6 +533,27 @@ $$
 
 ### NEG Instruction
 
+- เป็นการทำ Two's complement
+
+$$
+\begin{aligned}
+\text{destination} = 0 - \text{destination}
+\end{aligned}
+$$
+
+---
+
+### NEG Instruction (cont.)
+
+- ตัวอย่าง: สมมติให้ AL (8 บิต) มีค่าเป็น 5 (0000 0101)
+
+1. กลับบิตทั้งหมด (NOT): 1111 1010
+
+2. บวก 1: 1111 1011 (ซึ่งมีค่าเท่ากับ -5 ในระบบ Signed 8-bit หรือ FBh ในฐานสิบหก)
+
+---
+
+### NEG Instruction (cont.)
 
 :::{.notes}
 examples/ex13.asm
@@ -789,3 +810,59 @@ mov [0x1000], ax
 ```
 
 ![](little_endian.excalidraw.png){width="60%" fig-align="center"}
+
+---
+
+### Little Endian (cont.)
+
+```asm
+mov ax, 0x1234
+mov bx, 0xABCD
+
+mov [0x1000], ax
+mov [0x1002], bx
+
+mov cl, [0x1000]
+mov ch, [0x1001]
+
+mov dl, [0x1002]
+mov dh, [0x1003]
+
+nop
+```
+
+:::{.notes}
+
+- ทำใน Debug Console
+
+- ดูค่าใน memory (offset) ตำแหน่ง 0x1000
+
+```txt
+-exec x/4xb 0x1000
+```
+
+- OUTPUT
+
+```txt
+0x1000:  0x34  0x12  0xcd  0xab
+```
+
+- ดูค่าใน register (base 16)
+
+```txt
+-exec p/x $ch
+```
+
+- ดูค่าใน register (base 10)
+
+```txt
+-exec p/d $ch
+```
+
+- ดูค่าใน register (base 2)
+
+```txt
+-exec p/t $ch
+```
+
+:::
