@@ -1054,6 +1054,9 @@ $$
 
 #### Example 7 - BX and SI
 
+:::{.notes}
+examples/ex21.asm
+:::
 
 ```asm
 mov bx, 0x1000
@@ -1066,7 +1069,7 @@ mov word [bx+4], 30
 
 ---
 
-### Example 7 - BX and SI
+### Example 7 - BX and SI (cont.)
 
 ```asm
 mov si, 0
@@ -1080,3 +1083,144 @@ mov dx, [bx+si]
 
 nop
 ```
+
+---
+
+### Example 7 - BX and SI (cont.)
+
+| BX | SI | Effective Address | Data |
+|---|---|---|---:|
+| 1000 | 0000 | 1000 | 10 |
+| 1000 | 0002 | 1002 | 20 |
+| 1000 | 0004 | 1004 | 30 |
+
+- Effective Address (EA)
+  - BX ทำหน้าที่เป็น Base และ SI ทำหน้าที่เป็น Index ในหน่วย Byte
+
+$$
+\begin{aligned}
+EA=BX+SI
+\end{aligned}
+$$
+
+---
+
+### Example 7 - BX and SI (cont.)
+
+- ข้อจำกัดของ 8086 Addressing Modes
+ใน 16-bit Addressing เราไม่สามารถเลือก Register ใดก็ได้มาใช้ภายใน []
+
+| Valid | Invalid |
+|---|---|
+| `[bx]` | `[ax]` |
+| `[si]` | `[cx]` |
+| `[di]` | `[dx]` |
+| `[bp]` | `[sp]` |
+
+---
+
+### Example 7 - BX and SI (cont.)
+
+| Valid | Invalid |
+|---|---|
+| `[bx+si]` | `[bx+bp]` |
+| `[bx+di]` | `[si+di]` |
+| `[bp+si]` | `[ax+bx]` |
+| `[bp+di]` | `[bx+si*2]` |
+
+---
+
+### 7. Operand Size Specification
+
+#### Example 8 - Why BYTE and WORD?
+
+:::{.notes}
+
+examples/ex22.asm
+
+- เมื่อ Assemble จะพบ Error ประมาณนี้
+
+```txt
+error: operation size not specified
+```
+:::
+
+```asm
+mov bx, 0x1000
+
+mov [bx], 5
+
+nop
+```
+
+- อันนี้ไม่จำเป็น
+
+```asm
+mov [bx], al    ; 8 bits
+mov [bx], ax    ; 16 bits
+
+mov al, [bx]    ; 8 bits
+mov ax, [bx]    ; 16 bits
+```
+
+---
+
+### 8. Memory to Memory Transfer
+
+#### Example 9 - Copying Data
+
+- คำสั่ง MOV ทั่วไปของ x86 ไม่รองรับ Memory Operand ทั้งสองฝั่งพร้อมกันจึงต้องใช้ Register เป็นตัวกลาง
+
+:::{.notes}
+examples/ex23.asm
+
+:::
+
+```asm
+mov word [0x1000], 0x1234
+
+; Invalid instruction
+; mov [0x2000], [0x1000]
+
+mov ax, [0x1000]
+mov [0x2000], ax
+
+nop
+```
+
+---
+
+#### Example 9 - Copying Data (cont.)
+
+![](./copy_data.excalidraw.png){fig-align="center"}
+
+
+---
+
+### 9. Exercise
+
+:::{.notes}
+examples/ex24.asm
+:::
+
+```asm
+mov bx, 0x1000
+
+mov word [bx], 0x1234
+mov word [bx+2], 0x5678
+
+mov byte [bx+1], 0xAB
+
+mov ax, [bx]
+mov cx, [bx+1]
+mov dx, [bx+2]
+
+nop
+```
+
+---
+
+### 9. Exercise (cont.)
+
+1. จงแสดงข้อมูลใน Memory ตั้งแต่ 0x1000 ถึง 0x1003
+
