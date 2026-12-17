@@ -761,6 +761,10 @@ nop
 
 ### Example 3 - BYTE vs. WORD
 
+:::{.notes}
+examples/ex17.asm
+:::
+
 ```asm
 mov byte [0x1000], 0x12
 mov byte [0x1001], 0x34
@@ -815,6 +819,10 @@ mov [0x1000], ax
 
 ### Little Endian (cont.)
 
+:::{.notes}
+examples/ex18.asm
+:::
+
 ```asm
 mov ax, 0x1234
 mov bx, 0xABCD
@@ -835,7 +843,7 @@ nop
 
 - ทำใน Debug Console
 
-- ดูค่าใน memory (offset) ตำแหน่ง 0x1000
+- ดูค่าใน memory (offset) แบบ byte ตำแหน่ง 0x1000
 
 ```txt
 -exec x/4xb 0x1000
@@ -845,6 +853,18 @@ nop
 
 ```txt
 0x1000:  0x34  0x12  0xcd  0xab
+```
+
+- ดูค่าใน memory (offset) แบบ word ตำแหน่ง 0x1000
+
+```txt
+-exec x/2xh 0x1000
+```
+
+- OUTPUT
+
+```txt
+0x1000:  0x1234  0xabcd
 ```
 
 - ดูค่าใน register (base 16)
@@ -866,3 +886,106 @@ nop
 ```
 
 :::
+
+---
+
+### 4. Register Indirect Addressing
+
+#### Example 5 - Pointer Arithmetic
+
+:::{.notes}
+examples/ex19.asm
+:::
+
+```asm
+mov bx, 0x1000
+
+mov word [bx], 10
+
+add bx, 2
+mov word [bx], 20
+
+add bx, 2
+mov word [bx], 30
+```
+
+:::{.notes}
+
+- ดูค่าใน memory 6 byte เริ่มที่ 0x1000
+
+```txx
+-exec x/6xb 0x1000
+```
+
+- ดูค่า register ax (base 16)
+
+```txt
+-exec p/x $ax
+```
+
+- ดูค่า register ax (base 10)
+
+```txt
+-exec p/d $ax
+```
+
+- ดูค่า register ax (base 2)
+
+```txt
+-exec p/t $ax
+```
+
+- เปรียบเทียบกับ C
+
+```c
+uint16_t a[3];
+
+uint16_t *p = a;
+
+*p = 10;
+
+p++;
+*p = 20;
+
+p++;
+*p = 30;
+```
+
+- สิ่งที่น่าสนใจคือ
+
+```c
+p++;
+```
+
+- เทียบเท่ากับ 
+
+```asm
+add bx, 2
+```
+
+:::
+
+---
+
+#### Example 5 - Pointer Arithmetic (cont.)
+
+```asm
+mov bx, 0x1000
+
+mov ax, [bx]
+
+add bx, 2
+mov cx, [bx]
+
+add bx, 2
+mov dx, [bx]
+
+nop
+```
+
+| Address | Value (Decimal) |
+|---|---:|
+| `0x1000` | 10 |
+| `0x1002` | 20 |
+| `0x1004` | 30 |
+

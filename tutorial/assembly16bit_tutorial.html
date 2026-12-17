@@ -1777,7 +1777,7 @@
 <aside class="notes">
 <ul>
 <li><p>ทำใน Debug Console</p></li>
-<li><p>ดูค่าใน memory (offset) ตำแหน่ง 0x1000</p></li>
+<li><p>ดูค่าใน memory (offset) แบบ byte ตำแหน่ง 0x1000</p></li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb28-1"><a href="" aria-label="1"></a>-exec x/4xb 0x1000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
@@ -1785,17 +1785,25 @@
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb29-1"><a href="" aria-label="1"></a>0x1000:  0x34  0x12  0xcd  0xab</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
+<li>ดูค่าใน memory (offset) แบบ word ตำแหน่ง 0x1000</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb30-1"><a href="" aria-label="1"></a>-exec x/2xh 0x1000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb31-1"><a href="" aria-label="1"></a>0x1000:  0x1234  0xabcd</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
 <li>ดูค่าใน register (base 16)</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb30-1"><a href="" aria-label="1"></a>-exec p/x $ch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb32-1"><a href="" aria-label="1"></a>-exec p/x $ch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>base 10</li>
+<li>ดูค่าใน register (base 10)</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb31-1"><a href="" aria-label="1"></a>-exec p/d $ch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb33-1"><a href="" aria-label="1"></a>-exec p/d $ch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>base 2</li>
+<li>ดูค่าใน register (base 2)</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb32-1"><a href="" aria-label="1"></a>-exec p/t $ch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb34-1"><a href="" aria-label="1"></a>-exec p/t $ch</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -1807,6 +1815,57 @@
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="register-indirect-addressing">4. Register Indirect Addressing</h3>
+<h4 id="example-5---pointer-arithmetic">Example 5 - Pointer Arithmetic</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb35-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb35-2"><a href="" aria-label="2"></a></span>
+<span id="cb35-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="dv">10</span></span>
+<span id="cb35-4"><a href="" aria-label="4"></a></span>
+<span id="cb35-5"><a href="" aria-label="5"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb35-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="dv">20</span></span>
+<span id="cb35-7"><a href="" aria-label="7"></a></span>
+<span id="cb35-8"><a href="" aria-label="8"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb35-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="dv">30</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h4 id="example-5---pointer-arithmetic-cont.">Example 5 - Pointer Arithmetic (cont.)</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb36-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb36-2"><a href="" aria-label="2"></a></span>
+<span id="cb36-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb36-4"><a href="" aria-label="4"></a></span>
+<span id="cb36-5"><a href="" aria-label="5"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb36-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb36-7"><a href="" aria-label="7"></a></span>
+<span id="cb36-8"><a href="" aria-label="8"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb36-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb36-10"><a href="" aria-label="10"></a></span>
+<span id="cb36-11"><a href="" aria-label="11"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th style="text-align: right;">Value (Decimal)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x1000</code></td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td><code>0x1002</code></td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td><code>0x1004</code></td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
 
 </section>
     </div>
