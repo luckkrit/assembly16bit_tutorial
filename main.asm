@@ -16,4 +16,5 @@
 ; %include "examples/ex16.asm"
 ; %include "examples/ex17.asm"
 ; %include "examples/ex18.asm"
-%include "examples/ex19.asm"
+; %include "examples/ex19.asm"
+%include "examples/ex20.asm"

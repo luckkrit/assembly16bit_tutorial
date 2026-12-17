@@ -989,3 +989,28 @@ nop
 | `0x1002` | 20 |
 | `0x1004` | 30 |
 
+---
+
+### 5. Base + Displacement Addressing
+
+#### Example 6 - Accessing Array Elements
+
+:::{.notes}
+examples/ex20.asm
+:::
+
+```asm
+mov bx, 0x1000
+
+mov word [bx],   10
+mov word [bx+2], 20
+mov word [bx+4], 30
+mov word [bx+6], 40
+mov word [bx+8], 50
+
+mov ax, [bx]
+mov cx, [bx+4]
+mov dx, [bx+8]
+
+nop
+```
