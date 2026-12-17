@@ -230,3 +230,95 @@ add ax, 0x8000
 nop ; ax = 0x0000, ah = 00, al = 00, CF = 1, OF = 1 (signed overflow)
 
 ; ในกรณี E, CF จะกลายเป็น 1 เพราะบิตซ้ายสุด เป็น 1 ทั้งคู่ บวกกันแล้วได้ 0 เกิด carry 1 แต่บิตมันไม่พอเก็บ และเลข 2 อันนี้เป็นจำนวนติดลบ เลยทำให้เกิด overflow เมื่อบวกกัน แล้วกลายเป็นบวก
+
+
+; 2
+
+mov word [0x1000], 0x2000
+mov word [0x2000], 0x3456
+mov word [0x3000], 0xABCD
+
+mov bx, 0x1000
+
+mov ax, bx
+mov cx, [bx]
+mov si, cx
+mov dx, [si]
+
+mov [bx], dx
+mov di, [bx]
+
+nop 
+; 2.1
+; ax = 0x1000, 
+; bx = 0x1000, 
+; cx = 0x2000, 
+; si = 0x2000, 
+; dx = 0x3456, 
+; di = 0x3456
+
+; 2.2
+; Address   Before     After
+; 0x1000    0x2000     0x3456
+; 0x2000    0x2000     0x2000
+; 0x3000    0x3000     0x3000
+
+; 2.3
+; mov ax, bx   copy ค่า bx ให้ ax 
+; mov cx, [bx] copy ค่าใน memory ที่ตำแหน่ง[bx] ให้ cx
+; mov[bx], dx  copy ค่า dx ให้ memory ที่ตำแหน่ง[bx] 
+
+; 2.4
+; mov si, cx   -> mov si, bx ค่า dx กับ di จะเหมือนกัน
+
+
+; 3
+
+; convert c to assembly
+
+; uint16_t x = 15;
+; uint16_t y = 25;
+; uint16_t z = 40;
+
+; uint16_t *p = &x;
+; uint16_t *q = &y;
+
+; *p = *p + *q;
+
+; q = &z;
+
+; *q = *q - *p;
+
+; p = q;
+
+; *p = *p + 10;
+
+mov word [0x1000], 15 ; x
+mov word [0x1002], 25 ; y
+mov word [0x1004], 40 ; z
+
+mov bx, 0x1000 ; *p
+mov si, 0x1002 ; *q
+
+; *p = *p + *q
+mov ax, [bx]
+add ax, [si]
+mov [bx], ax
+
+; q = &z
+mov si, 0x1004
+
+; *q = *q - *p;
+mov ax, [si]
+sub ax, [bx]
+mov [si], ax
+
+; p = q
+mov bx, si
+
+; *p = *p + 10;
+mov ax, [bx]
+add ax, 10
+mov [bx], ax
+
+
