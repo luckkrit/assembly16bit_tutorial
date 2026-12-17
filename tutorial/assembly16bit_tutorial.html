@@ -1681,6 +1681,19 @@
 <section class="slide level2">
 
 <h3 id="example-3---byte-vs.-word">Example 3 - BYTE vs.&nbsp;WORD</h3>
+<aside class="notes">
+<p>examples/ex17.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb25-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="dt">byte</span> <span class="op">[</span><span class="bn">0x1000</span><span class="op">],</span> <span class="bn">0x12</span></span>
 <span id="cb25-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="dt">byte</span> <span class="op">[</span><span class="bn">0x1001</span><span class="op">],</span> <span class="bn">0x34</span></span>
 <span id="cb25-3"><a href="" aria-label="3"></a></span>
@@ -1761,6 +1774,19 @@
 <section class="slide level2">
 
 <h3 id="little-endian-cont.">Little Endian (cont.)</h3>
+<aside class="notes">
+<p>examples/ex18.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb27-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x1234</span></span>
 <span id="cb27-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0xABCD</span></span>
 <span id="cb27-3"><a href="" aria-label="3"></a></span>
@@ -1820,6 +1846,19 @@
 
 <h3 id="register-indirect-addressing">4. Register Indirect Addressing</h3>
 <h4 id="example-5---pointer-arithmetic">Example 5 - Pointer Arithmetic</h4>
+<aside class="notes">
+<p>examples/ex19.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb35-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
 <span id="cb35-2"><a href="" aria-label="2"></a></span>
 <span id="cb35-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="dv">10</span></span>
@@ -1829,21 +1868,71 @@
 <span id="cb35-7"><a href="" aria-label="7"></a></span>
 <span id="cb35-8"><a href="" aria-label="8"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
 <span id="cb35-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="dv">30</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<aside class="notes">
+<ul>
+<li>ดูค่าใน memory 6 byte เริ่มที่ 0x1000</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource txx number-lines code-with-copy"><code class="sourceCode"><span id="cb36-1"><a href="" aria-label="1"></a>-exec x/6xb 0x1000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ดูค่า register ax (base 16)</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb37-1"><a href="" aria-label="1"></a>-exec p/x $ax</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ดูค่า register ax (base 10)</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb38-1"><a href="" aria-label="1"></a>-exec p/d $ax</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ดูค่า register ax (base 2)</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb39-1"><a href="" aria-label="1"></a>-exec p/t $ax</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เปรียบเทียบกับ C</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb40-1"><a href="" aria-label="1"></a><span class="dt">uint16_t</span> a<span class="op">[</span><span class="dv">3</span><span class="op">];</span></span>
+<span id="cb40-2"><a href="" aria-label="2"></a></span>
+<span id="cb40-3"><a href="" aria-label="3"></a><span class="dt">uint16_t</span> <span class="op">*</span>p <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb40-4"><a href="" aria-label="4"></a></span>
+<span id="cb40-5"><a href="" aria-label="5"></a><span class="op">*</span>p <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb40-6"><a href="" aria-label="6"></a></span>
+<span id="cb40-7"><a href="" aria-label="7"></a>p<span class="op">++;</span></span>
+<span id="cb40-8"><a href="" aria-label="8"></a><span class="op">*</span>p <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb40-9"><a href="" aria-label="9"></a></span>
+<span id="cb40-10"><a href="" aria-label="10"></a>p<span class="op">++;</span></span>
+<span id="cb40-11"><a href="" aria-label="11"></a><span class="op">*</span>p <span class="op">=</span> <span class="dv">30</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>สิ่งที่น่าสนใจคือ</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb41-1"><a href="" aria-label="1"></a>p<span class="op">++;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เทียบเท่ากับ</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb42-1"><a href="" aria-label="1"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section class="slide level2">
 
 <h4 id="example-5---pointer-arithmetic-cont.">Example 5 - Pointer Arithmetic (cont.)</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb36-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
-<span id="cb36-2"><a href="" aria-label="2"></a></span>
-<span id="cb36-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
-<span id="cb36-4"><a href="" aria-label="4"></a></span>
-<span id="cb36-5"><a href="" aria-label="5"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
-<span id="cb36-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
-<span id="cb36-7"><a href="" aria-label="7"></a></span>
-<span id="cb36-8"><a href="" aria-label="8"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
-<span id="cb36-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
-<span id="cb36-10"><a href="" aria-label="10"></a></span>
-<span id="cb36-11"><a href="" aria-label="11"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb43-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb43-2"><a href="" aria-label="2"></a></span>
+<span id="cb43-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb43-4"><a href="" aria-label="4"></a></span>
+<span id="cb43-5"><a href="" aria-label="5"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb43-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb43-7"><a href="" aria-label="7"></a></span>
+<span id="cb43-8"><a href="" aria-label="8"></a><span class="bu">add</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb43-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb43-10"><a href="" aria-label="10"></a></span>
+<span id="cb43-11"><a href="" aria-label="11"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -1866,6 +1955,114 @@
 </tr>
 </tbody>
 </table>
+</section>
+<section class="slide level2">
+
+<h3 id="base-displacement-addressing">5. Base + Displacement Addressing</h3>
+<h4 id="example-6---accessing-array-elements">Example 6 - Accessing Array Elements</h4>
+<aside class="notes">
+<p>examples/ex20.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb44-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb44-2"><a href="" aria-label="2"></a></span>
+<span id="cb44-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span>   <span class="dv">10</span></span>
+<span id="cb44-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">2</span><span class="op">],</span> <span class="dv">20</span></span>
+<span id="cb44-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">4</span><span class="op">],</span> <span class="dv">30</span></span>
+<span id="cb44-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">6</span><span class="op">],</span> <span class="dv">40</span></span>
+<span id="cb44-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">8</span><span class="op">],</span> <span class="dv">50</span></span>
+<span id="cb44-8"><a href="" aria-label="8"></a></span>
+<span id="cb44-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb44-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">4</span><span class="op">]</span></span>
+<span id="cb44-11"><a href="" aria-label="11"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">8</span><span class="op">]</span></span>
+<span id="cb44-12"><a href="" aria-label="12"></a></span>
+<span id="cb44-13"><a href="" aria-label="13"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-6---accessing-array-elements-cont.">Example 6 - Accessing Array Elements (cont.)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>C Expression</th>
+<th>Assembly</th>
+<th>Address</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a[0]</code></td>
+<td><code>[bx]</code></td>
+<td>1000</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td><code>a[1]</code></td>
+<td><code>[bx+2]</code></td>
+<td>1002</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td><code>a[2]</code></td>
+<td><code>[bx+4]</code></td>
+<td>1004</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td><code>a[3]</code></td>
+<td><code>[bx+6]</code></td>
+<td>1006</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="odd">
+<td><code>a[4]</code></td>
+<td><code>[bx+8]</code></td>
+<td>1008</td>
+<td style="text-align: right;">50</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-6---accessing-array-elements-cont.-1">Example 6 - Accessing Array Elements (cont.)</h3>
+<ul>
+<li>หา Address Memory (offset)</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+Address(a[i])=BaseAddress+i\times ElementSize
+\end{aligned}
+\]</span></p>
+<ul>
+<li>ตัวอย่าง</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+Address(a[3])&amp;=0x1000+3\times2 \\
+&amp;=\boxed{0x1006}
+\end{aligned}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="base-index-addressing">6. Base + Index Addressing</h3>
+<h4 id="example-7---bx-and-si">Example 7 - BX and SI</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb45-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb45-2"><a href="" aria-label="2"></a></span>
+<span id="cb45-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span>   <span class="dv">10</span></span>
+<span id="cb45-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">2</span><span class="op">],</span> <span class="dv">20</span></span>
+<span id="cb45-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">4</span><span class="op">],</span> <span class="dv">30</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </section>
     </div>

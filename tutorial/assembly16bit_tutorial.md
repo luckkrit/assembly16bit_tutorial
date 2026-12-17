@@ -1014,3 +1014,69 @@ mov dx, [bx+8]
 
 nop
 ```
+
+---
+
+### Example 6 - Accessing Array Elements (cont.)
+
+| C Expression | Assembly | Address | Value |
+|---|---|---|---:|
+| `a[0]` | `[bx]` | 1000 | 10 |
+| `a[1]` | `[bx+2]` | 1002 | 20 |
+| `a[2]` | `[bx+4]` | 1004 | 30 |
+| `a[3]` | `[bx+6]` | 1006 | 40 |
+| `a[4]` | `[bx+8]` | 1008 | 50 |
+
+---
+
+### Example 6 - Accessing Array Elements (cont.)
+
+- หา Address Memory (offset)
+
+$$
+\begin{aligned}
+Address(a[i])=BaseAddress+i\times ElementSize
+\end{aligned}
+$$
+
+- ตัวอย่าง
+
+$$
+\begin{aligned}
+Address(a[3])&=0x1000+3\times2 \\
+&=\boxed{0x1006}
+\end{aligned}
+$$
+
+---
+
+### 6. Base + Index Addressing
+
+#### Example 7 - BX and SI
+
+
+```asm
+mov bx, 0x1000
+
+mov word [bx],   10
+mov word [bx+2], 20
+mov word [bx+4], 30
+
+```
+
+---
+
+### Example 7 - BX and SI
+
+```asm
+mov si, 0
+mov ax, [bx+si]
+
+add si, 2
+mov cx, [bx+si]
+
+add si, 2
+mov dx, [bx+si]
+
+nop
+```
