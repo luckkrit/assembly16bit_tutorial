@@ -2727,6 +2727,142 @@ Physical\ Address &amp;= (DS\times16_{10})+EA \\
 <section class="slide level2">
 
 <h3 id="example-3---ds-vs.-es">Example 3 - DS vs.&nbsp;ES</h3>
+<aside class="notes">
+<p>examples/ex26.asm</p>
+<ul>
+<li>check memory</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb61-1"><a href="" aria-label="1"></a>-exec x/1xh 0x10010</span>
+<span id="cb61-2"><a href="" aria-label="2"></a>-exec x/1xh 0x20010</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb62-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb62-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb62-3"><a href="" aria-label="3"></a></span>
+<span id="cb62-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x2000</span></span>
+<span id="cb62-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb62-6"><a href="" aria-label="6"></a></span>
+<span id="cb62-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x0010</span></span>
+<span id="cb62-8"><a href="" aria-label="8"></a></span>
+<span id="cb62-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">ds</span><span class="op">:</span><span class="kw">bx</span><span class="op">],</span> <span class="bn">0xAAAA</span></span>
+<span id="cb62-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">es</span><span class="op">:</span><span class="kw">bx</span><span class="op">],</span> <span class="bn">0xBBBB</span></span>
+<span id="cb62-11"><a href="" aria-label="11"></a></span>
+<span id="cb62-12"><a href="" aria-label="12"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">ds</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb62-13"><a href="" aria-label="13"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="op">[</span><span class="kw">es</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb62-14"><a href="" aria-label="14"></a></span>
+<span id="cb62-15"><a href="" aria-label="15"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-3---ds-vs.-es-cont.">Example 3 - DS vs.&nbsp;ES (cont.)</h3>
+<ul>
+<li>Physical Address Calculation</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Offset</th>
+<th>Physical Address</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DS = 1000</td>
+<td>0010</td>
+<td>10010</td>
+<td>AAAA</td>
+</tr>
+<tr class="even">
+<td>ES = 2000</td>
+<td>0010</td>
+<td>20010</td>
+<td>BBBB</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-3---ds-vs.-es-cont.-1">Example 3 - DS vs.&nbsp;ES (cont.)</h3>
+<ul>
+<li>ผลลัพธ์</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DS</td>
+<td>1000</td>
+</tr>
+<tr class="even">
+<td>ES</td>
+<td>2000</td>
+</tr>
+<tr class="odd">
+<td>BX</td>
+<td>0010</td>
+</tr>
+<tr class="even">
+<td>CX</td>
+<td>AAAA</td>
+</tr>
+<tr class="odd">
+<td>DX</td>
+<td>BBBB</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-override">5. Segment Override</h3>
+<ul>
+<li>โดยปกติ CPU จะเลือกใช้ DS เป็นค่าเริ่มต้น</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb63-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>แต่เราสามารถระบุ Segment Register อื่นแทนได้ เรียกว่า Segment Override</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb64-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">ds</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb64-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">es</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb64-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">ss</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb64-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">cs</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-4---segment-override">Example 4 - Segment Override</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb65-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb65-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb65-3"><a href="" aria-label="3"></a></span>
+<span id="cb65-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x2000</span></span>
+<span id="cb65-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb65-6"><a href="" aria-label="6"></a></span>
+<span id="cb65-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x0100</span></span>
+<span id="cb65-8"><a href="" aria-label="8"></a></span>
+<span id="cb65-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="dv">100</span></span>
+<span id="cb65-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">es</span><span class="op">:</span><span class="kw">bx</span><span class="op">],</span> <span class="dv">200</span></span>
+<span id="cb65-11"><a href="" aria-label="11"></a></span>
+<span id="cb65-12"><a href="" aria-label="12"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb65-13"><a href="" aria-label="13"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">ds</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb65-14"><a href="" aria-label="14"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="op">[</span><span class="kw">es</span><span class="op">:</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb65-15"><a href="" aria-label="15"></a></span>
+<span id="cb65-16"><a href="" aria-label="16"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </section>
     </div>

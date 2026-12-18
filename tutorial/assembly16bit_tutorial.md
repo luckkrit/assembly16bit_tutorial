@@ -1489,3 +1489,99 @@ $$
 
 ### Example 3 - DS vs. ES
 
+:::{.notes}
+examples/ex26.asm
+
+- check memory
+
+```txt
+-exec x/1xh 0x10010
+-exec x/1xh 0x20010
+```
+
+:::
+
+```asm
+mov ax, 0x1000
+mov ds, ax
+
+mov ax, 0x2000
+mov es, ax
+
+mov bx, 0x0010
+
+mov word [ds:bx], 0xAAAA
+mov word [es:bx], 0xBBBB
+
+mov cx, [ds:bx]
+mov dx, [es:bx]
+
+nop
+```
+
+---
+
+### Example 3 - DS vs. ES (cont.)
+
+- Physical Address Calculation
+
+| Segment | Offset | Physical Address | Data |
+|---|---|---|---|
+| DS = 1000 | 0010 | 10010 | AAAA |
+| ES = 2000 | 0010 | 20010 | BBBB |
+
+---
+
+### Example 3 - DS vs. ES (cont.)
+
+- ผลลัพธ์
+
+| Register | Value |
+|---|---|
+| DS | 1000 |
+| ES | 2000 |
+| BX | 0010 |
+| CX | AAAA |
+| DX | BBBB |
+
+---
+
+### 5. Segment Override
+
+- โดยปกติ CPU จะเลือกใช้ DS เป็นค่าเริ่มต้น 
+
+```asm
+mov ax, [bx]
+```
+
+- แต่เราสามารถระบุ Segment Register อื่นแทนได้ เรียกว่า Segment Override
+
+```asm
+mov ax, [ds:bx]
+mov ax, [es:bx]
+mov ax, [ss:bx]
+mov ax, [cs:bx]
+```
+
+---
+
+### Example 4 - Segment Override
+
+```asm
+mov ax, 0x1000
+mov ds, ax
+
+mov ax, 0x2000
+mov es, ax
+
+mov bx, 0x0100
+
+mov word [bx], 100
+mov word [es:bx], 200
+
+mov ax, [bx]
+mov cx, [ds:bx]
+mov dx, [es:bx]
+
+nop
+```
