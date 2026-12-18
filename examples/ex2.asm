@@ -1,0 +1,11 @@
+mov ax, 0x1234
+mov ah, 0xAB
+mov al, 0xCD
+
+mov bx, 0x5678
+mov bh, 0xEF
+mov bl, 0x01
+
+mov cx, 20
+
+nop
