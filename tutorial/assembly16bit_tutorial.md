@@ -50,10 +50,10 @@ examples/ex1.asm
 :::
 
 ```asm
-mov ax, 10
-mov bx, 0x0A
-mov cx, 0b00001010
-mov dx, 0Ah
+mov ax, 10         ; base 10
+mov bx, 0x0A       ; base 16
+mov cx, 0b00001010 ; base 2
+mov dx, 0Ah        ; base 16
 
 nop
 ```
