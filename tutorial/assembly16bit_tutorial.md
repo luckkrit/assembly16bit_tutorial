@@ -1255,3 +1255,237 @@ nop
 | `-exec x/4dh 0x1000` | อ่าน 4 Words แบบ Signed Decimal |
 | `-exec x/8cb 0x1000` | อ่าน 8 Bytes แบบ Character |
 :::
+
+---
+
+## Real Mode, Segmentation and Physical Addressing
+
+---
+
+### 1. Why Do We Need Segmentation?
+
+- ตัว CPU ของ 8086 มีขนาดรีจิสเตอร์และรองรับการคำนวณภายในที่ 16-bit แต่มีระบบ Address Bus ขนาด 20-bit เพื่อให้อ้างอิง Memory ได้สูงสุด 1 MB
+
+- การอ้างอิงที่อยู่จริง (Physical Address) จึงต้องนำค่า Segment Register มาเลื่อนบิตเพื่อเป็น Base Address แล้วนำไปบวกกับ Offset (Effective Address: EA)
+
+---
+
+### 1. Why Do We Need Segmentation? (cont.)
+
+- Find physical address
+
+$$
+\begin{aligned}
+Physical\ Address &= (DS\times16_{10})+EA \\
+&=(0x2000\times16_{10})+0x1000 \\
+&=\boxed{0x21000}
+\end{aligned}
+$$
+
+---
+
+### 1. Why Do We Need Segmentation? (cont.)
+
+- จากตัวอย่างที่เรียนมาในบทก่อนๆ จะเห็นได้ว่ามีค่าเริ่มต้นที่ 0x0000 ซึ่งจะไปทับพื้นที่ของ IVT หรือ Interrupt Vector Table เพราะ IVT มีค่าระหว่าง 0x0000 ถึง 0x03FF
+
+- ดังนั้นค่าโดยประมาณจะเริ่มให้ DS เป็น 0x1000 เพื่อให้ไม่ทับกับ IVT
+
+---
+
+### 2. Real Mode
+
+- Real Mode หรือ Real Address Mode เป็นรูปแบบการทำงานของ CPU ในตระกูล x86 ที่สืบทอดรูปแบบการเข้าถึง Memory จาก Intel 8086
+
+**คุณสมบัติที่สำคัญ**
+
+- ใช้ Segment และ Offset ในการเข้าถึง Memory
+- Segment Register มีขนาด 16 bits
+- Offset ปกติมีขนาด 16 bits
+- แต่ละ Segment มีขนาด 64 KiB ใน Real Mode ปกติ
+- ไม่มี Memory Protection ระหว่างโปรแกรมแบบ Protected Mode
+- สามารถเรียกใช้ Legacy BIOS Services ได้เมื่อมี BIOS เตรียมไว้
+
+---
+
+### 3. Segment and Offset
+
+การอ้างถึงตำแหน่งใน Memory ประกอบด้วยข้อมูลสองส่วน
+
+| Component | Description |
+|---|---|
+| Segment | ค่าที่ใช้คำนวณตำแหน่งเริ่มต้นของบริเวณ Memory |
+| Segment Base | ตำแหน่งเริ่มต้นของบริเวณ Memory |
+| Offset | ระยะห่างจาก Segment Base หน่วยเป็น Byte |
+| Physical Address | ตำแหน่งจริงที่ต้องการเข้าถึง |
+
+---
+
+### 3. Segment and Offset (cont.)
+
+
+- เขียน Logical Address ในรูปแบบ
+
+```txt
+Segment:Offset
+```
+
+- ตัวอย่าง
+
+```txt
+1000:0020
+```
+
+**Physical Address Calculation**
+
+$$
+\boxed{Physical\ Address=(Segment\times16)+Offset}
+$$
+
+หรือ
+
+$$
+\boxed{Physical\ Address=(Segment\ll4)+Offset}
+$$
+
+---
+
+### Example 1 - Default Data Segment
+
+```asm
+xor ax, ax ; ax = 0x0000
+mov ds, ax ; ds = 0x0000
+
+mov bx, 0x1000
+
+mov word [bx], 0x1234 ; mov word [dx:bx], 1234
+
+mov ax, [bx]
+
+nop ; physical address = 0x1000
+```
+
+---
+
+### Example 2 - Changing Data Segement
+
+:::{.notes}
+
+examples/ex25.asm
+
+:::
+
+- ค่า Physical Address มีค่าเป็นเท่าไร ?
+
+```asm
+mov ax, 0x2000
+mov ds, ax
+
+mov bx, 0x1000
+
+mov word [bx], 0x1234
+
+mov cx, [bx]
+
+nop
+```
+
+:::{.notes}
+
+```
+0x21000:	0x1234
+```
+
+:::
+
+---
+
+### 4. Segment Registers
+
+- Intel 8086 มี Segment Registers หลัก 4 ตัว
+
+| Register | Full Name | Purpose |
+|---|---|---|
+| CS | Code Segment | Instruction Fetch |
+| DS | Data Segment | Data Access |
+| SS | Stack Segment | Stack Operations |
+| ES | Extra Segment | Additional Data Segment |
+
+---
+
+### 4. Segment Registers (cont.)
+
+- Default Segment Registers
+
+| Memory Access | Default Segment |
+|---|---|
+| Instruction Fetch | CS:IP |
+| `[bx]` | DS:BX |
+| `[si]` | DS:SI |
+| `[di]` | DS:DI |
+| `[bp]` | SS:BP |
+
+---
+
+### 4. Segment Registers (cont.)
+
+- Default Segment Registers
+
+| Memory Access | Default Segment |
+|---|---|
+| `[bx+si]` | DS:BX+SI |
+| `[bp+di]` | SS:BP+DI |
+| `PUSH`, `POP` | SS:SP |
+| String Destination เช่น `MOVSB` | ES:DI |
+
+---
+
+### 4. Segment Registers (cont.)
+
+- ข้อจำกัดของ Segment Registers
+
+```asm
+mov ds, 0x1000    ; Invalid
+mov es, 0x2000    ; Invalid
+mov ss, 0x3000    ; Invalid
+```
+
+คำสั่ง `MOV` ไม่สามารถนำ Immediate Value ไปเก็บใน Segment Register ได้โดยตรง
+
+จึงใช้ General-Purpose Register เป็นตัวกลาง
+
+```asm
+mov ax, 0x1000
+mov ds, ax
+
+mov ax, 0x2000
+mov es, ax
+```
+
+---
+
+### 4. Segment Registers (cont.)
+
+- ส่วน CS ไม่สามารถเปลี่ยนค่าด้วย MOV ได้
+
+```asm
+mov cs, ax        ; Invalid
+```
+
+- ต้องใช้คำสั่งที่เปลี่ยน Control Flow เช่น Far Jump หรือ Far Call
+
+```asm
+jmp 0x0000:start
+```
+
+- เพราะ CS จะผูกกับ IP และ CPU จะอาศัย CS:IP ในการหาคำสั่งถัดไป
+
+$$
+\text{Next Instruction Address} = (\text{CS} \times 16_{10}) + \text{IP}
+$$
+
+- หากอนุญาตให้ใช้ MOV เปลี่ยน CS อย่างเดียวโดยที่ IP ไม่เปลี่ยนพร้อมกัน จะทำให้ CPU กระโดดไปดึงคำสั่งถัดไปผิดตำแหน่งทันที
+
+---
+
+### Example 3 - DS vs. ES
+

@@ -2420,6 +2420,313 @@ EA=BX+SI
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section id="real-mode-segmentation-and-physical-addressing" class="slide level2">
+<h2>Real Mode, Segmentation and Physical Addressing</h2>
+</section>
+<section class="slide level2">
+
+<h3 id="why-do-we-need-segmentation">1. Why Do We Need Segmentation?</h3>
+<ul>
+<li><p>ตัว CPU ของ 8086 มีขนาดรีจิสเตอร์และรองรับการคำนวณภายในที่ 16-bit แต่มีระบบ Address Bus ขนาด 20-bit เพื่อให้อ้างอิง Memory ได้สูงสุด 1 MB</p></li>
+<li><p>การอ้างอิงที่อยู่จริง (Physical Address) จึงต้องนำค่า Segment Register มาเลื่อนบิตเพื่อเป็น Base Address แล้วนำไปบวกกับ Offset (Effective Address: EA)</p></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="why-do-we-need-segmentation-cont.">1. Why Do We Need Segmentation? (cont.)</h3>
+<ul>
+<li>Find physical address</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+Physical\ Address &amp;= (DS\times16_{10})+EA \\
+&amp;=(0x2000\times16_{10})+0x1000 \\
+&amp;=\boxed{0x21000}
+\end{aligned}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="why-do-we-need-segmentation-cont.-1">1. Why Do We Need Segmentation? (cont.)</h3>
+<ul>
+<li><p>จากตัวอย่างที่เรียนมาในบทก่อนๆ จะเห็นได้ว่ามีค่าเริ่มต้นที่ 0x0000 ซึ่งจะไปทับพื้นที่ของ IVT หรือ Interrupt Vector Table เพราะ IVT มีค่าระหว่าง 0x0000 ถึง 0x03FF</p></li>
+<li><p>ดังนั้นค่าโดยประมาณจะเริ่มให้ DS เป็น 0x1000 เพื่อให้ไม่ทับกับ IVT</p></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="real-mode">2. Real Mode</h3>
+<ul>
+<li>Real Mode หรือ Real Address Mode เป็นรูปแบบการทำงานของ CPU ในตระกูล x86 ที่สืบทอดรูปแบบการเข้าถึง Memory จาก Intel 8086</li>
+</ul>
+<p><strong>คุณสมบัติที่สำคัญ</strong></p>
+<ul>
+<li>ใช้ Segment และ Offset ในการเข้าถึง Memory</li>
+<li>Segment Register มีขนาด 16 bits</li>
+<li>Offset ปกติมีขนาด 16 bits</li>
+<li>แต่ละ Segment มีขนาด 64 KiB ใน Real Mode ปกติ</li>
+<li>ไม่มี Memory Protection ระหว่างโปรแกรมแบบ Protected Mode</li>
+<li>สามารถเรียกใช้ Legacy BIOS Services ได้เมื่อมี BIOS เตรียมไว้</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-and-offset">3. Segment and Offset</h3>
+<p>การอ้างถึงตำแหน่งใน Memory ประกอบด้วยข้อมูลสองส่วน</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Segment</td>
+<td>ค่าที่ใช้คำนวณตำแหน่งเริ่มต้นของบริเวณ Memory</td>
+</tr>
+<tr class="even">
+<td>Segment Base</td>
+<td>ตำแหน่งเริ่มต้นของบริเวณ Memory</td>
+</tr>
+<tr class="odd">
+<td>Offset</td>
+<td>ระยะห่างจาก Segment Base หน่วยเป็น Byte</td>
+</tr>
+<tr class="even">
+<td>Physical Address</td>
+<td>ตำแหน่งจริงที่ต้องการเข้าถึง</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-and-offset-cont.">3. Segment and Offset (cont.)</h3>
+<ul>
+<li>เขียน Logical Address ในรูปแบบ</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb52-1"><a href="" aria-label="1"></a>Segment:Offset</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ตัวอย่าง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb53-1"><a href="" aria-label="1"></a>1000:0020</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Physical Address Calculation</strong></p>
+<p><span class="math display">\[
+\boxed{Physical\ Address=(Segment\times16)+Offset}
+\]</span></p>
+<p>หรือ</p>
+<p><span class="math display">\[
+\boxed{Physical\ Address=(Segment\ll4)+Offset}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="example-1---default-data-segment">Example 1 - Default Data Segment</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb54-1"><a href="" aria-label="1"></a><span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span> <span class="co">; ax = 0x0000</span></span>
+<span id="cb54-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span> <span class="co">; ds = 0x0000</span></span>
+<span id="cb54-3"><a href="" aria-label="3"></a></span>
+<span id="cb54-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb54-5"><a href="" aria-label="5"></a></span>
+<span id="cb54-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="bn">0x1234</span> <span class="co">; mov word [dx:bx], 1234</span></span>
+<span id="cb54-7"><a href="" aria-label="7"></a></span>
+<span id="cb54-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb54-9"><a href="" aria-label="9"></a></span>
+<span id="cb54-10"><a href="" aria-label="10"></a><span class="bu">nop</span> <span class="co">; physical address = 0x1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-2---changing-data-segement">Example 2 - Changing Data Segement</h3>
+<aside class="notes">
+<p>examples/ex25.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li>ค่า Physical Address มีค่าเป็นเท่าไร ?</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb55-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x2000</span></span>
+<span id="cb55-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb55-3"><a href="" aria-label="3"></a></span>
+<span id="cb55-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb55-5"><a href="" aria-label="5"></a></span>
+<span id="cb55-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="bn">0x1234</span></span>
+<span id="cb55-7"><a href="" aria-label="7"></a></span>
+<span id="cb55-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb55-9"><a href="" aria-label="9"></a></span>
+<span id="cb55-10"><a href="" aria-label="10"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<aside class="notes">
+<pre><code>0x21000:    0x1234</code></pre>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-registers">4. Segment Registers</h3>
+<ul>
+<li>Intel 8086 มี Segment Registers หลัก 4 ตัว</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Full Name</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CS</td>
+<td>Code Segment</td>
+<td>Instruction Fetch</td>
+</tr>
+<tr class="even">
+<td>DS</td>
+<td>Data Segment</td>
+<td>Data Access</td>
+</tr>
+<tr class="odd">
+<td>SS</td>
+<td>Stack Segment</td>
+<td>Stack Operations</td>
+</tr>
+<tr class="even">
+<td>ES</td>
+<td>Extra Segment</td>
+<td>Additional Data Segment</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-registers-cont.">4. Segment Registers (cont.)</h3>
+<ul>
+<li>Default Segment Registers</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Memory Access</th>
+<th>Default Segment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Instruction Fetch</td>
+<td>CS:IP</td>
+</tr>
+<tr class="even">
+<td><code>[bx]</code></td>
+<td>DS:BX</td>
+</tr>
+<tr class="odd">
+<td><code>[si]</code></td>
+<td>DS:SI</td>
+</tr>
+<tr class="even">
+<td><code>[di]</code></td>
+<td>DS:DI</td>
+</tr>
+<tr class="odd">
+<td><code>[bp]</code></td>
+<td>SS:BP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-registers-cont.-1">4. Segment Registers (cont.)</h3>
+<ul>
+<li>Default Segment Registers</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Memory Access</th>
+<th>Default Segment</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>[bx+si]</code></td>
+<td>DS:BX+SI</td>
+</tr>
+<tr class="even">
+<td><code>[bp+di]</code></td>
+<td>SS:BP+DI</td>
+</tr>
+<tr class="odd">
+<td><code>PUSH</code>, <code>POP</code></td>
+<td>SS:SP</td>
+</tr>
+<tr class="even">
+<td>String Destination เช่น <code>MOVSB</code></td>
+<td>ES:DI</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-registers-cont.-2">4. Segment Registers (cont.)</h3>
+<ul>
+<li>ข้อจำกัดของ Segment Registers</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb57-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="bn">0x1000</span>    <span class="co">; Invalid</span></span>
+<span id="cb57-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="bn">0x2000</span>    <span class="co">; Invalid</span></span>
+<span id="cb57-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ss</span><span class="op">,</span> <span class="bn">0x3000</span>    <span class="co">; Invalid</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>คำสั่ง <code>MOV</code> ไม่สามารถนำ Immediate Value ไปเก็บใน Segment Register ได้โดยตรง</p>
+<p>จึงใช้ General-Purpose Register เป็นตัวกลาง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb58-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x1000</span></span>
+<span id="cb58-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb58-3"><a href="" aria-label="3"></a></span>
+<span id="cb58-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x2000</span></span>
+<span id="cb58-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="segment-registers-cont.-3">4. Segment Registers (cont.)</h3>
+<ul>
+<li>ส่วน CS ไม่สามารถเปลี่ยนค่าด้วย MOV ได้</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb59-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">cs</span><span class="op">,</span> <span class="kw">ax</span>        <span class="co">; Invalid</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ต้องใช้คำสั่งที่เปลี่ยน Control Flow เช่น Far Jump หรือ Far Call</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb60-1"><a href="" aria-label="1"></a><span class="cf">jmp</span> <span class="bn">0x0000</span><span class="op">:</span>start</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เพราะ CS จะผูกกับ IP และ CPU จะอาศัย CS:IP ในการหาคำสั่งถัดไป</li>
+</ul>
+<p><span class="math display">\[
+\text{Next Instruction Address} = (\text{CS} \times 16_{10}) + \text{IP}
+\]</span></p>
+<ul>
+<li>หากอนุญาตให้ใช้ MOV เปลี่ยน CS อย่างเดียวโดยที่ IP ไม่เปลี่ยนพร้อมกัน จะทำให้ CPU กระโดดไปดึงคำสั่งถัดไปผิดตำแหน่งทันที</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-3---ds-vs.-es">Example 3 - DS vs.&nbsp;ES</h3>
 
 </section>
     </div>
