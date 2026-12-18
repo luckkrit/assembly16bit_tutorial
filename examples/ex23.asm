@@ -1,9 +1,0 @@
-mov word [0x1000], 0x1234
-
-; Invalid instruction
-; mov [0x2000], [0x1000]
-
-mov ax, [0x1000]
-mov [0x2000], ax
-
-nop
