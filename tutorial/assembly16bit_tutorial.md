@@ -1567,6 +1567,10 @@ mov ax, [cs:bx]
 
 ### Example 4 - Segment Override
 
+:::{.notes}
+examples/ex27.asm
+:::
+
 ```asm
 mov ax, 0x1000
 mov ds, ax
@@ -1584,4 +1588,2553 @@ mov cx, [ds:bx]
 mov dx, [es:bx]
 
 nop
+```
+
+---
+
+### Example 4 - Segment Override (cont.)
+
+- OUTPUT
+
+| Instruction | Physical Address | Result |
+|---|---|---|
+| `mov ax, [bx]` | 10100 | AX = 100 |
+| `mov cx, [ds:bx]` | 10100 | CX = 100 |
+| `mov dx, [es:bx]` | 20100 | DX = 200 |
+
+---
+
+### 6. Overlapping Segments
+
+- ใน Real Mode จุดเริ่มต้นของ Segment (แปลงเป็น Base Address) จะอยู่ห่างกัน 16 Bytes และแต่ละ segment จะมีขนาด 64 KiB
+
+| Segment | Start Address | End Address |
+|---|---|---|
+| 1000 | 10000 | 1FFFF |
+| 1001 | 10010 | 2000F |
+| 1002 | 10020 | 2001F |
+| 1003 | 10030 | 2002F |
+
+---
+
+### 6. Overlapping Segments (cont.)
+
+| Segment | Start Address | 
+|---|---|
+| 1000 | 10000 |
+| 1001 | 10010 |
+
+- แต่ละ Segment ห่างกัน 
+$$
+\begin{aligned}
+0x10010 - 0x10000 = 0x00010 = 16_{10}
+\end{aligned}
+$$
+
+- แต่ละ Segment มีขนาด 
+$$
+\begin{aligned}
+(0x1FFFF - 0x10000) + 1 &= 0x0FFFF + 1 \\
+ &= 0x10000 \\
+ &= 65,536_{10} / 1024_{10} \\ 
+ &= 64\ \text{KiB}
+\end{aligned}
+$$
+
+---
+
+### 6. Overlapping Segments (cont.)
+
+- Memory Layout
+
+| Physical Address | Segment 1000 | Segment 1001 | Segment 1002 |
+|---|:---:|:---:|:---:|
+| 10000–1000F | 🟦 | | |
+| 10010–1001F | 🟦 | 🟩 | |
+| 10020–1FFFF | 🟦 | 🟩 | 🟧 |
+| 20000–2000F | | 🟩 | 🟧 |
+| 20010–2001F | | | 🟧 |
+
+- ดังนั้น Physical Address หนึ่งตำแหน่งสามารถอ้างถึงด้วย Logical Address ได้หลายค่า
+
+---
+
+### Example 5 - Overlapping Segments
+
+
+:::{.notes}
+examples/ex28.asm
+:::
+
+```asm
+mov ax, 0x1000
+mov ds, ax
+
+mov ax, 0x1001
+mov es, ax
+
+mov bx, 0x0020
+mov di, 0x0010
+
+mov word [ds:bx], 0x1234
+
+mov cx, [es:di]
+
+mov word [es:di], 0xABCD
+
+mov dx, [ds:bx]
+nop
+
+```
+
+---
+
+### Example 5 - Overlapping Segments (cont.)
+
+- Address อันที่ 1
+
+$$
+\begin{aligned}
+DS:BX&=1000:0020 \\
+&=0x10000+0x0020 \\
+&=\boxed{0x10020} 
+\end{aligned}
+$$
+
+- Address อันที่ 2
+
+$$
+\begin{aligned}
+ES:DI&=1001:0010 \\
+&=0x10010+0x0010 \\
+&=\boxed{0x10020}
+\end{aligned}
+$$
+
+---
+
+### Example 5 - Overlapping Segments (cont.)
+
+:::{.notes}
+- ทั้ง p และ q สามารถเข้าถึงข้อมูลตำแหน่งเดียวกันได้ เช่นเดียวกับ Logical Address สองค่าที่อ้างถึง Physical Address เดียวกันในตัวอย่างนี้
+
+```c
+uint16_t data;
+
+uint16_t *p = &data;
+uint16_t *q = &data;
+
+*p = 0x1234;
+
+uint16_t c = *q;
+
+*q = 0xABCD;
+
+uint16_t d = *p;
+```
+
+
+:::
+
+| Instruction | CX | DX | Memory `0x10020` |
+|---|---|---|---|
+| `mov word [ds:bx], 0x1234` | 0000 | 0000 | 1234 |
+| `mov cx, [es:di]` | 1234 | 0000 | 1234 |
+| `mov word [es:di], 0xABCD` | 1234 | 0000 | ABCD |
+| `mov dx, [ds:bx]` | 1234 | ABCD | ABCD |
+
+---
+
+### Example 6 - Multiple Logical Addresses
+
+:::{.notes}
+examples/ex29.asm
+
+- หาค่า physical address ใน GDB
+
+```
+-exec p/x ($ds * 16) + $bx
+-exec p/x ($ds * 16) + $si
+-exec p/x ($ds * 16) + $di
+```
+
+:::
+
+- What are these Physical Addresses?
+
+```asm
+mov ax, 0x1000
+mov ds, ax
+mov bx, 0x0100
+mov word [bx], 0x5678
+
+mov ax, 0x1010
+mov ds, ax
+
+mov si, 0x0000
+mov cx, [si]
+
+mov ax, 0x100F
+mov ds, ax
+
+mov di, 0x0010
+mov dx, [di]
+nop
+```
+
+---
+
+### Example 6 - Multiple Logical Addresses (cont.)
+
+| Segment | Offset | Segment Base | Physical Address |
+|---|---|---|---|
+| 1000 | 0100 | 10000 | 10100 |
+| 1010 | 0000 | 10100 | 10100 |
+| 100F | 0010 | 100F0 | 10100 |
+
+- OUTPUT
+
+```
+CX = 5678
+DX = 5678
+```
+
+---
+
+### 7. Effective Address vs Physical Address
+
+```asm
+mov ax, [bx+si+2]
+```
+
+- Effective Address
+
+$$
+\begin{aligned}
+EA=BX+SI+2
+\end{aligned}
+$$
+
+- Physical Address
+
+$$
+\begin{aligned}
+PA=(DS\times16)+EA
+\end{aligned}
+$$
+
+---
+
+### Example 7 — Effective Address Calculation
+
+:::{.notes}
+examples/ex30.asm
+
+- Find physical address
+- p/ คือ print command
+
+```txt
+-exec p/x ($ds * 16) + $bx + $si + 2
+```
+
+- Check Register cx and return as Hex, and Decimal
+
+```txt
+-exec info registers cx
+```
+
+:::
+
+```asm
+mov ax, 0x2000
+mov ds, ax
+
+mov bx, 0x0100
+mov si, 0x0004
+
+mov word [bx+si+2], 0x1234
+
+lea cx, [bx+si+2]
+
+mov dx, [bx+si+2]
+
+nop
+```
+
+---
+
+### Example 7 — Effective Address Calculation (cont.)
+
+- Find EA
+
+$$
+\begin{aligned}
+EA&=0x0100+0x0004+2 \\
+&=\boxed{0x0106}
+\end{aligned}
+$$
+
+- Find PA
+
+$$
+\begin{aligned}
+PA&=0x20000+0x0106 \\
+&=\boxed{0x20106}
+\end{aligned}
+$$
+
+---
+
+### Example 7 — Effective Address Calculation (cont.)
+
+- Output
+
+| Register | Value | Description |
+|---|---|---|
+| DS | 2000 | Segment |
+| BX | 0100 | Base |
+| SI | 0004 | Index |
+| CX | 0106 | Effective Address |
+| DX | 1234 | Data |
+
+---
+
+### Example 7 — Effective Address Calculation (cont.)
+
+#### LEA - Load Effective Address
+
+- LEA ไปอ่านข้อมูลจาก Memory และไม่ได้นำ Segment Base มาบวกรวมด้วย
+
+```asm
+lea cx, [bx+si+2]
+```
+
+:::{.notes}
+```c
+p = &a[i];   // lea cx, [bx+si+2]
+x = a[i];    // mov cx, [bx+si+2]
+```
+:::
+
+---
+
+### Example 8 — Instruction Fetch
+
+:::{.notes}
+examples/ex31.asm
+
+- ตอน debug ใน vscode, ip จะต้องเปลี่ยนเป็น pc หรือ eip
+
+```txt
+$pc, x
+```
+
+- Bios โหลด Boot Loader มาเก็บที่ 0x7C00
+- จะดูคำสั่งแต่ละคำสั่งเริ่มจาก 0x7C00 เป็นต้นมาจนถึง 0x7C1E จะรู้ว่าแต่ละคำสั่งมีกี่ bytes
+
+```txt
+-exec x/15i 0x7c00
+```
+
+- สามารถตรวจสอบ Address จริงด้วย
+
+```bash
+nm build/lab.elf | grep lesson
+```
+
+- และดู Machine Code ด้วย
+
+```bash
+ndisasm -b 16 -o 0x7C00 build/disk.img | head -n 25
+```
+
+
+:::
+
+```asm
+mov ax, 5
+mov bx, 3
+
+add ax, bx
+
+inc ax
+
+nop
+```
+
+---
+
+### 9. Segmentation and Bootloader
+
+- หากดูที่ไฟล์ `boot.asm`
+
+```asm
+entry:
+    jmp 0x0000:start
+
+start:
+    cli
+
+    xor ax, ax
+
+    mov ss, ax
+    mov sp, 0x7C00
+
+    mov ds, ax
+    mov es, ax
+```
+
+---
+
+### 9. Segmentation and Bootloader (cont.)
+
+- Legacy BIOS โหลด Boot Sector ไปยัง Physical Address `0x7C00`
+
+| CS | IP | Segment Base | Physical Address |
+|---|---|---|---|
+| 0000 | 7C00 | 00000 | 07C00 |
+| 07C0 | 0000 | 07C00 | 07C00 |
+| 0700 | 0C00 | 07000 | 07C00 |
+| 07B0 | 0100 | 07B00 | 07C00 |
+
+---
+
+### 9. Segmentation and Bootloader (cont.)
+
+- การใช้ Far Jump เพื่อทำให้ CS มีค่าแน่นอนเป็นศูนย์ และให้ IP ตรงกับ Address ของ Label start ที่ Linker คำนวณไว้
+
+```asm
+jmp 0x0000:start
+```
+
+- จากนั้น
+
+```asm
+xor ax, ax
+
+mov ds, ax
+mov es, ax
+```
+
+- ทำให้ Segment Base ของ DS และ ES เป็นศูนย์
+
+
+:::{.notes}
+
+- Segment Registers
+
+| Register | Expression |
+|---|---|
+| CS | `$cs` |
+| DS | `$ds` |
+| ES | `$es` |
+| SS | `$ss` |
+| IP | `$eip & 0xffff` |
+| BX | `$ebx & 0xffff` |
+| SI | `$esi & 0xffff` |
+| DI | `$edi & 0xffff` |
+| SP | `$esp & 0xffff` |
+
+- Physical Address
+
+| Register Pair | Expression |
+|---|---|
+| CS:IP | `($cs << 4) + ($eip & 0xffff)` |
+| DS:BX | `($ds << 4) + ($ebx & 0xffff)` |
+| DS:SI | `($ds << 4) + ($esi & 0xffff)` |
+| ES:DI | `($es << 4) + ($edi & 0xffff)` |
+| SS:SP | `($ss << 4) + ($esp & 0xffff)` |
+
+- อ่านข้อมูลจาก DS:BX โดยตรง
+- อ่าน 1 Byte
+
+```c
+*(unsigned char *)(($ds << 4) + ($ebx & 0xffff))
+```
+
+- อ่าน 1 Word
+
+```c
+*(unsigned short *)(($ds << 4) + ($ebx & 0xffff))
+```
+
+:::
+
+---
+
+## Stack, PUSH and POP
+
+---
+
+### 1. What Is a Stack?
+
+- Stack เป็นโครงสร้างข้อมูลที่มีลักษณะการทำงานแบบ Last In, First Out (LIFO) ข้อมูลที่ถูกนำเข้าเป็นลำดับสุดท้ายจะถูกนำออกเป็นลำดับแรก
+
+```c
+#include <stdio.h>
+
+int stack[100];
+int top = -1;
+
+void push(int value)
+{
+    stack[++top] = value;
+}
+
+int pop(void)
+{
+    return stack[top--];
+}
+
+```
+
+---
+
+### 1. What Is a Stack? (cont.)
+
+```c
+int main(void)
+{
+    push(10);
+    push(20);
+    push(30);
+
+    printf("%d\n", pop());
+    printf("%d\n", pop());
+    printf("%d\n", pop());
+
+    return 0;
+}
+```
+
+- OUTPUT
+
+```txt
+30
+20
+10
+```
+
+---
+
+### 1. What Is a Stack? (cont.)
+
+
+| C Implementation | x86 Assembly |
+|---|---|
+| Array | Memory |
+| `top` | SP |
+| `push()` | PUSH |
+| `pop()` | POP |
+
+---
+
+### 2. Stack Organization in 8086
+
+- Stack ใน 8086 ใช้ Register หลักสองตัว
+
+| Register | Full Name | Description |
+|---|---|---|
+| SS | Stack Segment | กำหนดฐานของ Stack Segment |
+| SP | Stack Pointer | เก็บ Offset ของยอด Stack |
+
+- และมี BP ที่มักใช้ช่วยเข้าถึงข้อมูลภายใน Stack
+
+| Register | Full Name | Description |
+|---|---|---|
+| BP | Base Pointer | ใช้อ้างอิงข้อมูลภายใน Stack Frame |
+
+---
+
+### 2. Stack Organization in 8086 (cont.)
+
+$$
+\begin{aligned}
+\boxed{Physical\ Address=(SS\times16)+SP}
+\end{aligned}
+$$
+
+---
+
+### Stack Initialization
+
+- ดูจาก `boot.asm`
+
+```asm
+xor ax, ax
+
+mov ss, ax
+mov sp, 0x7C00
+```
+
+- OUTPUT
+
+```
+SS = 0x0000
+SP = 0x7C00
+```
+
+$$
+\begin{aligned}
+Physical\ Address&=(0x0000\times16)+0x7C00 \\
+&=\boxed{0x7C00}
+\end{aligned}
+$$
+
+---
+
+### Stack Growth Direction
+
+- Stack ของ x86 เติบโตไปทาง Memory Address ที่ลดลง เรียกว่า Downward-growing Stack
+
+| Physical Address | Memory Usage |
+|---|---|
+| `0x7C00` | Boot Code / Initial SP |
+| `0x7BFE` | PUSH ครั้งที่ 1 |
+| `0x7BFC` | PUSH ครั้งที่ 2 |
+| `0x7BFA` | PUSH ครั้งที่ 3 |
+| `0x7BF8` | PUSH ครั้งที่ 4 |
+| ↓ | Stack เติบโตไปทาง Address ที่ต่ำลง |
+
+
+---
+
+### 3. PUSH Instruction
+
+```asm
+push source
+```
+
+**Operation for 16 bits**
+- เมื่อ PUSH ข้อมูลขนาด 16 bits ลง Stack ค่า SP จะลดลง 2 ก่อนเขียนข้อมูลเสมอ
+
+$$
+\begin{aligned}
+SP&=SP-2 \\
+Memory[SS:SP]&=Source
+\end{aligned}
+$$
+
+:::{.notes}
+
+- Pseudocode
+
+```c
+SP = SP - 2;
+
+address = (SS << 4) + SP;
+
+write_word(address, source);
+```
+
+:::
+
+---
+
+### Example 1 - PUSH Instruction
+
+:::{.notes}
+examples/ex32.asm
+
+- debug
+
+```
+-exec x/3xh 0x7bfa
+```
+
+
+:::
+
+```asm
+mov ax, 0x1234
+mov bx, 0x5678
+mov cx, 0xABCD
+        ; SP = 0x7C00
+push ax ; SP = 0x7BFE
+push bx ; SP = 0x7BFC
+push cx ; SP = 0x7BFA
+
+nop     
+```
+
+| Instruction | AX | BX | CX | SP |
+|---|---|---|---|---|
+| Initial | 1234 | 5678 | ABCD | 7C00 |
+| `push ax` | 1234 | 5678 | ABCD | 7BFE |
+| `push bx` | 1234 | 5678 | ABCD | 7BFC |
+| `push cx` | 1234 | 5678 | ABCD | 7BFA |
+
+---
+
+### 4. POP Instruction
+
+```asm
+pop destination
+```
+
+**Operation for 16 bits**
+- เมื่อ PUSH ข้อมูลขนาด 16 bits ลง Stack ค่า SP จะเพิ่มขึ้น 2 ก่อนเขียนข้อมูลเสมอ
+
+$$
+\begin{aligned}
+Destination&=Memory[SS:SP] \\
+SP&=SP+2 
+\end{aligned}
+$$
+
+:::{.notes}
+
+- Pseudocode
+
+```c
+address = (SS << 4) + SP;
+
+destination = read_word(address);
+
+SP = SP + 2;
+```
+:::
+
+---
+
+### Example 2 - PUSH and POP
+
+:::{.notes}
+examples/ex33.asm
+:::
+
+```asm
+mov ax, 0x1234
+mov bx, 0x5678
+
+push ax
+push bx
+
+pop cx
+pop dx
+
+nop
+```
+
+:::{.notes}
+| Instruction | AX | BX | CX | DX | SP |
+|---|---|---|---|---|---|
+| Initial | 0000 | 0000 | 0000 | 0000 | 7C00 |
+| `mov ax, 0x1234` | 1234 | 0000 | 0000 | 0000 | 7C00 |
+| `mov bx, 0x5678` | 1234 | 5678 | 0000 | 0000 | 7C00 |
+| `push ax` | 1234 | 5678 | 0000 | 0000 | 7BFE |
+| `push bx` | 1234 | 5678 | 0000 | 0000 | 7BFC |
+| `pop cx` | 1234 | 5678 | 5678 | 0000 | 7BFE |
+| `pop dx` | 1234 | 5678 | 5678 | 1234 | 7C00 |
+
+
+- ตรวจดูข้อมูลหลัง pop จะไม่มีข้อมูลโดนลบ เพราะ SP แค่เลื่อนตำแหน่ง 
+
+```
+-exec x/2xh 0x7bfc
+```
+:::
+
+---
+
+### Example 3 - Reusing Stack Memory
+
+:::{.notes}
+examples/ex34.asm
+
+
+| Instruction | 7BFE | 7BFC | SP | DX |
+|---|---|---|---|---|
+| `push ax` | 1111 | ???? | 7BFE | 0000 |
+| `push bx` | 1111 | 2222 | 7BFC | 0000 |
+| `pop dx` | 1111 | 2222 | 7BFE | 2222 |
+| `push cx` | 1111 | **3333** | 7BFC | 2222 |
+
+:::
+
+```asm
+mov ax, 0x1111
+mov bx, 0x2222
+mov cx, 0x3333
+
+push ax
+push bx
+
+pop dx     ; 0x2222
+
+push cx    ; replace 0x2222 with 0x3333
+           ; look at SP, the offset is the same address
+
+nop
+```
+
+---
+
+### 5. Application of Stack
+
+#### Example 4 - Saving and Restoring Registers
+
+:::{.notes}
+examples/ex35.asm
+
+| Instruction | AX | BX | CX | SP (Hex) |
+|---|---:|---:|---:|---|
+| Initial values | 100 | 200 | 0 | 7C00 |
+| `push ax` | 100 | 200 | 0 | 7BFE |
+| `push bx` | 100 | 200 | 0 | 7BFC |
+| `mov ax, 5` | 5 | 200 | 0 | 7BFC |
+| `mov bx, 10` | 5 | 10 | 0 | 7BFC |
+| `add ax, bx` | 15 | 10 | 0 | 7BFC |
+| `mov cx, ax` | 15 | 10 | 15 | 7BFC |
+| `pop bx` | 15 | 200 | 15 | 7BFE |
+| `pop ax` | 100 | 200 | 15 | 7C00 |
+
+:::
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ax, 100
+mov bx, 200
+
+push ax
+push bx
+
+mov ax, 5
+mov bx, 10
+
+add ax, bx
+mov cx, ax
+
+pop bx
+pop ax
+
+nop
+```
+:::
+
+
+:::{.column}
+- OUTPUT
+
+```
+AX = 100
+BX = 200
+CX = 15
+```
+:::
+::::
+
+---
+
+### Example 5 - Swapping Registers
+
+:::{.notes}
+examples/ex36.asm
+:::
+
+::::{.columns}
+:::{.column}
+```asm
+mov ax, 10
+mov bx, 20
+
+push ax
+push bx
+
+pop ax
+pop bx
+
+nop
+```
+:::
+
+:::{.column}
+```c
+int a = 10;
+int b = 20;
+
+int temp = a;
+a = b;
+b = temp;
+```
+:::
+::::
+
+| Register | Before | After |
+|---|---:|---:|
+| AX | 10 | 20 |
+| BX | 20 | 10 |
+| SP | 7C00 | 7C00 |
+
+---
+
+### XCHG - Swap Registers
+
+:::{.notes}
+examples/ex37.asm
+:::
+
+```asm
+mov ax, 10
+mov bx, 20
+
+xchg ax, bx
+
+mov bx, 0x1000
+mov word [bx], 10
+mov word [bx+2], 20
+; xchg [bx], [bx+2] ; not allow
+
+
+nop
+```
+
+---
+
+### 6. PUSH and POP with Memory
+
+:::{.notes}
+examples/ex38.asm
+:::
+
+```asm
+mov word [0x1000], 0x1234
+mov word [0x1002], 0x5678
+
+push word [0x1000]
+push word [0x1002]
+
+pop word [0x2000]
+pop word [0x2002]
+
+nop
+```
+
+| Address | Before Value | After Value
+|---|---|---|
+| 1000 | 1234 | 1234 |
+| 1002 | 5678 | 5678 |
+| 2000 | ???? | 5678 |
+| 2002 | ???? | 1234 |
+
+
+---
+
+### Valid and Invalid Operands
+
+- Register, Segment Register, word [bx] ใช้ได้
+
+| Instruction | Valid |
+|---|:---:|
+| `push ax` | ✅ |
+| `push bx` | ✅ |
+| `push ds` | ✅ |
+| `push word [bx]` | ✅ |
+| `pop ax` | ✅ |
+| `pop ds` | ✅ |
+| `pop word [bx]` | ✅ |
+---
+
+### Valid and Invalid Operands
+
+| Instruction | Valid |
+|---|:---:|
+| `push al` | ❌ |
+| `pop ah` | ❌ |
+| `push byte [bx]` | ❌ |
+| `push 10` | ❌ บน 8086 ดั้งเดิม (CPU ปัจจุบันได้) |
+
+---
+
+### Example 7 - PUSHF and POPF
+
+:::{.notes}
+examples/ex38.asm
+
+| Instruction | AL | CF | ZF | SP |
+|---|---|---:|---:|---|
+| `add al, 1` ครั้งแรก | 00 | 1 | 1 | 7C00 |
+| `pushf` | 00 | 1 | 1 | 7BFE |
+| `mov al, 5` | 05 | 1 | 1 | 7BFE |
+| `add al, 1` ครั้งที่สอง | 06 | 0 | 0 | 7BFE |
+| `popf` | 06 | 1 | 1 | 7C00 |
+:::
+
+```asm
+mov al, 0xFF
+add al, 1
+
+pushf
+
+mov al, 5
+add al, 1
+
+popf
+
+nop
+```
+
+---
+
+### 8. Accessing Stack Data Using BP
+
+- เราไม่ใสามารถใช้ sp ในการอ้างอิง Address ได้
+
+```asm
+mov ax, [sp]     ; Invalid
+```
+
+- แต่สามารถใช้ BP เป็นตัวกลางได้ เพราะ BP ใช้ SS เป็น Default Segment
+
+```asm
+mov bp, sp
+mov ax, [bp]  ; [ss:bp]
+```
+
+---
+
+### Example 8 - Base Pointer
+
+:::{.notes}
+examples/ex40.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 10
+mov bx, 20
+mov cx, 30
+
+push ax
+push bx
+push cx
+
+mov bp, sp
+
+mov ax, [bp]
+mov bx, [bp+2]
+mov cx, [bp+4]
+
+nop
+```
+:::
+:::{.column}
+| Register | Value |
+|---|---:|
+| AX | 30 |
+| BX | 20 |
+| CX | 10 |
+| BP | 0x7BFA |
+| SP | 0x7BFA |
+:::
+::::
+
+---
+
+### เปรียบเทียบ POP กับ MOV
+
+- เมื่อ BP และ SP อ้างถึงตำแหน่งเดียวกันก่อน Execute
+
+```asm
+pop ax    
+
+mov ax, [bp]
+```
+
+| Operation | อ่านข้อมูล | เปลี่ยน SP |
+|---|:---:|:---:|
+| `pop ax` | ✅ | ✅ |
+| `mov ax, [bp]` | ✅ | ❌ |
+
+- หากต้องการคืนค่า Address เดิม เช่น push มา 6 bytes  
+
+```asm
+add sp, 6
+```
+
+---
+
+### 9. Stack Errors
+
+#### 9.1 Unbalanced PUSH and POP
+
+- หลังจาก Execute โปรแกรม SP ยังไม่กลับไปยังตำแหน่งเริ่มต้น ใน Procedure หากมีข้อมูลค้างอยู่บน Stack ขณะ Execute RET อาจทำให้ CPU นำข้อมูลผิดค่ามาใช้เป็น Return Address
+
+:::{.notes}
+examples/ex41.asm
+
+:::
+
+::::{.columns}
+:::{.column}
+
+```asm
+mov ax, 10
+mov bx, 20
+
+push ax
+push bx
+
+pop cx
+; pop dx
+
+nop
+```
+:::
+:::{.column}
+
+| Instruction | SP |
+|---|---|
+| Initial | 7C00 |
+| `push ax` | 7BFE |
+| `push bx` | 7BFC |
+| `pop cx` | 7BFE |
+
+:::
+::::
+
+---
+
+### 9.2 Stack Underflow
+
+
+:::{.notes}
+
+examples/ex42.asm
+
+| Instruction | BX | CX | SP |
+|---|---|---|---|
+| Initial | 0000 | 0000 | 7C00 |
+| `push ax` | 0000 | 0000 | 7BFE |
+| `pop bx` | 1234 | 0000 | 7C00 |
+| `pop cx` | 1234 | ???? | 7C02 |
+:::
+
+```asm
+mov ax, 0x1234
+
+push ax
+
+pop bx
+pop cx
+
+nop
+```
+
+---
+
+### 9.3 Stack Overflow
+
+- Stack Overflow เกิดขึ้นเมื่อโปรแกรมใช้พื้นที่ Stack เกินขอบเขตที่จัดเตรียมไว้
+
+**ตัวอย่างปัญหาที่พบได้**
+
+- Recursive Function ที่ไม่มี Base Case
+- การ PUSH ข้อมูลจำนวนมากโดยไม่คืนพื้นที่
+- การจัดสรร Local Variables ขนาดใหญ่เกินไป
+
+---
+
+### 9.3 Stack Overflow (cont.)
+
+
+- การกำหนดตำแหน่ง Stack ไม่เหมาะสม
+- ใน Real Mode การเติบโตของ Stack อาจเขียนทับข้อมูลบริเวณอื่นได้ โดยไม่มีการตรวจสอบขอบเขตตามที่โปรแกรมเมอร์ตั้งใจไว้โดยอัตโนมัติ
+
+---
+
+## Control Flow and Conditional Jump
+
+---
+
+### 1. Sequential Execution
+
+:::{.notes}
+examples/ex43.asm
+
+- ดูคำสั่ง ย้อนหลัง เริ่มจาก address 0x7c00 แต่ในความเป็นจริงดู $pc (IP)
+
+```
+-exec set disassembly-flavor intel
+-exec set architecture i8086
+-exec x/15i 0x7c00
+```
+
+:::
+
+::::{.columns}
+
+:::{.column width="25%"}
+
+- ให้ Address 0x7C18 และ CS เท่ากับศูนย์
+
+```asm
+mov ax, 5
+mov bx, 10
+
+add ax, bx
+sub ax, 3
+
+mov cx, ax
+
+nop
+```
+:::
+
+:::{.column}
+
+
+| IP | Machine Code | Instruction | Size (Bytes) |
+|---|---|---|---:|
+| 7C18 | B8 05 00 | `mov ax, 5` | 3 |
+| 7C1B | BB 0A 00 | `mov bx, 10` | 3 |
+| 7C1E | 01 D8 | `add ax, bx` | 2 |
+| 7C20 | 83 E8 03 | `sub ax, 3` | 3 |
+| 7C23 | 89 C1 | `mov cx, ax` | 2 |
+| 7C25 | 90 | `nop` | 1 |
+:::
+::::
+
+---
+
+### 2. Unconditional Jump
+
+- คำสั่ง JMP ใช้สำหรับเปลี่ยนเส้นทางการทำงานของโปรแกรมโดยไม่มีเงื่อนไข
+
+```asm
+jmp label
+```
+
+- Label เป็นชื่อที่ใช้แทนตำแหน่งของคำสั่งหรือข้อมูลภายในโปรแกรม โดย Assembler และ Linker จะช่วยคำนวณตำแหน่งที่เกี่ยวข้อง
+
+---
+
+### Example 2 — JMP Instruction
+
+::::{.notes}
+examples/ex44.asm
+::::
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ax, 5
+mov bx, 10
+
+jmp skip
+
+add ax, bx
+sub ax, 3
+
+skip:
+    mov cx, ax
+
+nop
+```
+:::
+
+:::{.column}
+```c
+int a = 5;
+int b = 10;
+int c;
+
+goto skip;
+
+a = a + b;
+a = a - 3;
+
+skip:
+    c = a;
+```
+:::
+
+::::
+
+- JMP เปลี่ยนเส้นทางการทำงานผ่าน Instruction Pointer
+- Label ไม่ใช่ Instruction
+- JMP ไม่เปลี่ยน Arithmetic FLAGS
+- คำสั่งที่อยู่ถัดจาก JMP อาจไม่ได้รับการ Execute
+
+---
+
+### 3. Types of Jump
+
+- ใน Real Mode เราสามารถแบ่ง JMP โดยพิจารณาขอบเขตของตำแหน่งปลายทางได้ดังนี้
+
+| Type | Register ที่เกี่ยวข้อง | Description |
+|---|---|---|
+| Short Jump | IP | กระโดดด้วย Relative Offset ขนาด 8 bits |
+| Near Jump | IP | กระโดดภายใน Code Segment เดิม |
+| Far Jump | CS และ IP | สามารถเปลี่ยน Code Segment ได้ |
+
+---
+
+### Short Jump
+
+```asm
+jmp short target
+```
+
+- มีช่วง Relative Displacement ตั้งแต่
+$$
+\begin{aligned}
+-128\text{ ถึง }+127\ Bytes
+\end{aligned}
+$$
+
+- โดยนับจาก Address ของคำสั่งถัดจาก JMP
+
+---
+
+### Near Jump
+
+```asm
+jmp near target
+```
+
+- ในตัวอย่าง 16-bit ปกติจะใช้ Relative Displacement ขนาด 16 bits โดย CS ยังคงเดิม
+
+---
+
+### Far Jump
+
+```asm
+jmp 0x0000:start
+```
+
+- ตัวอย่าง `boot.asm`
+
+```asm
+entry:
+    jmp 0x0000:start
+
+start:
+    cli
+```
+
+- เมื่อ Execute Far Jump นี้ CPU จะกำหนด
+
+```
+CS = 0x0000
+IP = Address of start
+```
+
+---
+
+### Far Jump (cont.)
+
+- หาก Label `start` อยู่ที่ 0x7C05
+
+
+$$
+\begin{aligned}
+Physical\ Address=(0x0000\times16)+0x7C05 \\
+=\boxed{0x7C05}
+\end{aligned}
+$$
+
+- นี่คือเหตุผลที่ Bootloader ของเราเริ่มต้นด้วย Far Jump เพื่อกำหนดค่า CS ให้แน่นอน
+
+---
+
+### 4. Compare Instruction (CMP)
+
+- ก่อนที่จะเลือกเส้นทางการทำงานตามเงื่อนไข CPU จำเป็นต้องมีข้อมูลสำหรับตัดสินใจ
+
+```asm
+cmp destination, source
+```
+
+- CPU คำนวณผลต่างภายใน จากนั้นปรับปรุง FLAGS โดยไม่เก็บผลลัพธ์กลับไปยัง Destination
+
+$Result=Destination-Source$
+
+---
+
+### Example 3 - CMP Instruction
+
+:::{.notes}
+
+examples/ex45.asm
+
+- ดู flags
+
+```
+-exec info registers eflags
+```
+
+:::
+
+```asm
+mov ax, 10
+mov bx, 10
+
+cmp ax, bx
+
+mov bx, 5
+cmp ax, bx
+
+mov bx, 20
+cmp ax, bx
+
+nop
+```
+
+| Comparison | Internal Result | ZF | CF | SF | OF |
+|---|---:|---:|---:|---:|---:|
+| 10 − 10 | 0 | 1 | 0 | 0 | 0 |
+| 10 − 5 | 5 | 0 | 0 | 0 | 0 |
+| 10 − 20 | -10 | 0 | 1 | 1 | 0 |
+
+---
+
+### 5. Conditional Jump
+
+- Conditional Jump เป็นคำสั่งที่ใช้ตรวจสอบสถานะของ FLAGS เพื่อพิจารณาว่าจะกระโดดไปยังตำแหน่งที่กำหนดหรือทำงานตามลำดับต่อไป
+
+#### 5.1 Equality Comparison
+
+| Instruction | Meaning | Condition |
+|---|---|---|
+| JE | Jump if Equal | ZF = 1 |
+| JNE | Jump if Not Equal | ZF = 0 |
+| JZ | Jump if Zero | ZF = 1 |
+| JNZ | Jump if Not Zero | ZF = 0 |
+
+---
+
+### Example 4 - IF Statement
+
+Why use `JNE` ?
+
+:::{.notes}
+examples/ex46.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+```c
+int a = 10;
+int b = 10;
+int result = 0;
+
+if (a == b) {
+    result = 1;
+}
+```
+:::
+
+:::{.column}
+
+
+```asm
+mov ax, 10
+mov bx, 10
+mov cx, 0
+
+cmp ax, bx
+jne done
+
+mov cx, 1
+
+done:
+    nop
+```
+:::
+
+::::
+
+---
+
+### 6. IF-Else Statement
+
+#### Example 5 - IF-Else
+
+:::{.notes}
+examples/ex47.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+```c
+int a = 10;
+int b = 20;
+int result;
+
+if (a == b) {
+    result = 1;
+} else {
+    result = 0;
+}
+```
+:::
+
+:::{.column}
+
+```asm
+mov ax, 10
+mov bx, 20
+
+cmp ax, bx
+jne else_block
+
+mov cx, 1
+jmp done
+
+else_block:
+    mov cx, 0
+
+done:
+    nop
+```
+
+:::
+::::
+
+---
+
+### Exercise
+
+- จากโค๊ดนี้ จะได้ `CX` มีค่าเป็นเท่าไร ?
+
+:::{.notes}
+examples/ex48.asm
+
+แม้ AX และ BX จะเท่ากันก็ตาม
+
+เนื่องจากหลังจาก Execute mov cx, 1 แล้ว CPU จะทำงานต่อไปยัง mov cx, 0 ตามลำดับ
+
+Label ไม่มีความสามารถในการป้องกันการทำงานแบบ Fall-through
+:::
+
+```asm
+mov ax, 10
+mov bx, 10
+
+cmp ax, bx
+jne else_block
+
+mov cx, 1
+
+else_block:
+    mov cx, 0
+
+done:
+    nop
+```
+
+---
+
+### 7. Signed and Unsigned Comparison
+
+#### Unsigned Comparison
+
+| Instruction | Meaning | C Equivalent | FLAGS |
+|---|---|---|---|
+| JA | Above | `a > b` | CF = 0 และ ZF = 0 |
+| JAE | Above or Equal | `a >= b` | CF = 0 |
+| JB | Below | `a < b` | CF = 1 |
+| JBE | Below or Equal | `a <= b` | CF = 1 หรือ ZF = 1 |
+
+---
+
+### 7. Signed and Unsigned Comparison
+
+#### Signed Comparison
+
+| Instruction | Meaning | C Equivalent | FLAGS |
+|---|---|---|---|
+| JG | Greater | `a > b` | ZF = 0 และ SF = OF |
+| JGE | Greater or Equal | `a >= b` | SF = OF |
+| JL | Less | `a < b` | SF ≠ OF |
+| JLE | Less or Equal | `a <= b` | ZF = 1 หรือ SF ≠ OF |
+
+---
+
+### 7. Signed and Unsigned Comparison (cont.)
+
+**เงื่อนไขในตารางนี้ใช้หลังจาก cmp a, b**
+
+**เทคนิคการจำ**
+
+- Above / Below สำหรับ Unsigned Integer
+- Greater / Less สำหรับ Signed Integer
+- Equal / Not Equal ใช้ได้ทั้งสองแบบ
+
+---
+
+### Example 6 - Signed vs. Unsigned
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov al, 0xFF
+mov bl, 0x01
+
+mov cx, 0
+mov dx, 0
+
+cmp al, bl
+
+ja unsigned_greater
+jmp check_signed
+
+unsigned_greater:
+    mov cx, 1
+
+```
+:::
+
+:::{.column}
+
+```asm
+
+check_signed:
+    cmp al, bl
+
+    jg signed_greater
+    jmp done
+
+signed_greater:
+    mov dx, 1
+
+done:
+    nop
+```
+:::
+
+::::
+
+
+---
+
+### Data Representation
+
+:::{.notes}
+examples/ex49.asm
+:::
+
+| Register | Binary | Unsigned | Signed |
+|---|---|---:|---:|
+| AL | 11111111 | 255 | -1 |
+| BL | 00000001 | 1 | 1 |
+
+::::{.columns}
+
+:::{.column}
+
+**Unsigned Comparison**
+
+$$
+\begin{aligned}
+255>1=\text{True}
+\end{aligned}
+$$
+
+```asm
+ja unsigned_greater
+```
+
+:::
+
+:::{.column}
+
+**Signed Comparison**
+
+$$
+\begin{aligned}
+-1>1=\text{False}
+\end{aligned}
+$$
+
+```asm
+jg signed_greater
+```
+:::
+::::
+
+| Register | Value |
+|---|---|
+| CX | 0001 |
+| DX | 0000 |
+
+---
+
+### เปรียบเทียบกับภาษา C
+
+::::{.columns}
+
+:::{.column}
+```c
+uint8_t a = 0xFF;
+uint8_t b = 0x01;
+
+if (a > b)
+    printf("Unsigned Greater\n");
+```
+:::
+
+:::{.column}
+
+```c
+int8_t a = -1;
+int8_t b = 1;
+
+if (a > b)
+    printf("Signed Greater\n");
+```
+
+:::
+
+::::
+
+---
+
+### 8. Multiple Selection
+
+#### Example 7 - Grade Calculation
+
+:::{.notes}
+examples/ex50.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+```asm
+
+mov ax, 75
+
+cmp ax, 80
+jae grade_a
+
+cmp ax, 70
+jae grade_b
+
+cmp ax, 60
+jae grade_c
+
+cmp ax, 50
+jae grade_d
+
+mov bl, 'F'
+jmp done
+```
+:::
+
+:::{.column}
+
+```asm
+grade_a:
+    mov bl, 'A'
+    jmp done
+
+grade_b:
+    mov bl, 'B'
+    jmp done
+
+grade_c:
+    mov bl, 'C'
+    jmp done
+
+grade_d:
+    mov bl, 'D'
+
+done:
+    nop
+
+```
+:::
+::::
+
+---
+
+#### Example 7 - Grade Calculation (cont.)
+
+
+| AX (Decimal) | BL (Hex) | ASCII |
+|---:|---|---|
+| 85 | 41 | A |
+| 75 | 42 | B |
+| 65 | 43 | C |
+| 55 | 44 | D |
+| 45 | 46 | F |
+
+---
+
+### 9. Iteration and Loop
+
+โครงสร้างการทำงานซ้ำสามารถสร้างได้จาก `Label`, `Conditional Jump` และ `Unconditional Jump`
+
+#### Example 8 - While Loop
+
+
+:::{.notes}
+
+examples/ex51.asm
+
+| Iteration | BX Before | AX Before | AX After | BX After |
+|---:|---:|---:|---:|---:|
+| 1 | 1 | 0 | 1 | 2 |
+| 2 | 2 | 1 | 3 | 3 |
+| 3 | 3 | 3 | 6 | 4 |
+| 4 | 4 | 6 | 10 | 5 |
+| 5 | 5 | 10 | 15 | 6 |
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```c
+int i = 1;
+int sum = 0;
+
+while (i <= 5) {
+    sum += i;
+    i++;
+}
+```
+
+- OUTPUT
+
+```
+AX = 15
+BX = 6
+```
+:::
+
+:::{.column}
+
+```asm
+mov ax, 0
+mov bx, 1
+
+while_loop:
+
+    cmp bx, 5
+    jg done
+
+    add ax, bx
+    inc bx
+
+    jmp while_loop
+
+done:
+    nop
+```
+
+:::
+
+::::
+
+---
+
+### Example 9 - Do-While Loop
+
+:::{.notes}
+examples/ex52.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+```c
+int i = 1;
+int sum = 0;
+
+do {
+    sum += i;
+    i++;
+} while (i <= 5);
+```
+:::
+
+:::{.column}
+```asm
+mov ax, 0
+mov bx, 1
+
+do_loop:
+
+    add ax, bx
+    inc bx
+
+    cmp bx, 5
+    jle do_loop
+
+nop
+```
+:::
+
+::::
+
+---
+
+### 10. LOOP Instruction
+
+- x86 มีคำสั่งสำหรับควบคุมการทำงานซ้ำโดยใช้ Count Register โดยเฉพาะ ใน Address Size แบบ 16-bit จะใช้ `CX`
+
+- คำสั่ง LOOP ไม่เปลี่ยน FLAGS
+
+**Syntax**
+
+```asm
+loop label
+```
+
+**Psuedocode**
+
+
+```c
+CX = (CX - 1) & 0xFFFF;
+
+if (CX != 0)
+    goto label;
+```
+
+---
+
+### Example 10 — LOOP Instruction
+
+:::{.notes}
+
+examples/ex53.asm
+examples/ex54.asm
+
+| Iteration | CX Before | AX Before | AX After | CX After LOOP |
+|---:|---:|---:|---:|---:|
+| 1 | 5 | 0 | 5 | 4 |
+| 2 | 4 | 5 | 9 | 3 |
+| 3 | 3 | 9 | 12 | 2 |
+| 4 | 2 | 12 | 14 | 1 |
+| 5 | 1 | 14 | 15 | 0 |
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 0
+mov cx, 5
+
+repeat:
+
+    add ax, cx
+
+    loop repeat ; DEC cx 
+                ; then check
+
+nop
+```
+:::
+
+:::{.column}
+```asm
+mov ax, 0
+mov cx, 5
+
+repeat:
+    add ax, cx
+
+    dec cx
+    jnz repeat
+
+nop
+```
+:::
+::::
+
+---
+
+### Example 10 — LOOP Instruction (cont.)
+
+| Property | LOOP | DEC + JNZ |
+|---|---|---|
+| จำนวน Instructions สำหรับควบคุมรอบ | 1 | 2 |
+| Counter | CX | เลือก Register ได้ |
+| เปลี่ยน FLAGS | ไม่เปลี่ยน | DEC เปลี่ยน Status Flags บางตัว |
+| อาศัย ZF ในการตัดสินใจ | ไม่ | ใช่ |
+
+---
+
+### Example 11 - What happens when CX = 0 ?
+
+:::{.notes}
+examples/ex55.asm
+:::
+
+```asm
+mov ax, 0
+mov cx, 0
+
+repeat:
+    inc ax
+
+    loop repeat
+
+nop
+```
+
+---
+
+### Example 11 - What happens when CX = 0 ? (cont.)
+
+- แต่เมื่อ Execute คำสั่ง LOOP ครั้งแรก และ CX มีขนาด 16 bits
+
+::::{.columns}
+
+:::{.column}
+
+- CX จะลบ 1 ก่อนค่อย check
+
+$$
+\begin{gathered}
+0x0000-1=0xFFFF \\
+\boxed{65,536\ iterations}
+\end{gathered}
+$$
+
+:::
+
+:::{.column}
+
+| Iteration | CX Before | CX After |
+|---:|---|---|
+| 1 | 0000 | FFFF |
+| 2 | FFFF | FFFE |
+| 3 | FFFE | FFFD |
+| ... | ... | ... |
+| 65,535 | 0002 | 0001 |
+| 65,536 | 0001 | 0000 |
+
+:::
+::::
+
+---
+
+### Example 11 - What happens when CX = 0 ? (cont.)
+
+:::{.notes}
+examples/ex56.asm
+:::
+
+- AX จะได้รับผลกระทบไปด้วย เลยวนกลับไปเป็น 0x0000
+- ป้องกันได้โดยใช้ `jcxz` ซึ่งจะตรวจสอบค่า `cx` โดยไม่อาศัยค่า `ZF`
+- `jcxz` เป็น short jump จะมีระยะกระโดดที่ -128 ถึง 127 (โดยดูขนาด bytes ของแต่ละคำสั่ง)
+
+```asm
+mov ax, 0
+mov cx, 0
+
+jcxz done
+
+repeat:
+    inc ax
+    loop repeat
+
+done:
+    nop
+```
+
+---
+
+### 11. Combining Loop and Memory Addressing
+
+#### Example 12 - Array Summation
+
+:::{.notes}
+examples/ex57.asm
+
+| Iteration | SI Before | CX Before | Memory Value | AX After |
+|---:|---|---:|---:|---:|
+| 1 | 0000 | 5 | 10 | 10 |
+| 2 | 0002 | 4 | 20 | 30 |
+| 3 | 0004 | 3 | 30 | 60 |
+| 4 | 0006 | 2 | 40 | 100 |
+| 5 | 0008 | 1 | 50 | 150 |
+
+
+```
+AX = 0x0096  (150)
+BX = 0x0100
+SI = 0x000A
+CX = 0x0000
+DS = 0x1000
+```
+:::
+
+::::{.columns}
+
+:::{.column}
+```c
+uint16_t a[] = {10,20,30,40,50};
+
+uint16_t sum = 0;
+
+for (int i = 0; i < 5; i++) {
+    sum += a[i];
+}
+```
+
+- เทียบกับ assembly
+
+```asm
+mov ax, 0x1000
+mov ds, ax
+
+mov bx, 0x0100
+
+mov word [bx],   10
+mov word [bx+2], 20
+mov word [bx+4], 30
+mov word [bx+6], 40
+mov word [bx+8], 50
+```
+:::
+
+:::{.column}
+```asm
+
+mov ax, 0
+mov si, 0
+mov cx, 5
+
+sum_loop:
+
+    add ax, [bx+si]
+
+    add si, 2
+
+    loop sum_loop
+
+nop
+```
+:::
+
+::::
+
+---
+
+### Example 13 - Infinite Loop
+
+:::{.notes}
+examples/ex58.asm
+:::
+
+```asm
+mov ax, 0
+
+forever:
+    inc ax
+    jmp forever
+```
+
+- NASM มีสัญลักษณ์ `$` ที่หมายถึงตำแหน่งเริ่มต้นของบรรทัด Assembly ปัจจุบันในที่นี้ จึงเป็นการกระโดดกลับมายังตำแหน่งเดิม (label ไม่ถือเป็นคำสั่ง แค่บอก Address)
+
+```asm
+jmp $
+```
+
+---
+
+### JMP vs. HLT
+
+- ดูจากไฟล์ `boot.asm`
+
+```asm
+finished:
+    hlt
+    jmp finished
+```
+
+| Property | `jmp $` | `hlt` |
+|---|---|---|
+| CPU Execute คำสั่งซ้ำตลอดเวลา | ใช่ | ไม่ |
+| CPU เข้าสู่ Halt State | ไม่ | ใช่ |
+| การใช้พลังงานโดยทั่วไป | สูงกว่า | ต่ำกว่า |
+| ลักษณะการทำงาน | Busy Loop | รอเหตุการณ์ที่ปลุก CPU ได้ |
+
+:::{.notes}
+
+- สามารถใส่ string แล้ว comma, ได้
+
+```txt
+"CF", ($eflags >> 0) & 1
+```
+
+:::
+
+---
+
+## Procedures, CALL, RET and Stack Frame
+
+---
+
+### 1. What Is a Procedure?
+Procedure คือกลุ่มของคำสั่งที่ถูกกำหนดขึ้นเพื่อทำงานบางอย่าง และสามารถถูกเรียกใช้งานจากส่วนต่าง ๆ ของโปรแกรมได้
+
+---
+
+### 2. Exploring the Limitations of JMP
+
+#### Example 1 - Procedure using JMP
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ax, 5
+mov bx, 10
+
+jmp addition
+
+continue_program:
+
+    mov cx, ax
+    jmp done
+
+addition:
+
+    add ax, bx
+    jmp continue_program
+
+done:
+    nop
+```
+:::
+
+:::{.column}
+
+- OUTPUT
+
+```txt
+AX = 15
+BX = 10
+CX = 15
+```
+
+:::
+
+::::
+
+---
+
+#### Example 1 - Procedure using JMP (cont.)
+
+- เมื่อ addition ถูกเรียกครั้งที่สอง คำสั่ง จะยังคงกระโดดกลับไปยังตำแหน่งเดิม ทำให้เกิดการทำงานซ้ำไม่สิ้นสุด
+
+- ปัญหาคือ JMP ไม่ได้บันทึกตำแหน่งที่จะกลับมาทำงานเอาไว้โดยอัตโนมัติ
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ax, 5
+mov bx, 10
+
+jmp addition
+
+return_point1:
+
+    mov cx, ax
+
+    mov ax, 20
+    mov bx, 30
+
+    jmp addition
+
+```
+:::
+
+:::{.column}
+
+```asm
+return_point2:
+
+    mov dx, ax
+    jmp done
+
+addition:
+
+    add ax, bx
+
+    ; Where should we return?
+    jmp return_point1
+
+done:
+    nop
+```
+
+:::
+
+::::
+
+---
+
+### 3. CALL and RET Instructions
+
+| Instruction | Description |
+|---|---|
+| `JMP` | กระโดดไปยังตำแหน่งที่กำหนด |
+| `CALL` | บันทึก Return Address ลง Stack แล้วกระโดดไปยัง Procedure |
+| `RET` | นำ Return Address จาก Stack กลับมาใช้ |
+| `RETF` | กลับจาก Far Call โดยกู้คืน IP และ CS |
+
+---
+
+### Near CALL
+
+- สำหรับการเรียก Procedure ภายใน Code Segment เดียวกันแบบ 16-bit
+
+
+```asm
+call procedure_name
+```
+
+
+---
+
+### Near CALL (cont.)
+
+- CPU จะดำเนินการดังนี้ :
+    1. คำนวณ Address ของคำสั่งที่อยู่ถัดจาก CALL
+    2. นำ Return IP ไปเก็บไว้ใน Stack
+    3. เปลี่ยน IP ไปยังตำแหน่งเริ่มต้นของ Procedure
+
+- Pseudocode
+
+```c
+return_address = next_instruction_ip;
+
+SP = SP - 2;
+
+write_word((SS << 4) + SP, return_address);
+
+IP = procedure_address;
+```
+
+---
+
+### Near RET
+
+```asm
+ret
+```
+
+---
+
+### Near RET (cont.)
+
+- CPU จะดำเนินการดังนี้
+    1. อ่าน Return IP จากยอด Stack
+    2. เพิ่ม SP ขึ้น 2 Bytes
+    3. กลับไป Execute คำสั่งที่ Return IP ระบุ
+
+- Pseudocode
+
+```c
+IP = read_word((SS << 4) + SP);
+
+SP = SP + 2;
+```
+
+---
+
+### เปรียบเทียบคำสั่ง
+
+| Property | JMP | Near CALL | Near RET |
+|---|---|---|---|
+| เปลี่ยน IP | Yes | Yes | Yes |
+| บันทึก Return Address | No | Yes | No |
+| อ่าน Return Address จาก Stack | No | No | Yes |
+| เปลี่ยน SP | No | -2 | +2 |
+| เปลี่ยน Arithmetic FLAGS | No | No | No |
+
+---
+
+### Example 2 - Basic Procedure
+
+:::{.notes}
+examples/ex59.asm
+:::
+
+```asm
+mov ax, 5
+mov bx, 3
+
+call addition
+
+mov cx, ax
+
+jmp done
+
+addition:
+
+    add ax, bx
+    ret
+
+done:
+    nop
+```
+
+---
+
+### Example 2 - Basic Procedure (cont.)
+
+```bash
+ndisasm -b 16 -o 0x7C00 build/disk.img | head -n 25
+```
+
+- OUTPUT
+
+```txt
+00007C1E  B80500            mov ax,0x5
+00007C21  BB0300            mov bx,0x3
+00007C24  E80400            call 0x7c2b
+00007C27  89C1              mov cx,ax
+00007C29  EB03              jmp 0x7c2e
+00007C2B  01D8              add ax,bx
+00007C2D  C3                ret
+00007C2E  90                nop
+```
+
+---
+
+### Example 2 - Basic Procedure (cont.)
+
+| Address | Machine Code | Instruction |
+|---|---|---|
+|`7C1E`| B8 05 00 | `mov ax, 5` |
+|`7C21`| BB 03 00 | `mov bx, 3` |
+|`7C24`| E8 04 00 | `call addition` |
+|`7C27`| 89 C1 | `mov cx, ax` |
+|`7C29`| EB 03 | `jmp done` |
+|`7C2B`| 01 D8 | `add ax, bx` |
+|`7C2D`  | C3 | `ret` |
+|`7C2E` | 90 | `nop` |
+
+---
+
+### Step 1 - Before CALL
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ax, 5
+mov bx, 3
+```
+:::
+
+:::{.column}
+| Register | Value |
+|---|---|
+| AX | 0005 |
+| BX | 0003 |
+| CX | 0000 |
+| IP | 7C24 |
+| SP | 7C00 |
+| SS | 0000 |
+:::
+::::
+
+---
+
+### Step 2 - Execute CALL
+
+
+```asm
+call addition
+```
+
+- คำสั่ง `CALL` อยู่ที่ `0x7C24` และมีขนาด 3 Bytes ดังนั้น Return Address คือ
+
+$$
+\begin{aligned}
+Return\ IP&=0x7C24+3 \\
+&=\boxed{0x7C27}
+\end{aligned}
+$$
+
+- CPU จะ PUSH ค่านี้ลง Stack
+
+$$
+\begin{gathered}
+SP=0x7C00-2=0x7BFE
+\end{gathered}
+$$
+
+---
+
+### Step 2 - Execute CALL
+
+- Stack Layout
+
+| Address | Data | Description |
+|---|---|---|
+| `0x7C00` | Boot Code | Initial SP |
+| `0x7BFE` | 🟦 `7C27` | Return Address ← SP |
+
+- จากนั้นเปลี่ยน IP ไปยัง Label addition
+
+```
+IP = 0x7C2B
+SP = 0x7BFE
+```
+
+---
+
+### Step 3 - Execute Procedure
+
+```asm
+add ax, bx
+```
+
+$$
+\begin{gathered}
+AX=5+3=8
+\end{gathered}
+$$
+
+| Register | Value |
+|---|---|
+| AX | 0008 |
+| BX | 0003 |
+| IP | 7C27 |
+| SP | 7BFE |
+
+---
+
+### Step 4 - Execute RET
+
+```asm
+ret
+```
+
+- CPU อ่านข้อมูลจาก `SS:SP` ดังนั้น
+
+```
+Memory[0x7BFE] = 0x7C27
+
+IP = 0x7C27
+SP = 0x7C00
+```
+
+- CPU จึงกลับไป Execute
+
+```asm
+mov cx, ax
 ```
