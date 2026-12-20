@@ -6605,6 +6605,101 @@ SP=0x7C00-2=0x7BFE
 </ul>
 <pre><code>IP = 0x7C2B
 SP = 0x7BFE</code></pre>
+</section>
+<section class="slide level2">
+
+<h3 id="step-3---execute-procedure">Step 3 - Execute Procedure</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb174"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb174-1"><a href="" aria-label="1"></a><span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">bx</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span class="math display">\[
+\begin{gathered}
+AX=5+3=8
+\end{gathered}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AX</td>
+<td>0008</td>
+</tr>
+<tr class="even">
+<td>BX</td>
+<td>0003</td>
+</tr>
+<tr class="odd">
+<td>IP</td>
+<td>7C27</td>
+</tr>
+<tr class="even">
+<td>SP</td>
+<td>7BFE</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-4---execute-ret">Step 4 - Execute RET</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb175"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb175-1"><a href="" aria-label="1"></a><span class="cf">ret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>CPU อ่านข้อมูลจาก <code>SS:SP</code> ดังนั้น</li>
+</ul>
+<pre><code>Memory[0x7BFE] = 0x7C27
+
+IP = 0x7C27
+SP = 0x7C00</code></pre>
+<ul>
+<li>CPU จึงกลับไป Execute</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb177"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb177-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="kw">ax</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-3---multiple-procedure-calls">Example 3 - Multiple Procedure Calls</h3>
+<aside class="notes">
+<p>examples/ex60.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb178"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb178-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">5</span></span>
+<span id="cb178-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb178-3"><a href="" aria-label="3"></a></span>
+<span id="cb178-4"><a href="" aria-label="4"></a><span class="cf">call</span> addition</span>
+<span id="cb178-5"><a href="" aria-label="5"></a></span>
+<span id="cb178-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb178-7"><a href="" aria-label="7"></a></span>
+<span id="cb178-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">20</span></span>
+<span id="cb178-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">30</span></span>
+<span id="cb178-10"><a href="" aria-label="10"></a></span>
+<span id="cb178-11"><a href="" aria-label="11"></a><span class="cf">call</span> addition</span>
+<span id="cb178-12"><a href="" aria-label="12"></a></span>
+<span id="cb178-13"><a href="" aria-label="13"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb178-14"><a href="" aria-label="14"></a></span>
+<span id="cb178-15"><a href="" aria-label="15"></a><span class="cf">jmp</span> done</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb179"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb179-1"><a href="" aria-label="1"></a><span class="fu">addition:</span></span>
+<span id="cb179-2"><a href="" aria-label="2"></a></span>
+<span id="cb179-3"><a href="" aria-label="3"></a>    <span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">bx</span></span>
+<span id="cb179-4"><a href="" aria-label="4"></a>    <span class="cf">ret</span></span>
+<span id="cb179-5"><a href="" aria-label="5"></a></span>
+<span id="cb179-6"><a href="" aria-label="6"></a><span class="fu">done:</span></span>
+<span id="cb179-7"><a href="" aria-label="7"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
 
 </section>
     </div>

@@ -4138,3 +4138,47 @@ SP = 0x7C00
 ```asm
 mov cx, ax
 ```
+
+---
+
+### Example 3 - Multiple Procedure Calls
+
+:::{.notes}
+examples/ex60.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ax, 5
+mov bx, 10
+
+call addition
+
+mov cx, ax
+
+mov ax, 20
+mov bx, 30
+
+call addition
+
+mov dx, ax
+
+jmp done
+
+```
+:::
+
+:::{.column}
+```asm
+addition:
+
+    add ax, bx
+    ret
+
+done:
+    nop
+```
+:::
+::::
