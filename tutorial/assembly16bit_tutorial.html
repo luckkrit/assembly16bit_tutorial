@@ -6896,6 +6896,19 @@ DX = 60</code></pre>
 <section class="slide level2">
 
 <h3 id="example-5---register-preservation-cont.">Example 5 - Register Preservation (cont.)</h3>
+<aside class="notes">
+<p>examples/ex62.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="columns">
 <div class="column">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb184"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb184-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
@@ -6982,6 +6995,19 @@ DX = 60</code></pre>
 <li>เก็บ Return Value ไว้ใน AX</li>
 <li>Caller เป็นผู้คืนพื้นที่ Parameter บน Stack</li>
 </ul>
+<aside class="notes">
+<p>examples/ex63.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="columns">
 <div class="column">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb187"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb187-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
@@ -7320,6 +7346,250 @@ SP&amp;=0x7BFC+4 \\
 <tr class="odd">
 <td><code>add sp, 4</code></td>
 <td>7C00</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="stack-frame">7. Stack Frame</h3>
+<aside class="notes">
+<p>examples/ex64.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li><p>Stack Frame หรือ Activation Record คือบริเวณของ Stack ที่เกี่ยวข้องกับการเรียก Procedure หนึ่งครั้ง</p></li>
+<li><p>โดยทั่วไปอาจประกอบด้วย</p>
+<ul>
+<li>Parameters</li>
+<li>Return Address</li>
+<li>Saved Base Pointer</li>
+<li>Saved Registers</li>
+<li>Local Variables</li>
+<li>Temporary Values</li>
+</ul></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-7---local-variables">Example 7 - Local Variables</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb198"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb198-1"><a href="" aria-label="1"></a><span class="dt">int</span> calculate<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span></span>
+<span id="cb198-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb198-3"><a href="" aria-label="3"></a>    <span class="dt">int</span> x<span class="op">;</span></span>
+<span id="cb198-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> y<span class="op">;</span></span>
+<span id="cb198-5"><a href="" aria-label="5"></a></span>
+<span id="cb198-6"><a href="" aria-label="6"></a>    x <span class="op">=</span> a <span class="op">+</span> b<span class="op">;</span></span>
+<span id="cb198-7"><a href="" aria-label="7"></a>    y <span class="op">=</span> x <span class="op">+</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb198-8"><a href="" aria-label="8"></a></span>
+<span id="cb198-9"><a href="" aria-label="9"></a>    <span class="cf">return</span> y<span class="op">;</span></span>
+<span id="cb198-10"><a href="" aria-label="10"></a><span class="op">}</span></span>
+<span id="cb198-11"><a href="" aria-label="11"></a></span>
+<span id="cb198-12"><a href="" aria-label="12"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb198-13"><a href="" aria-label="13"></a><span class="op">{</span></span>
+<span id="cb198-14"><a href="" aria-label="14"></a>    <span class="dt">int</span> result <span class="op">=</span> calculate<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">);</span></span>
+<span id="cb198-15"><a href="" aria-label="15"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-7---local-variables-cont.">Example 7 - Local Variables (cont.)</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb199"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb199-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb199-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">20</span></span>
+<span id="cb199-3"><a href="" aria-label="3"></a></span>
+<span id="cb199-4"><a href="" aria-label="4"></a><span class="bu">push</span> <span class="kw">bx</span></span>
+<span id="cb199-5"><a href="" aria-label="5"></a><span class="bu">push</span> <span class="kw">ax</span></span>
+<span id="cb199-6"><a href="" aria-label="6"></a></span>
+<span id="cb199-7"><a href="" aria-label="7"></a><span class="cf">call</span> calculate</span>
+<span id="cb199-8"><a href="" aria-label="8"></a></span>
+<span id="cb199-9"><a href="" aria-label="9"></a><span class="bu">add</span> <span class="kw">sp</span><span class="op">,</span> <span class="dv">4</span> <span class="co">; restore sp </span></span>
+<span id="cb199-10"><a href="" aria-label="10"></a></span>
+<span id="cb199-11"><a href="" aria-label="11"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb199-12"><a href="" aria-label="12"></a></span>
+<span id="cb199-13"><a href="" aria-label="13"></a><span class="cf">jmp</span> done</span>
+<span id="cb199-14"><a href="" aria-label="14"></a><span class="fu">calculate:</span></span>
+<span id="cb199-15"><a href="" aria-label="15"></a>    <span class="bu">push</span> <span class="kw">bp</span></span>
+<span id="cb199-16"><a href="" aria-label="16"></a>    <span class="bu">mov</span> <span class="kw">bp</span><span class="op">,</span> <span class="kw">sp</span></span>
+<span id="cb199-17"><a href="" aria-label="17"></a>    <span class="bu">sub</span> <span class="kw">sp</span><span class="op">,</span> <span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb200"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb200-1"><a href="" aria-label="1"></a>    <span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">+</span><span class="dv">4</span><span class="op">]</span></span>
+<span id="cb200-2"><a href="" aria-label="2"></a>    <span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">+</span><span class="dv">6</span><span class="op">]</span></span>
+<span id="cb200-3"><a href="" aria-label="3"></a>    <span class="bu">mov</span> <span class="op">[</span><span class="kw">bp</span><span class="op">-</span><span class="dv">2</span><span class="op">],</span> <span class="kw">ax</span> <span class="co">; x = 30</span></span>
+<span id="cb200-4"><a href="" aria-label="4"></a></span>
+<span id="cb200-5"><a href="" aria-label="5"></a>    <span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">-</span><span class="dv">2</span><span class="op">]</span> <span class="co">; x = 30</span></span>
+<span id="cb200-6"><a href="" aria-label="6"></a>    <span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">5</span>      <span class="co">; x = 35</span></span>
+<span id="cb200-7"><a href="" aria-label="7"></a>    <span class="bu">mov</span> <span class="op">[</span><span class="kw">bp</span><span class="op">-</span><span class="dv">4</span><span class="op">],</span> <span class="kw">ax</span> <span class="co">;y = x = 35</span></span>
+<span id="cb200-8"><a href="" aria-label="8"></a>    <span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">-</span><span class="dv">4</span><span class="op">]</span> <span class="co">;x = y = 35</span></span>
+<span id="cb200-9"><a href="" aria-label="9"></a></span>
+<span id="cb200-10"><a href="" aria-label="10"></a>    <span class="bu">mov</span> <span class="kw">sp</span><span class="op">,</span> <span class="kw">bp</span>     <span class="co">;restore sp</span></span>
+<span id="cb200-11"><a href="" aria-label="11"></a>    <span class="bu">pop</span> <span class="kw">bp</span>         <span class="co">;restore bp</span></span>
+<span id="cb200-12"><a href="" aria-label="12"></a>    <span class="cf">ret</span></span>
+<span id="cb200-13"><a href="" aria-label="13"></a><span class="fu">done:</span></span>
+<span id="cb200-14"><a href="" aria-label="14"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="function-prologue">7.1 - Function Prologue</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb201"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb201-1"><a href="" aria-label="1"></a><span class="bu">push</span> <span class="kw">bp</span></span>
+<span id="cb201-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bp</span><span class="op">,</span> <span class="kw">sp</span></span>
+<span id="cb201-3"><a href="" aria-label="3"></a><span class="bu">sub</span> <span class="kw">sp</span><span class="op">,</span> <span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>push bp</code></td>
+<td>สำรอง BP ของ Caller</td>
+</tr>
+<tr class="even">
+<td><code>mov bp, sp</code></td>
+<td>สร้างจุดอ้างอิงของ Stack Frame</td>
+</tr>
+<tr class="odd">
+<td><code>sub sp, 4</code></td>
+<td>จองพื้นที่สำหรับ Local Variables 4 Bytes</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="stack-frame-layout">Stack Frame Layout</h3>
+<ul>
+<li>หลังจากคำนวณค่า x และ y แล้ว จะได้</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Physical Address</th>
+<th>Offset from BP</th>
+<th>Data</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7BFE</td>
+<td>BP + 6</td>
+<td>20</td>
+<td>🟦 Parameter b</td>
+</tr>
+<tr class="even">
+<td>7BFC</td>
+<td>BP + 4</td>
+<td>10</td>
+<td>🟦 Parameter a</td>
+</tr>
+<tr class="odd">
+<td>7BFA</td>
+<td>BP + 2</td>
+<td>Return IP</td>
+<td>🟨 Return Address</td>
+</tr>
+<tr class="even">
+<td>7BF8</td>
+<td>BP + 0</td>
+<td>Old BP</td>
+<td>🟨 Saved BP ← BP</td>
+</tr>
+<tr class="odd">
+<td>7BF6</td>
+<td>BP − 2</td>
+<td>30</td>
+<td>🟩 Local Variable x</td>
+</tr>
+<tr class="even">
+<td>7BF4</td>
+<td>BP − 4</td>
+<td>35</td>
+<td>🟩 Local Variable y ← SP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="การเขาถงขอมล">การเข้าถึงข้อมูล</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>C Expression</th>
+<th>Assembly</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a</code></td>
+<td><code>[bp+4]</code></td>
+</tr>
+<tr class="even">
+<td><code>b</code></td>
+<td><code>[bp+6]</code></td>
+</tr>
+<tr class="odd">
+<td><code>x</code></td>
+<td><code>[bp-2]</code></td>
+</tr>
+<tr class="even">
+<td><code>y</code></td>
+<td><code>[bp-4]</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ทำไมตองม-bp-ทงทม-sp-อยแลว">ทำไมต้องมี BP ทั้งที่มี SP อยู่แล้ว?</h3>
+<ul>
+<li>เพราะขณะ Procedure ทำงาน SP อาจเปลี่ยนแปลงได้ตลอดเวลา</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb202"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb202-1"><a href="" aria-label="1"></a><span class="bu">push</span> <span class="kw">ax</span></span>
+<span id="cb202-2"><a href="" aria-label="2"></a><span class="bu">push</span> <span class="kw">bx</span></span>
+<span id="cb202-3"><a href="" aria-label="3"></a><span class="bu">pop</span> <span class="kw">bx</span></span>
+<span id="cb202-4"><a href="" aria-label="4"></a><span class="bu">pop</span> <span class="kw">ax</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>หากใช้ BP เป็นจุดอ้างอิงคงที่ เรายังคงสามารถเข้าถึง Parameter และ Local Variable ด้วย Offset เดิมได้</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="function-epilogue">7.2 Function Epilogue</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb203"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb203-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">sp</span><span class="op">,</span> <span class="kw">bp</span></span>
+<span id="cb203-2"><a href="" aria-label="2"></a><span class="bu">pop</span> <span class="kw">bp</span></span>
+<span id="cb203-3"><a href="" aria-label="3"></a><span class="cf">ret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mov sp, bp</code></td>
+<td>คืนพื้นที่ Local Variables</td>
+</tr>
+<tr class="even">
+<td><code>pop bp</code></td>
+<td>กู้คืน Base Pointer</td>
+</tr>
+<tr class="odd">
+<td><code>ret</code></td>
+<td>กลับไปยัง Caller</td>
 </tr>
 </tbody>
 </table>

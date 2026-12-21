@@ -4320,6 +4320,10 @@ done:
 
 ### Example 5 - Register Preservation (cont.)
 
+:::{.notes}
+examples/ex62.asm
+:::
+
 ::::{.columns}
 
 :::{.column}
@@ -4396,6 +4400,10 @@ int main(void)
 - Parameter แต่ละตัวมีขนาด 2 Bytes
 - เก็บ Return Value ไว้ใน AX
 - Caller เป็นผู้คืนพื้นที่ Parameter บน Stack
+
+:::{.notes}
+examples/ex63.asm
+:::
 
 ::::{.columns}
 
@@ -4623,6 +4631,169 @@ $$
 | `pop bp` | 7BFA |
 | `ret` | 7BFC |
 | `add sp, 4` | 7C00 |
+
+---
+
+### 7. Stack Frame
+
+:::{.notes}
+examples/ex64.asm
+:::
+
+- Stack Frame หรือ Activation Record คือบริเวณของ Stack ที่เกี่ยวข้องกับการเรียก Procedure หนึ่งครั้ง
+
+- โดยทั่วไปอาจประกอบด้วย
+    - Parameters
+    - Return Address
+    - Saved Base Pointer
+    - Saved Registers
+    - Local Variables
+    - Temporary Values
+
+---
+
+### Example 7 - Local Variables
+
+
+```c
+int calculate(int a, int b)
+{
+    int x;
+    int y;
+
+    x = a + b;
+    y = x + 5;
+
+    return y;
+}
+
+int main(void)
+{
+    int result = calculate(10, 20);
+}
+```
+
+---
+
+### Example 7 - Local Variables (cont.)
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 10
+mov bx, 20
+
+push bx
+push ax
+
+call calculate
+
+add sp, 4 ; restore sp 
+
+mov cx, ax
+
+jmp done
+calculate:
+    push bp
+    mov bp, sp
+    sub sp, 4
+```
+:::
+
+:::{.column}
+```asm
+    mov ax, [bp+4]
+    add ax, [bp+6]
+    mov [bp-2], ax ; x = 30
+
+    mov ax, [bp-2] ; x = 30
+    add ax, 5      ; x = 35
+    mov [bp-4], ax ;y = x = 35
+    mov ax, [bp-4] ;x = y = 35
+
+    mov sp, bp     ;restore sp
+    pop bp         ;restore bp
+    ret
+done:
+    nop
+```
+:::
+::::
+
+---
+
+### 7.1 - Function Prologue
+
+```asm
+push bp
+mov bp, sp
+sub sp, 4
+```
+
+| Instruction | Purpose |
+|---|---|
+| `push bp` | สำรอง BP ของ Caller |
+| `mov bp, sp` | สร้างจุดอ้างอิงของ Stack Frame |
+| `sub sp, 4` | จองพื้นที่สำหรับ Local Variables 4 Bytes |
+
+---
+
+### Stack Frame Layout
+
+- หลังจากคำนวณค่า x และ y แล้ว จะได้
+
+| Physical Address | Offset from BP | Data | Description |
+|---|---|---|---|
+| 7BFE | BP + 6 | 20 | 🟦 Parameter b |
+| 7BFC | BP + 4 | 10 | 🟦 Parameter a |
+| 7BFA | BP + 2 | Return IP | 🟨 Return Address |
+| 7BF8 | BP + 0 | Old BP | 🟨 Saved BP ← BP |
+| 7BF6 | BP − 2 | 30 | 🟩 Local Variable x |
+| 7BF4 | BP − 4 | 35 | 🟩 Local Variable y ← SP |
+
+---
+
+### การเข้าถึงข้อมูล
+
+| C Expression | Assembly |
+|---|---|
+| `a` | `[bp+4]` |
+| `b` | `[bp+6]` |
+| `x` | `[bp-2]` |
+| `y` | `[bp-4]` |
+
+---
+
+### ทำไมต้องมี BP ทั้งที่มี SP อยู่แล้ว?
+
+- เพราะขณะ Procedure ทำงาน SP อาจเปลี่ยนแปลงได้ตลอดเวลา
+
+```asm
+push ax
+push bx
+pop bx
+pop ax
+```
+
+- หากใช้ BP เป็นจุดอ้างอิงคงที่ เรายังคงสามารถเข้าถึง Parameter และ Local Variable ด้วย Offset เดิมได้
+
+---
+
+### 7.2 Function Epilogue
+
+```asm
+mov sp, bp
+pop bp
+ret
+```
+
+| Instruction | Purpose |
+|---|---|
+| `mov sp, bp` | คืนพื้นที่ Local Variables |
+| `pop bp` | กู้คืน Base Pointer |
+| `ret` | กลับไปยัง Caller |
 
 ---
 
