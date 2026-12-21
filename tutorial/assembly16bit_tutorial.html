@@ -6700,6 +6700,198 @@ SP = 0x7C00</code></pre>
 <span id="cb179-6"><a href="" aria-label="6"></a><span class="fu">done:</span></span>
 <span id="cb179-7"><a href="" aria-label="7"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="parameter-passing">4. Parameter Passing</h3>
+<ul>
+<li>มี 2 วิธี:
+<ol type="1">
+<li>Passing Parameters through Registers</li>
+<li>Passing Parameters through the Stack</li>
+</ol></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-4---register-parameters">Example 4 - Register Parameters</h3>
+<aside class="notes">
+<p>examples/ex61.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb180"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb180-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb180-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">20</span></span>
+<span id="cb180-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="dv">30</span></span>
+<span id="cb180-4"><a href="" aria-label="4"></a></span>
+<span id="cb180-5"><a href="" aria-label="5"></a><span class="cf">call</span> sum_three</span>
+<span id="cb180-6"><a href="" aria-label="6"></a></span>
+<span id="cb180-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb180-8"><a href="" aria-label="8"></a></span>
+<span id="cb180-9"><a href="" aria-label="9"></a><span class="cf">jmp</span> done</span>
+<span id="cb180-10"><a href="" aria-label="10"></a><span class="fu">sum_three:</span></span>
+<span id="cb180-11"><a href="" aria-label="11"></a></span>
+<span id="cb180-12"><a href="" aria-label="12"></a>    <span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">bx</span></span>
+<span id="cb180-13"><a href="" aria-label="13"></a>    <span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">cx</span></span>
+<span id="cb180-14"><a href="" aria-label="14"></a>    <span class="cf">ret</span></span>
+<span id="cb180-15"><a href="" aria-label="15"></a><span class="fu">done:</span></span>
+<span id="cb180-16"><a href="" aria-label="16"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb181"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb181-1"><a href="" aria-label="1"></a><span class="dt">int</span> sum_three<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">,</span> </span>
+<span id="cb181-2"><a href="" aria-label="2"></a>    <span class="dt">int</span> c<span class="op">)</span></span>
+<span id="cb181-3"><a href="" aria-label="3"></a><span class="op">{</span></span>
+<span id="cb181-4"><a href="" aria-label="4"></a>    <span class="cf">return</span> a <span class="op">+</span> b <span class="op">+</span> c<span class="op">;</span></span>
+<span id="cb181-5"><a href="" aria-label="5"></a><span class="op">}</span></span>
+<span id="cb181-6"><a href="" aria-label="6"></a></span>
+<span id="cb181-7"><a href="" aria-label="7"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb181-8"><a href="" aria-label="8"></a><span class="op">{</span></span>
+<span id="cb181-9"><a href="" aria-label="9"></a>    <span class="dt">int</span> result <span class="op">=</span> sum_three<span class="op">(</span></span>
+<span id="cb181-10"><a href="" aria-label="10"></a>                    <span class="dv">10</span><span class="op">,</span> </span>
+<span id="cb181-11"><a href="" aria-label="11"></a>                    <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb181-12"><a href="" aria-label="12"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-4---register-parameters-cont.">Example 4 - Register Parameters (cont.)</h3>
+<ul>
+<li>Parameter Mapping</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>C Parameter</th>
+<th>Assembly Register</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a</td>
+<td>AX</td>
+</tr>
+<tr class="even">
+<td>b</td>
+<td>BX</td>
+</tr>
+<tr class="odd">
+<td>c</td>
+<td>CX</td>
+</tr>
+<tr class="even">
+<td>Return Value</td>
+<td>AX</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<pre><code>AX = 60
+DX = 60</code></pre>
+</section>
+<section class="slide level2">
+
+<h3 id="example-4---register-parameters-cont.-1">Example 4 - Register Parameters (cont.)</h3>
+<ul>
+<li>ขัอดีและข้อจำกัด</li>
+</ul>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Advantages</th>
+<th>Limitations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>เข้าถึงข้อมูลผ่าน Register ได้โดยตรง</td>
+<td>จำนวน Register มีจำกัด</td>
+</tr>
+<tr class="even">
+<td>ลดการอ่านและเขียน Memory สำหรับ Parameter</td>
+<td>ต้องตกลงว่าแต่ละ Register ใช้ทำอะไร</td>
+</tr>
+<tr class="odd">
+<td>เหมาะกับ Procedure ขนาดเล็ก</td>
+<td>อาจเขียนทับ Register ที่ Caller ต้องใช้งานต่อ</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-5---register-preservation">Example 5 - Register Preservation</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb183"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb183-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb183-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">100</span></span>
+<span id="cb183-3"><a href="" aria-label="3"></a></span>
+<span id="cb183-4"><a href="" aria-label="4"></a><span class="cf">call</span> double_value</span>
+<span id="cb183-5"><a href="" aria-label="5"></a></span>
+<span id="cb183-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb183-7"><a href="" aria-label="7"></a></span>
+<span id="cb183-8"><a href="" aria-label="8"></a><span class="cf">jmp</span> done</span>
+<span id="cb183-9"><a href="" aria-label="9"></a></span>
+<span id="cb183-10"><a href="" aria-label="10"></a><span class="fu">double_value:</span></span>
+<span id="cb183-11"><a href="" aria-label="11"></a></span>
+<span id="cb183-12"><a href="" aria-label="12"></a>    <span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb183-13"><a href="" aria-label="13"></a>    <span class="bu">mul</span> <span class="kw">bx</span></span>
+<span id="cb183-14"><a href="" aria-label="14"></a></span>
+<span id="cb183-15"><a href="" aria-label="15"></a>    <span class="cf">ret</span></span>
+<span id="cb183-16"><a href="" aria-label="16"></a><span class="fu">done:</span></span>
+<span id="cb183-17"><a href="" aria-label="17"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-5---register-preservation-1">Example 5 - Register Preservation</h3>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th style="text-align: right;">Before CALL</th>
+<th style="text-align: right;">After RET</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AX</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>BX</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td>CX หลังรับผลลัพธ์</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ปัญหา
+<ol type="1">
+<li><code>BX</code> โดนเปลี่ยนค่า</li>
+<li><code>mul bx</code> จะเก็บผลลัพธ์แบบ 32-bit ลงใน <code>DX:AX</code></li>
+</ol></li>
+</ul>
 
 </section>
     </div>

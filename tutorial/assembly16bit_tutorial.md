@@ -4182,3 +4182,136 @@ done:
 ```
 :::
 ::::
+
+---
+
+### 4. Parameter Passing
+
+- มี 2 วิธี:
+    1. Passing Parameters through Registers
+    2. Passing Parameters through the Stack
+
+---
+
+### Example 4 - Register Parameters
+
+:::{.notes}
+examples/ex61.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 10
+mov bx, 20
+mov cx, 30
+
+call sum_three
+
+mov dx, ax
+
+jmp done
+sum_three:
+
+    add ax, bx
+    add ax, cx
+    ret
+done:
+    nop
+```
+
+:::
+
+:::{.column}
+
+```c
+int sum_three(int a, int b, 
+    int c)
+{
+    return a + b + c;
+}
+
+int main(void)
+{
+    int result = sum_three(
+                    10, 
+                    20, 30);
+}
+```
+
+:::
+::::
+
+---
+
+### Example 4 - Register Parameters (cont.)
+
+- Parameter Mapping
+
+| C Parameter | Assembly Register |
+|---|---|
+| a | AX |
+| b | BX |
+| c | CX |
+| Return Value | AX |
+
+- OUTPUT
+
+```
+AX = 60
+DX = 60
+```
+
+---
+
+### Example 4 - Register Parameters (cont.)
+
+- ขัอดีและข้อจำกัด
+
+| Advantages | Limitations |
+|---|---|
+| เข้าถึงข้อมูลผ่าน Register ได้โดยตรง | จำนวน Register มีจำกัด |
+| ลดการอ่านและเขียน Memory สำหรับ Parameter | ต้องตกลงว่าแต่ละ Register ใช้ทำอะไร |
+| เหมาะกับ Procedure ขนาดเล็ก | อาจเขียนทับ Register ที่ Caller ต้องใช้งานต่อ |
+
+---
+
+### Example 5 - Register Preservation
+
+```asm
+mov ax, 10
+mov bx, 100
+
+call double_value
+
+mov cx, ax
+
+jmp done
+
+double_value:
+
+    mov bx, 2
+    mul bx
+
+    ret
+done:
+    nop
+```
+
+---
+
+### Example 5 - Register Preservation
+
+- OUTPUT
+
+| Register | Before CALL | After RET |
+|---|---:|---:|
+| AX | 10 | 20 |
+| BX | 100 | 2 |
+| CX หลังรับผลลัพธ์ | 0 | 20 |
+
+- ปัญหา
+    1. `BX` โดนเปลี่ยนค่า
+    2. `mul bx` จะเก็บผลลัพธ์แบบ 32-bit ลงใน `DX:AX`
