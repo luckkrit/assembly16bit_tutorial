@@ -6892,6 +6892,440 @@ DX = 60</code></pre>
 <li><code>mul bx</code> จะเก็บผลลัพธ์แบบ 32-bit ลงใน <code>DX:AX</code></li>
 </ol></li>
 </ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-5---register-preservation-cont.">Example 5 - Register Preservation (cont.)</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb184"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb184-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb184-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">100</span></span>
+<span id="cb184-3"><a href="" aria-label="3"></a></span>
+<span id="cb184-4"><a href="" aria-label="4"></a><span class="cf">call</span> double_value</span>
+<span id="cb184-5"><a href="" aria-label="5"></a></span>
+<span id="cb184-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb184-7"><a href="" aria-label="7"></a></span>
+<span id="cb184-8"><a href="" aria-label="8"></a><span class="cf">jmp</span> done</span>
+<span id="cb184-9"><a href="" aria-label="9"></a></span>
+<span id="cb184-10"><a href="" aria-label="10"></a><span class="fu">double_value:</span></span>
+<span id="cb184-11"><a href="" aria-label="11"></a></span>
+<span id="cb184-12"><a href="" aria-label="12"></a>    <span class="bu">push</span> <span class="kw">bx</span></span>
+<span id="cb184-13"><a href="" aria-label="13"></a>    <span class="bu">push</span> <span class="kw">dx</span></span>
+<span id="cb184-14"><a href="" aria-label="14"></a></span>
+<span id="cb184-15"><a href="" aria-label="15"></a>    <span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb184-16"><a href="" aria-label="16"></a>    <span class="bu">mul</span> <span class="kw">bx</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb185"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb185-1"><a href="" aria-label="1"></a>    <span class="bu">pop</span> <span class="kw">dx</span></span>
+<span id="cb185-2"><a href="" aria-label="2"></a>    <span class="bu">pop</span> <span class="kw">bx</span></span>
+<span id="cb185-3"><a href="" aria-label="3"></a></span>
+<span id="cb185-4"><a href="" aria-label="4"></a>    <span class="cf">ret</span></span>
+<span id="cb185-5"><a href="" aria-label="5"></a></span>
+<span id="cb185-6"><a href="" aria-label="6"></a><span class="fu">done:</span></span>
+<span id="cb185-7"><a href="" aria-label="7"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th style="text-align: right;">Before CALL</th>
+<th style="text-align: right;">After RET</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AX</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td>BX</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">100</td>
+</tr>
+<tr class="odd">
+<td>DX</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="passing-parameters-through-the-stack">6. Passing Parameters through the Stack</h3>
+<ul>
+<li>ในกรณีที่ต้องการส่ง Parameter หลายค่า เราสามารถใช้ Stack เป็นพื้นที่จัดเก็บข้อมูลได้</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-6---stack-parameters">Example 6 - Stack Parameters</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb186"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb186-1"><a href="" aria-label="1"></a><span class="dt">int</span> add<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span></span>
+<span id="cb186-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb186-3"><a href="" aria-label="3"></a>    <span class="cf">return</span> a <span class="op">+</span> b<span class="op">;</span></span>
+<span id="cb186-4"><a href="" aria-label="4"></a><span class="op">}</span></span>
+<span id="cb186-5"><a href="" aria-label="5"></a></span>
+<span id="cb186-6"><a href="" aria-label="6"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb186-7"><a href="" aria-label="7"></a><span class="op">{</span></span>
+<span id="cb186-8"><a href="" aria-label="8"></a>    <span class="dt">int</span> result <span class="op">=</span> add<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">);</span></span>
+<span id="cb186-9"><a href="" aria-label="9"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-6---stack-parameters-cont.">Example 6 - Stack Parameters (cont.)</h3>
+<ul>
+<li>ส่ง Parameter จากขวาไปซ้าย</li>
+<li>Parameter แต่ละตัวมีขนาด 2 Bytes</li>
+<li>เก็บ Return Value ไว้ใน AX</li>
+<li>Caller เป็นผู้คืนพื้นที่ Parameter บน Stack</li>
+</ul>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb187"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb187-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb187-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">20</span></span>
+<span id="cb187-3"><a href="" aria-label="3"></a></span>
+<span id="cb187-4"><a href="" aria-label="4"></a><span class="bu">push</span> <span class="kw">bx</span>            <span class="co">; b</span></span>
+<span id="cb187-5"><a href="" aria-label="5"></a><span class="bu">push</span> <span class="kw">ax</span>            <span class="co">; a</span></span>
+<span id="cb187-6"><a href="" aria-label="6"></a></span>
+<span id="cb187-7"><a href="" aria-label="7"></a><span class="cf">call</span> addition</span>
+<span id="cb187-8"><a href="" aria-label="8"></a></span>
+<span id="cb187-9"><a href="" aria-label="9"></a><span class="bu">add</span> <span class="kw">sp</span><span class="op">,</span> <span class="dv">4</span></span>
+<span id="cb187-10"><a href="" aria-label="10"></a></span>
+<span id="cb187-11"><a href="" aria-label="11"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb187-12"><a href="" aria-label="12"></a></span>
+<span id="cb187-13"><a href="" aria-label="13"></a><span class="cf">jmp</span> done</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb188"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb188-1"><a href="" aria-label="1"></a><span class="fu">addition:</span></span>
+<span id="cb188-2"><a href="" aria-label="2"></a></span>
+<span id="cb188-3"><a href="" aria-label="3"></a>    <span class="bu">push</span> <span class="kw">bp</span></span>
+<span id="cb188-4"><a href="" aria-label="4"></a>    <span class="bu">mov</span> <span class="kw">bp</span><span class="op">,</span> <span class="kw">sp</span></span>
+<span id="cb188-5"><a href="" aria-label="5"></a></span>
+<span id="cb188-6"><a href="" aria-label="6"></a>    <span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">+</span><span class="dv">4</span><span class="op">]</span></span>
+<span id="cb188-7"><a href="" aria-label="7"></a>    <span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">+</span><span class="dv">6</span><span class="op">]</span></span>
+<span id="cb188-8"><a href="" aria-label="8"></a></span>
+<span id="cb188-9"><a href="" aria-label="9"></a>    <span class="bu">pop</span> <span class="kw">bp</span></span>
+<span id="cb188-10"><a href="" aria-label="10"></a>    <span class="cf">ret</span></span>
+<span id="cb188-11"><a href="" aria-label="11"></a></span>
+<span id="cb188-12"><a href="" aria-label="12"></a><span class="fu">done:</span></span>
+<span id="cb188-13"><a href="" aria-label="13"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="step-1---push-arguments">Step 1 - Push Arguments</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb189"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb189-1"><a href="" aria-label="1"></a><span class="bu">push</span> <span class="kw">bx</span></span>
+<span id="cb189-2"><a href="" aria-label="2"></a><span class="bu">push</span> <span class="kw">ax</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Stack</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7C00</td>
+<td>Boot Code</td>
+<td>Initial SP</td>
+</tr>
+<tr class="even">
+<td>7C24</td>
+<td>0014</td>
+<td>b = 20</td>
+</tr>
+<tr class="odd">
+<td>7C25</td>
+<td>000A</td>
+<td>a = 10 ← SP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-2---call-addition">Step 2 - CALL Addition</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb190"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb190-1"><a href="" aria-label="1"></a><span class="cf">call</span> addition</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>CPU จะเก็บ Return Address ลง Stack เพิ่มอีก 2 Bytes</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7C00</td>
+<td>Boot Code</td>
+<td>Initial SP</td>
+</tr>
+<tr class="even">
+<td>7C24</td>
+<td>0014</td>
+<td>b = 20</td>
+</tr>
+<tr class="odd">
+<td>7C25</td>
+<td>000A</td>
+<td>a = 10</td>
+</tr>
+<tr class="even">
+<td>7C29</td>
+<td>Return IP</td>
+<td>← SP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-3---save-base-pointer">Step 3 - Save Base Pointer</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb191"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb191-1"><a href="" aria-label="1"></a><span class="bu">push</span> <span class="kw">bp</span></span>
+<span id="cb191-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bp</span><span class="op">,</span> <span class="kw">sp</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>คำสั่งแรกคือการสำรองค่า <code>BP</code> เดิม</li>
+<li>คำสั่งที่สองกำหนดให้ <code>BP</code> ใช้เป็นจุดอ้างอิงของ Stack Frame ปัจจุบัน</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="step-3---save-base-pointer-cont.">Step 3 - Save Base Pointer (cont.)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7BFE</td>
+<td>0014</td>
+<td><code>[bp+6]</code></td>
+</tr>
+<tr class="even">
+<td>7BFC</td>
+<td>000A</td>
+<td><code>[bp+4]</code></td>
+</tr>
+<tr class="odd">
+<td>7BFA</td>
+<td>Return IP</td>
+<td><code>[bp+2]</code></td>
+</tr>
+<tr class="even">
+<td>7BF8</td>
+<td>Old BP</td>
+<td><code>[bp]</code> ← BP, SP</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ค่าใน Register</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb192"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb192-1"><a href="" aria-label="1"></a>BP = 0x7BF8</span>
+<span id="cb192-2"><a href="" aria-label="2"></a>SP = 0x7BF8</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="step-3---save-base-pointer-cont.-1">Step 3 - Save Base Pointer (cont.)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+<th>Access</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7BFE</td>
+<td>0014</td>
+<td><code>[bp+6]</code></td>
+</tr>
+<tr class="even">
+<td>7BFC</td>
+<td>000A</td>
+<td><code>[bp+4]</code></td>
+</tr>
+<tr class="odd">
+<td>7BFA</td>
+<td>7C29 (Return IP)</td>
+<td><code>[bp+2]</code></td>
+</tr>
+<tr class="even">
+<td>7BF8</td>
+<td>0000 (Old BP)</td>
+<td><code>[bp]</code> ← BP, SP</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ค่าใน Register</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb193"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb193-1"><a href="" aria-label="1"></a>BP = 0x7BF8</span>
+<span id="cb193-2"><a href="" aria-label="2"></a>SP = 0x7BF8</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="step-3---save-base-pointer-cont.-2">Step 3 - Save Base Pointer (cont.)</h3>
+<ul>
+<li>BP ใช้เป็นจุดอ้างอิงของ Stack Frame ปัจจุบัน</li>
+</ul>
+<p><span class="math display">\[
+\begin{gathered}
+0x7BF8
+\end{gathered}
+\]</span></p>
+<ul>
+<li>Parameter <code>a</code></li>
+</ul>
+<p><span class="math display">\[
+\begin{gathered}
+0x7BF8+4=0x7BFC
+\end{gathered}
+\]</span></p>
+<ul>
+<li>Parameter <code>b</code></li>
+</ul>
+<p><span class="math display">\[
+\begin{gathered}
+0x7BF8+6=0x7BFE
+\end{gathered}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="step-4---access-parameters">Step 4 - Access Parameters</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb194"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb194-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">+</span><span class="dv">4</span><span class="op">]</span></span>
+<span id="cb194-2"><a href="" aria-label="2"></a><span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bp</span><span class="op">+</span><span class="dv">6</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เนื่องจาก BP ใช้ SS เป็น Default Segment</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb195"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb195-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">ss</span><span class="op">:</span><span class="kw">bp</span><span class="op">+</span><span class="dv">4</span><span class="op">]</span></span>
+<span id="cb195-2"><a href="" aria-label="2"></a><span class="bu">add</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">ss</span><span class="op">:</span><span class="kw">bp</span><span class="op">+</span><span class="dv">6</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ผลลัพธ์</li>
+</ul>
+<p><span class="math display">\[
+\begin{gathered}
+AX=10+20=30
+\end{gathered}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="step-5---restore-bp-and-return">Step 5 - Restore BP and Return</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb196"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb196-1"><a href="" aria-label="1"></a><span class="bu">pop</span> <span class="kw">bp</span></span>
+<span id="cb196-2"><a href="" aria-label="2"></a><span class="cf">ret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>SP</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Before POP</td>
+<td>7BF8</td>
+<td>Saved BP</td>
+</tr>
+<tr class="even">
+<td><code>pop bp</code></td>
+<td>7BFA</td>
+<td>Restore BP</td>
+</tr>
+<tr class="odd">
+<td><code>ret</code></td>
+<td>7BFC</td>
+<td>Restore IP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-6---remove-parameters">Step 6 - Remove Parameters</h3>
+<ul>
+<li>Parameter ทั้งสองตัวยังคงค้างอยู่ใน Stack</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb197"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb197-1"><a href="" aria-label="1"></a><span class="bu">add</span> <span class="kw">sp</span><span class="op">,</span> <span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span class="math display">\[
+\begin{aligned}
+2\times2&amp;=4\ Bytes \\
+SP&amp;=0x7BFC+4 \\
+&amp;=0x7C00
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Stack จึงกลับสู่สถานะเริ่มต้น</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="สรปการเปลยนแปลงของ-sp">สรุปการเปลี่ยนแปลงของ SP</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>SP</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Initial</td>
+<td>7C00</td>
+</tr>
+<tr class="even">
+<td><code>push bx</code></td>
+<td>7BFE</td>
+</tr>
+<tr class="odd">
+<td><code>push ax</code></td>
+<td>7BFC</td>
+</tr>
+<tr class="even">
+<td><code>call addition</code></td>
+<td>7BFA</td>
+</tr>
+<tr class="odd">
+<td><code>push bp</code></td>
+<td>7BF8</td>
+</tr>
+<tr class="even">
+<td><code>mov bp, sp</code></td>
+<td>7BF8</td>
+</tr>
+<tr class="odd">
+<td><code>pop bp</code></td>
+<td>7BFA</td>
+</tr>
+<tr class="even">
+<td><code>ret</code></td>
+<td>7BFC</td>
+</tr>
+<tr class="odd">
+<td><code>add sp, 4</code></td>
+<td>7C00</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
 
 </section>
     </div>

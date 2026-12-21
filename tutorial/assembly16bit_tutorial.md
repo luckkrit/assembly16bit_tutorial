@@ -4315,3 +4315,314 @@ done:
 - ปัญหา
     1. `BX` โดนเปลี่ยนค่า
     2. `mul bx` จะเก็บผลลัพธ์แบบ 32-bit ลงใน `DX:AX`
+
+---
+
+### Example 5 - Register Preservation (cont.)
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 10
+mov bx, 100
+
+call double_value
+
+mov cx, ax
+
+jmp done
+
+double_value:
+
+    push bx
+    push dx
+
+    mov bx, 2
+    mul bx
+```
+:::
+
+:::{.column}
+```asm
+    pop dx
+    pop bx
+
+    ret
+
+done:
+    nop
+```
+
+- OUTPUT
+
+| Register | Before CALL | After RET |
+|---|---:|---:|
+| AX | 10 | 20 |
+| BX | 100 | 100 |
+| DX | 0 | 0 |
+
+:::
+::::
+
+---
+
+### 6. Passing Parameters through the Stack
+
+- ในกรณีที่ต้องการส่ง Parameter หลายค่า เราสามารถใช้ Stack เป็นพื้นที่จัดเก็บข้อมูลได้
+
+---
+
+### Example 6 - Stack Parameters
+
+```c
+int add(int a, int b)
+{
+    return a + b;
+}
+
+int main(void)
+{
+    int result = add(10, 20);
+}
+```
+
+---
+
+### Example 6 - Stack Parameters (cont.)
+
+- ส่ง Parameter จากขวาไปซ้าย
+- Parameter แต่ละตัวมีขนาด 2 Bytes
+- เก็บ Return Value ไว้ใน AX
+- Caller เป็นผู้คืนพื้นที่ Parameter บน Stack
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ax, 10
+mov bx, 20
+
+push bx            ; b
+push ax            ; a
+
+call addition
+
+add sp, 4
+
+mov cx, ax
+
+jmp done
+
+```
+:::
+
+:::{.column}
+```asm
+addition:
+
+    push bp
+    mov bp, sp
+
+    mov ax, [bp+4]
+    add ax, [bp+6]
+
+    pop bp
+    ret
+
+done:
+    nop
+```
+:::
+
+::::
+
+
+---
+
+### Step 1 - Push Arguments
+
+```asm
+push bx
+push ax
+```
+
+- Stack
+
+| Address | Data | Description |
+|---|---|---|
+| 7C00 | Boot Code | Initial SP |
+| 7C24 | 0014 | b = 20 |
+| 7C25 | 000A | a = 10 ← SP |
+
+---
+
+### Step 2 - CALL Addition
+
+```asm
+call addition
+```
+
+- CPU จะเก็บ Return Address ลง Stack เพิ่มอีก 2 Bytes
+
+| Address | Data | Description |
+|---|---|---|
+| 7C00 | Boot Code | Initial SP |
+| 7C24 | 0014 | b = 20 |
+| 7C25 | 000A | a = 10 |
+| 7C29 | Return IP | ← SP |
+
+---
+
+### Step 3 - Save Base Pointer
+
+```asm
+push bp
+mov bp, sp
+```
+
+- คำสั่งแรกคือการสำรองค่า `BP` เดิม
+- คำสั่งที่สองกำหนดให้ `BP` ใช้เป็นจุดอ้างอิงของ Stack Frame ปัจจุบัน
+
+---
+
+### Step 3 - Save Base Pointer (cont.)
+
+| Address | Data | Access |
+|---|---|---|
+| 7BFE | 0014 | `[bp+6]` |
+| 7BFC | 000A | `[bp+4]` |
+| 7BFA | Return IP | `[bp+2]` |
+| 7BF8 | Old BP | `[bp]` ← BP, SP |
+
+- ค่าใน Register
+
+```txt
+BP = 0x7BF8
+SP = 0x7BF8
+```
+
+---
+
+### Step 3 - Save Base Pointer (cont.)
+
+| Address | Data | Access |
+|---|---|---|
+| 7BFE | 0014 | `[bp+6]` |
+| 7BFC | 000A | `[bp+4]` |
+| 7BFA | 7C29 (Return IP) | `[bp+2]` |
+| 7BF8 | 0000 (Old BP) | `[bp]` ← BP, SP |
+
+- ค่าใน Register
+
+```txt
+BP = 0x7BF8
+SP = 0x7BF8
+```
+
+---
+
+### Step 3 - Save Base Pointer (cont.)
+
+- BP ใช้เป็นจุดอ้างอิงของ Stack Frame ปัจจุบัน
+
+$$
+\begin{gathered}
+0x7BF8
+\end{gathered}
+$$
+
+- Parameter `a`
+
+$$
+\begin{gathered}
+0x7BF8+4=0x7BFC
+\end{gathered}
+$$
+
+- Parameter `b`
+
+$$
+\begin{gathered}
+0x7BF8+6=0x7BFE
+\end{gathered}
+$$
+
+---
+
+### Step 4 - Access Parameters
+
+```asm
+mov ax, [bp+4]
+add ax, [bp+6]
+```
+
+- เนื่องจาก BP ใช้ SS เป็น Default Segment
+
+```asm
+mov ax, [ss:bp+4]
+add ax, [ss:bp+6]
+```
+
+- ผลลัพธ์
+
+$$
+\begin{gathered}
+AX=10+20=30
+\end{gathered}
+$$
+
+---
+
+### Step 5 - Restore BP and Return
+
+```asm
+pop bp
+ret
+```
+
+| Instruction | SP | Description |
+|---|---|---|
+| Before POP | 7BF8 | Saved BP |
+| `pop bp` | 7BFA | Restore BP |
+| `ret` | 7BFC | Restore IP |
+
+---
+
+### Step 6 - Remove Parameters
+
+- Parameter ทั้งสองตัวยังคงค้างอยู่ใน Stack 
+
+```asm
+add sp, 4
+```
+
+$$
+\begin{aligned}
+2\times2&=4\ Bytes \\
+SP&=0x7BFC+4 \\
+&=0x7C00
+\end{aligned}
+$$
+
+- Stack จึงกลับสู่สถานะเริ่มต้น
+
+---
+
+### สรุปการเปลี่ยนแปลงของ SP
+
+| Instruction | SP |
+|---|---|
+| Initial | 7C00 |
+| `push bx` | 7BFE |
+| `push ax` | 7BFC |
+| `call addition` | 7BFA |
+| `push bp` | 7BF8 |
+| `mov bp, sp` | 7BF8 |
+| `pop bp` | 7BFA |
+| `ret` | 7BFC |
+| `add sp, 4` | 7C00 |
+
+---
+
