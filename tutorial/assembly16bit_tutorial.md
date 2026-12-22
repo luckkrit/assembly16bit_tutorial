@@ -4677,6 +4677,10 @@ int main(void)
 
 ### Example 7 - Local Variables (cont.)
 
+:::{.notes}
+examples/ex64.asm
+:::
+
 ::::{.columns}
 
 :::{.column}
@@ -4794,6 +4798,261 @@ ret
 | `mov sp, bp` | คืนพื้นที่ Local Variables |
 | `pop bp` | กู้คืน Base Pointer |
 | `ret` | กลับไปยัง Caller |
+
+---
+
+### 8. Nested Procedure Call 
+
+#### Example 8 - Nested Calls
+
+:::{.notes}
+
+examples/ex65.asm
+
+- ดู asm code จาก ตำแหน่ง memory ได้
+
+```
+-exec x/i 0x7c24
+```
+- จะได้
+
+```
+0x7c24 <lesson+6>:	mov    ecx,eax
+```
+
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 20
+
+call function_a
+
+mov cx, ax
+
+jmp done
+
+function_a:
+
+    call function_b
+
+    add ax, 10
+    ret
+
+```
+:::
+
+:::{.column}
+
+```asm
+function_b:
+
+    add ax, 5
+    ret
+
+done:
+    nop
+```
+
+:::
+
+::::
+
+
+:::{.notes}
+
+| Operation (คำสั่งที่กำลังทำ) | ค่า SP | ข้อมูลในช่อง 7BFE | ข้อมูลในช่อง 7BFC | ความหมาย |
+| :--- | :---: | :---: | :---: | :--- |
+| **Initial** (เริ่มที่ `7C1E`) | `7C00` | — | — | Stack ว่าง |
+| **`7C21`: `call function_a`** | `7BFE` | **`7C24`** | — | เก็บ Address บรรทัดถัดจาก `call` (`mov cx, ax`) |
+| **`7C28`: `call function_b`** | `7BFC` | `7C24` | **`7C2B`** | เก็บ Address บรรทัดถัดจาก `call` (`add ax, 10`) |
+| **`7C32`: `ret`** (ออกจาก B) | `7BFE` | `7C24` | `7C2B` *(ค้างไว้)* | อ่าน `7C2B` แล้วกระโดดกลับไปทำ `add ax, 10` |
+| **`7C2E`: `ret`** (ออกจาก A) | `7C00` | `7C24` *(ค้างไว้)* | `7C2B` *(ค้างไว้)* | อ่าน `7C24` แล้วกระโดดกลับไปทำ `mov cx, ax` |
+
+:::
+
+---
+
+### 9. Recursion
+
+#### Example 9 - Recursion Summation
+
+:::{.notes}
+ใช้พื้นที่ไป 18 bytes เพราะมี return address 5 และ saved ax อีก 4 จะได้ (5+4) x 2 = 18 Bytes
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 4
+
+call sum
+
+mov cx, ax
+
+jmp done
+
+sum:
+
+    cmp ax, 0
+    je base_case
+
+    push ax
+
+    dec ax
+    call sum
+
+```
+:::
+
+:::{.column}
+```asm{startFrom="18"}
+    pop bx
+
+    add ax, bx
+
+    ret
+
+base_case:
+
+    mov ax, 0
+    ret
+
+done:
+    nop
+```
+:::
+::::
+
+---
+
+### Stack เมื่อเรียกถึง Base Case
+
+| Address | Data | Description |
+| :--- | :---: | :--- |
+| 7BFE | `7C24` | Return to Main (`mov cx, ax`) |
+| 7BFC | 4 | Saved n |
+| 7BFA | `7C32` | Recursive CALL (`pop bx`) |
+| 7BF8 | 3 | Saved n |
+| 7BF6 | `7C32` | Recursive CALL (`pop bx`) |
+| 7BF4 | 2 | Saved n |
+| 7BF2 | `7C32` | Recursive CALL (`pop bx`) |
+| 7BF0 | 1 | Saved n |
+| 7BEE | `7C32` | Recursive CALL (`pop bx`) ← SP |
+
+---
+
+### 10. Calling Convention
+
+- Calling Convention คือข้อตกลงระหว่าง Caller และ Callee ในการเรียก Procedure
+
+- สิ่งที่ต้องตกลงร่วมกันประกอบด้วย
+    - ส่ง Parameter ผ่าน Register หรือ Stack
+    - ลำดับการส่ง Parameter
+    - ตำแหน่งที่เก็บ Return Value
+    - Register ใดต้องได้รับการกู้คืน
+    - ใครเป็นผู้คืนพื้นที่ Parameter บน Stack
+
+---
+
+### Caller Cleanup vs Callee Cleanup
+
+- Caller Cleanup
+
+```asm
+push bx
+push ax
+
+call addition
+
+add sp, 4
+```
+
+- Procedure ลงท้ายด้วย
+
+```asm
+ret
+```
+
+---
+
+### Callee Cleanup
+
+```asm
+push bx
+push ax
+
+call addition
+```
+
+- Procedure ลงท้ายด้วย
+
+```asm
+ret 4
+```
+
+`ret 4` จะดึง Return Address จาก Stack และปรับ SP เพิ่มอีก 4 Bytes เพื่อคืนพื้นที่ Parameter
+
+---
+
+### 11. Incorrect Stack Management
+
+#### Example 10 — Unbalanced Stack
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ax, 10
+
+call calculate
+
+mov cx, ax
+
+jmp done
+
+```
+:::
+
+:::{.column}
+```asm
+calculate:
+    push bx
+    mov bx, 5
+    add ax, bx
+
+    ; Missing pop bx
+    ret
+done:
+    nop
+```
+:::
+::::
+
+- สมมติว่า BX มีค่าเริ่มต้นเป็นศูนย์ตาม Template
+
+---
+
+### Stack ก่อน RET
+
+| Address | Data | Description |
+|---|---|---|
+| 7BFE | Return IP | Correct Return Address |
+| 7BFC | 0000 | Saved BX ← SP |
+
+- เมื่อ Execute `RET` CPU จะอ่านข้อมูลจากยอด Stack
+
+```
+IP = 0x0000
+```
+
+- CPU จึงไม่กลับไปยังคำสั่ง mov cx, ax ตามที่ตั้งใจไว้
 
 ---
 
