@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.PHONY: all start stop check
+.PHONY: all start stop check run
 all: build/disk.img
 
 build/lab.elf: boot.asm main.asm linker.ld $(wildcard examples/*.asm)
@@ -21,3 +21,13 @@ stop:
 check: all
 	readelf --debug-dump=decodedline build/lab.elf
 	ndisasm -b16 -o0x7c00 build/disk.img | head -22
+
+run: build/disk.img
+	qemu-system-i386 \
+		-accel tcg \
+		-display curses \
+		-monitor none \
+		-serial none \
+		-boot a \
+		-drive file=build/disk.img,if=floppy,format=raw,snapshot=on \
+		-S -gdb tcp:127.0.0.1:1234
