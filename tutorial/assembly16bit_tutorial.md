@@ -5869,6 +5869,8 @@ message:
 
 :::{.notes}
 
+examples/ex73.asm
+
 ```c
 char message[] = "HELLO WORLD";
 
@@ -5938,6 +5940,10 @@ HELLO WORLD
 ---
 
 ### Example 8 — LODSB Instruction
+
+:::{.notes}
+examples/ex74.asm
+:::
 
 ::::{.columns}
 
@@ -6088,7 +6094,7 @@ int 0x16
 ### Example 9 — Read and Display a Character
 
 :::{.notes}
-examples/ex73.asm
+examples/ex75.asm
 
 ```c
 int c = getchar();
@@ -6133,7 +6139,7 @@ nop
 - โปรแกรมจะรับข้อมูลจาก Keyboard และแสดงกลับบนหน้าจอจนกระทั่งผู้ใช้กด Enter
 
 :::{.notes}
-examples/ex74.asm
+examples/ex76.asm
 
 ```c
 int c;
@@ -6189,7 +6195,7 @@ done:
 - Try debugging
 
 :::{.notes}
-examples/ex75.asm
+examples/ex77.asm
 
 - debug
 
@@ -6270,6 +6276,8 @@ my_interrupt:
 ### Example 12 — Custom Software Interrupt
 
 :::{.notes}
+
+examples/ex78.asm
 
 - Debug old_offset, old_segment
 
@@ -6384,7 +6392,7 @@ done:
 ### Example 13 — Creating Multiple Interrupt Functions (cont.)
 
 :::{.notes}
-examples/ex77.asm
+examples/ex79.asm
 :::
 
 ::::{.columns}

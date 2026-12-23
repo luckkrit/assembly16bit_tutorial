@@ -9206,6 +9206,7 @@ B</code></pre>
 
 <h3 id="example-7-printing-a-string">Example 7 — Printing a String</h3>
 <aside class="notes">
+<p>examples/ex73.asm</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb249"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb249-1"><a href="" aria-label="1"></a><span class="dt">char</span> message<span class="op">[]</span> <span class="op">=</span> <span class="st">"HELLO WORLD"</span><span class="op">;</span></span>
 <span id="cb249-2"><a href="" aria-label="2"></a></span>
 <span id="cb249-3"><a href="" aria-label="3"></a><span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> message<span class="op">;</span></span>
@@ -9295,6 +9296,19 @@ B</code></pre>
 <section class="slide level2">
 
 <h3 id="example-8-lodsb-instruction">Example 8 — LODSB Instruction</h3>
+<aside class="notes">
+<p>examples/ex74.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 <div class="columns">
 <div class="column">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb253"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb253-1"><a href="" aria-label="1"></a><span class="co">; บังคับให้ DF = 0 (อ่านเดินหน้า: SI++)</span></span>
@@ -9496,7 +9510,7 @@ B</code></pre>
 
 <h3 id="example-9-read-and-display-a-character">Example 9 — Read and Display a Character</h3>
 <aside class="notes">
-<p>examples/ex73.asm</p>
+<p>examples/ex75.asm</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb260"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb260-1"><a href="" aria-label="1"></a><span class="dt">int</span> c <span class="op">=</span> getchar<span class="op">();</span></span>
 <span id="cb260-2"><a href="" aria-label="2"></a></span>
 <span id="cb260-3"><a href="" aria-label="3"></a>putchar<span class="op">(</span>c<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -9547,7 +9561,7 @@ B</code></pre>
 <li>โปรแกรมจะรับข้อมูลจาก Keyboard และแสดงกลับบนหน้าจอจนกระทั่งผู้ใช้กด Enter</li>
 </ul>
 <aside class="notes">
-<p>examples/ex74.asm</p>
+<p>examples/ex76.asm</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb262"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb262-1"><a href="" aria-label="1"></a><span class="dt">int</span> c<span class="op">;</span></span>
 <span id="cb262-2"><a href="" aria-label="2"></a></span>
 <span id="cb262-3"><a href="" aria-label="3"></a><span class="cf">while</span> <span class="op">((</span>c <span class="op">=</span> getchar<span class="op">())</span> <span class="op">!=</span> <span class="ch">'</span><span class="sc">\n</span><span class="ch">'</span> <span class="op">&amp;&amp;</span> c <span class="op">!=</span> EOF<span class="op">)</span></span>
@@ -9636,7 +9650,7 @@ B</code></pre>
 <li>Try debugging</li>
 </ul>
 <aside class="notes">
-<p>examples/ex75.asm</p>
+<p>examples/ex77.asm</p>
 <ul>
 <li>debug</li>
 </ul>
@@ -9758,6 +9772,7 @@ B</code></pre>
 
 <h3 id="example-12-custom-software-interrupt">Example 12 — Custom Software Interrupt</h3>
 <aside class="notes">
+<p>examples/ex78.asm</p>
 <ul>
 <li>Debug old_offset, old_segment</li>
 </ul>
@@ -9898,7 +9913,7 @@ B</code></pre>
 
 <h3 id="example-13-creating-multiple-interrupt-functions-cont.-1">Example 13 — Creating Multiple Interrupt Functions (cont.)</h3>
 <aside class="notes">
-<p>examples/ex77.asm</p>
+<p>examples/ex79.asm</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

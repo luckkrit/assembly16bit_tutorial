@@ -1,14 +1,24 @@
-sti
+mov si, message
 
-mov ah, 0x00
+print_loop:
 
-int 0x16
+    mov al, [si]
 
-mov ah, 0x0E
-mov bh, 0
+    cmp al, 0
+    je done
 
-int 0x10
+    mov ah, 0x0E
+    mov bh, 0
 
-cli
+    int 0x10
 
-nop
+    inc si
+
+    jmp print_loop
+
+message:
+    db 'HELLO WORLD', 0 
+    ; , 0 คือ NULL ต้องใส่
+
+done:
+    nop

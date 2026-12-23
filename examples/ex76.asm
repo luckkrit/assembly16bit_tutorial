@@ -1,52 +1,20 @@
-cli
+sti
 
-xor ax, ax
-mov ds, ax
+read_loop:
 
-; Save original interrupt vector
+    mov ah, 0x00
+    int 0x16
 
-mov ax, [0x0180]
-mov [old_offset], ax
+    cmp al, 0x0D
+    je done
 
-mov ax, [0x0182]
-mov [old_segment], ax
+    mov ah, 0x0E
+    mov bh, 0
 
-; Install our interrupt handler
+    int 0x10
 
-mov word [0x0180], my_interrupt
-mov ax, cs
-mov [0x0182], ax
-
-; Test interrupt
-
-mov ax, 10
-
-int 0x60
-int 0x60
-int 0x60
-
-mov cx, ax
-
-; Restore original interrupt vector
-
-mov bx, [old_offset]
-mov [0x0180], bx
-
-mov bx, [old_segment]
-mov [0x0182], bx
-
-jmp done
-
-my_interrupt:
-
-    inc ax
-    iret
-
-old_offset:
-    dw 0
-
-old_segment:
-    dw 0
+    jmp read_loop
 
 done:
+    cli
     nop
