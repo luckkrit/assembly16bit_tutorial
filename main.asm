@@ -69,7 +69,7 @@
 ; %include "examples/ex70.asm"
 ; %include "examples/ex71.asm"
 ; %include "examples/ex72.asm"
-%include "examples/ex73.asm"
+; %include "examples/ex73.asm"
 ; %include "examples/ex74.asm"
 ; %include "examples/ex75.asm"
 ; %include "examples/ex76.asm"
@@ -79,3 +79,4 @@
 ; %include "examples/ex80.asm"
 ; %include "examples/hw.asm"
 ; %include "examples/hw2.asm"
+%include "examples/hw3.asm"
