@@ -5,34 +5,25 @@
             "name": "Assembly 16-bit (QEMU)",
             "type": "cppdbg",
             "request": "launch",
-
             "program": "${workspaceFolder}/build/lab.elf",
             "cwd": "${workspaceFolder}",
-
             "MIMode": "gdb",
             "miDebuggerPath": "/usr/bin/gdb",
             "miDebuggerServerAddress": "127.0.0.1:1234",
-
             "stopAtEntry": false,
             "launchCompleteCommand": "exec-continue",
-
+            "preLaunchTask": "Start assembly lab",
             "setupCommands": [
-    {
-        "text": "-interpreter-exec console \"shell make -C ${workspaceFolder} stop\""
-    },
-    {
-        "text": "-interpreter-exec console \"shell make -C ${workspaceFolder} start\""
-    },
-    {
-        "text": "-gdb-set architecture i386"
-    },
-    {
-        "text": "-gdb-set disassembly-flavor intel"
-    }
-],
-"logging": {
-    "engineLogging": true
-}
+                {
+                    "text": "-gdb-set architecture i386"
+                },
+                {
+                    "text": "-gdb-set disassembly-flavor intel"
+                }
+            ],
+            "logging": {
+                "engineLogging": true
+            }
         }
     ]
 }
