@@ -6,8 +6,8 @@
 <script src="assembly16bit_tutorial_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="assembly16bit_tutorial_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="assembly16bit_tutorial_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-204e14f15910316c170267f8d0a55226.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.9">
+<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-2054e557de804ebbb42f1835f059894c.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
 
   <title>Assembly 16-Bit Tutorial</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7942,8 +7942,1649 @@ SP&amp;=0x7BFC+4 \\
 <li>CPU จึงไม่กลับไปยังคำสั่ง mov cx, ax ตามที่ตั้งใจไว้</li>
 </ul>
 </section>
+<section id="software-interrupt-interrupt-vector-table-and-bios-service" class="slide level2">
+<h2>Software Interrupt, Interrupt Vector Table and BIOS Service</h2>
+</section>
 <section class="slide level2">
 
+<h3 id="what-is-an-interrupt">1. What is an Interrupt?</h3>
+<div class="columns">
+<div class="column">
+<ul>
+<li><p>Interrupt เป็นกลไกที่ทำให้ CPU สามารถเปลี่ยนเส้นทางการทำงานไปยังชุดคำสั่งสำหรับจัดการเหตุการณ์หรือให้บริการบางอย่างได้</p></li>
+<li><p>ชุดคำสั่งดังกล่าวเรียกว่า Interrupt Service Routine (ISR) หรือ Interrupt Handler</p></li>
+<li><p>ภาพนี้แสดงกรณีที่ Handler ทำงานเสร็จแล้วกลับมายังโปรแกรมเดิมตามปกติ</p></li>
+</ul>
+</div><div class="column">
+<p><img data-src="./interrupt_service_routine.png" style="width:50.0%"></p>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="types-of-interrupts-and-exceptions">2. Types of Interrupts and Exceptions</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Source</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hardware Interrupt</td>
+<td>Hardware Device</td>
+<td>Keyboard, Timer, Disk</td>
+</tr>
+<tr class="even">
+<td>Software Interrupt</td>
+<td>Program Instruction</td>
+<td><code>INT 0x10</code>, <code>INT 0x13</code></td>
+</tr>
+<tr class="odd">
+<td>Exception</td>
+<td>CPU ตรวจพบเหตุการณ์ระหว่างประมวลผล</td>
+<td>Divide Error, Invalid Opcode, Page Fault</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="hardware-interrupt">2.1 Hardware Interrupt</h3>
+<ul>
+<li><p>เกิดจากอุปกรณ์ Hardware ส่งสัญญาณแจ้ง CPU</p></li>
+<li><p>ตัวอย่าง</p>
+<ul>
+<li>ผู้ใช้กด Keyboard</li>
+<li>Timer ทำงานครบช่วงเวลา</li>
+<li>อุปกรณ์ Disk ทำงานเสร็จ</li>
+<li>Network Interface ได้รับข้อมูล</li>
+</ul></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="hardware-interrupt-cont.">2.1 Hardware Interrupt (cont.)</h3>
+<ul>
+<li>โดยทั่วไป Hardware Interrupt เป็นเหตุการณ์แบบ Asynchronous เมื่อพิจารณาจากลำดับคำสั่งของโปรแกรมที่กำลังทำงาน</li>
+</ul>
+<p><img data-src="hardware_interrupt.png" style="width:70.0%"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="software-interrupt-cont.">2.2 Software Interrupt (cont.)</h3>
+<ul>
+<li>เกิดจากโปรแกรม Execute คำสั่ง INT โดยตรง โดยโปรแกรมเป็นผู้กำหนดว่าจะเรียก Interrupt ณ ตำแหน่งใด</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb217"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb217-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb218"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb218-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x13</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb219"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb219-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="exception">2.3 Exception</h3>
+<ul>
+<li>เกิดจาก CPU ตรวจพบเหตุการณ์ระหว่างการประมวลผลคำสั่ง ซึ่ง CPU จะเกิด Divide Error Exception ซึ่งใช้ Vector หมายเลข 0</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb220"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb220-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb220-2"><a href="" aria-label="2"></a><span class="bu">xor</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">dx</span></span>
+<span id="cb220-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb220-4"><a href="" aria-label="4"></a></span>
+<span id="cb220-5"><a href="" aria-label="5"></a><span class="bu">div</span> <span class="kw">bx</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="เปรยบเทยบ">เปรียบเทียบ</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Hardware Interrupt</th>
+<th>Software Interrupt</th>
+<th>Exception</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ผู้ทำให้เกิด</td>
+<td>Hardware</td>
+<td>Programmer</td>
+<td>CPU</td>
+</tr>
+<tr class="even">
+<td>ลักษณะทั่วไป</td>
+<td>Asynchronous</td>
+<td>Synchronous</td>
+<td>Synchronous</td>
+</tr>
+<tr class="odd">
+<td>เกิดจากคำสั่ง INT</td>
+<td>No</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td>ตัวอย่าง</td>
+<td>Timer</td>
+<td>BIOS Service</td>
+<td>Divide Error</td>
+</tr>
+<tr class="odd">
+<td>ถูกระงับด้วย CLI</td>
+<td>Maskable IRQ เท่านั้น</td>
+<td>No</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="call-vs.-int">CALL vs.&nbsp;INT</h3>
+<ul>
+<li>Procedure Call คือ CPU จะบันทึก Return Address ลง Stack และกระโดดไปยัง Procedure</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb221"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb221-1"><a href="" aria-label="1"></a><span class="cf">call</span> addition</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Software Interrupt คือ CPU จะบันทึกสถานะเพิ่มเติมและค้นหาตำแหน่ง Interrupt Handler จากตารางที่</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb222"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb222-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="call-vs.-int-cont.">CALL vs.&nbsp;INT (cont.)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Near CALL</th>
+<th>INT ใน Real Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Destination</td>
+<td>Procedure Address</td>
+<td>Interrupt Vector</td>
+</tr>
+<tr class="even">
+<td>Save IP</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Save CS</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Save FLAGS</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Stack Usage เริ่มต้น</td>
+<td>2 Bytes</td>
+<td>6 Bytes</td>
+</tr>
+<tr class="even">
+<td>Return Instruction</td>
+<td>RET</td>
+<td>IRET</td>
+</tr>
+<tr class="odd">
+<td>เปลี่ยน IF และ TF</td>
+<td>No</td>
+<td>Clear</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ตวอยางเปรยบเทยบ">ตัวอย่างเปรียบเทียบ</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb223"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb223-1"><a href="" aria-label="1"></a><span class="cf">call</span> print_char</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>กับ</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb224"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb224-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>CPU รู้ได้อย่างไรว่าคำสั่ง INT 0x10 จะต้องกระโดดไปยัง Memory Address ใด?</li>
+</ul>
+<p>คำตอบคือ <code>Interrupt Vector Table</code></p>
+</section>
+<section class="slide level2">
+
+<h3 id="interrupt-vector-table-ivt">4. Interrupt Vector Table (IVT)</h3>
+<ul>
+<li><p>ในสภาพแวดล้อม Real Mode ของ Legacy BIOS โดยทั่วไปจะมี Interrupt Vector Table อยู่บริเวณต้นสุดของ Physical Memory <code>0x00000 – 0x003FF</code> ซึ่งแต่ละรายการมีขนาด 4 bytes</p></li>
+<li><p>IVT ประกอบด้วย Interrupt Vector จำนวน 256 รายการ <span class="math inline">\(2^8=256\)</span></p></li>
+</ul>
+<div class="columns">
+<div class="column">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th style="text-align: right;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Offset (IP)</td>
+<td style="text-align: right;">2 Bytes</td>
+</tr>
+<tr class="even">
+<td>Segment (CS)</td>
+<td style="text-align: right;">2 Bytes</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">4 Bytes</td>
+</tr>
+</tbody>
+</table>
+</div><div class="column">
+<ul>
+<li>ดังนั้นขนาดรวมของ IVT คือ</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+256\times4&amp;=1024\ Bytes \\
+&amp;=\boxed{1\ KiB}
+\end{aligned}
+\]</span></p>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="real-mode-memory-layout">Real Mode Memory Layout</h3>
+<ul>
+<li>เราไม่ควรเขียนข้อมูลลง Address 0x0000 โดยไม่พิจารณาว่ามีอะไรอยู่ใน Memory บริเวณนั้น</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Physical Address</th>
+<th>Memory Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x00000 – 0x003FF</code></td>
+<td>🟥 Interrupt Vector Table</td>
+</tr>
+<tr class="even">
+<td><code>0x00400 – 0x004FF</code></td>
+<td>BIOS Data Area</td>
+</tr>
+<tr class="odd">
+<td><code>0x00500 – 0x07BFF</code></td>
+<td>RAM และพื้นที่ Stack ของ Lab</td>
+</tr>
+<tr class="even">
+<td><code>0x07C00 – 0x07DFF</code></td>
+<td>🟦 Boot Sector</td>
+</tr>
+<tr class="odd">
+<td><code>0x07E00</code> ขึ้นไป</td>
+<td>RAM และพื้นที่อื่นตาม Memory Map</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ivt-structure">4.1 IVT Structure</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Interrupt Number</th>
+<th>IVT Address</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x00</code></td>
+<td><code>0x0000</code></td>
+<td>Divide Error</td>
+</tr>
+<tr class="even">
+<td><code>0x01</code></td>
+<td><code>0x0004</code></td>
+<td>Debug</td>
+</tr>
+<tr class="odd">
+<td><code>0x02</code></td>
+<td><code>0x0008</code></td>
+<td>Non-Maskable Interrupt</td>
+</tr>
+<tr class="even">
+<td><code>0x03</code></td>
+<td><code>0x000C</code></td>
+<td>Breakpoint</td>
+</tr>
+<tr class="odd">
+<td><code>0x08</code></td>
+<td><code>0x0020</code></td>
+<td>Timer IRQ ใน Legacy BIOS mapping</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ivt-structure-cont.">4.1 IVT Structure (cont.)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Interrupt Number</th>
+<th>IVT Address</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x09</code></td>
+<td><code>0x0024</code></td>
+<td>Keyboard IRQ ใน Legacy BIOS mapping</td>
+</tr>
+<tr class="even">
+<td><code>0x10</code></td>
+<td><code>0x0040</code></td>
+<td>BIOS Video Services</td>
+</tr>
+<tr class="odd">
+<td><code>0x13</code></td>
+<td><code>0x004C</code></td>
+<td>BIOS Disk Services</td>
+</tr>
+<tr class="even">
+<td><code>0x16</code></td>
+<td><code>0x0058</code></td>
+<td>BIOS Keyboard Services</td>
+</tr>
+<tr class="odd">
+<td><code>0x1A</code></td>
+<td><code>0x0068</code></td>
+<td>BIOS Time Services</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ivt-structure-cont.-1">4.1 IVT Structure (cont.)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Interrupt Number</th>
+<th>IVT Address</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x21</code></td>
+<td><code>0x0084</code></td>
+<td>DOS Services เมื่อมี DOS</td>
+</tr>
+<tr class="even">
+<td><code>0x60</code></td>
+<td><code>0x0180</code></td>
+<td>ใช้สำหรับตัวอย่าง Custom Interrupt</td>
+</tr>
+<tr class="odd">
+<td><code>0xFF</code></td>
+<td><code>0x03FC</code></td>
+<td>Last Vector</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="calculating-ivt-address">4.2 Calculating IVT Address</h3>
+<ul>
+<li>เนื่องจากแต่ละรายการมีขนาด 4 Bytes และ IVT ใน Lab นี้เริ่มที่ Address 0</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+\boxed{IVT\ Entry\ Address=Interrupt\ Number\times4}
+\end{aligned}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="calculating-ivt-address-cont.">4.2 Calculating IVT Address (cont.)</h3>
+<ul>
+<li>ตัวอย่าง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb225"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb225-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><span class="math display">\[
+\begin{gathered}
+0x10\times4=0x40
+\end{gathered}
+\]</span></p>
+<div class="columns">
+<div class="column">
+<ul>
+<li>ดังนั้น CPU จะอ่านข้อมูลใน Memory ตั้งแต่ <code>0x0040</code> ถึง <code>0x0043</code></li>
+</ul>
+</div><div class="column">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x0040</code></td>
+<td>Offset Low Byte</td>
+</tr>
+<tr class="even">
+<td><code>0x0041</code></td>
+<td>Offset High Byte</td>
+</tr>
+<tr class="odd">
+<td><code>0x0042</code></td>
+<td>Segment Low Byte</td>
+</tr>
+<tr class="even">
+<td><code>0x0043</code></td>
+<td>Segment High Byte</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-1-reading-the-interrupt-vector-table">Example 1 — Reading the Interrupt Vector Table</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb226"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb226-1"><a href="" aria-label="1"></a><span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb226-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb226-3"><a href="" aria-label="3"></a></span>
+<span id="cb226-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x0040</span></span>
+<span id="cb226-5"><a href="" aria-label="5"></a></span>
+<span id="cb226-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
+<span id="cb226-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="dv">2</span><span class="op">]</span></span>
+<span id="cb226-8"><a href="" aria-label="8"></a></span>
+<span id="cb226-9"><a href="" aria-label="9"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<ul>
+<li>ในตัวอย่างนี้</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DS</td>
+<td>Segment ของ IVT</td>
+</tr>
+<tr class="even">
+<td>BX</td>
+<td>Offset ของ IVT Entry</td>
+</tr>
+<tr class="odd">
+<td>AX</td>
+<td>Handler Offset</td>
+</tr>
+<tr class="even">
+<td>CX</td>
+<td>Handler Segment</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-1-reading-the-interrupt-vector-table-1">Example 1 — Reading the Interrupt Vector Table</h3>
+<aside class="notes">
+<ul>
+<li>อ่านค่า</li>
+</ul>
+<pre><code>-exec x/4xb 0x0040</code></pre>
+<p>หรือ</p>
+<pre><code>-exec x/2xh 0x0040</code></pre>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li>สมมุติอ่านค่าได้ (ค่าจริงขึ้นอยู่กับ BIOS ที่ QEMU ใช้งาน)</li>
+</ul>
+<pre><code>0x0040:  0x1234  0xf000</code></pre>
+<ul>
+<li>ดังนั้น Interrupt Handler จะมี Logical Address</li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+Physical\ Address&amp;=(0xF000\times16)+0x1234 \\
+&amp;=0xF0000+0x1234 \\
+&amp;=\boxed{0xF1234}
+\end{aligned}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="example-1-reading-the-interrupt-vector-table-cont.">Example 1 — Reading the Interrupt Vector Table (cont.)</h3>
+<p><img data-src="ivt_example1.png" style="width:40.0%"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="example-2-reading-multiple-interrupt-vectors">Example 2 — Reading Multiple Interrupt Vectors</h3>
+<aside class="notes">
+<p>examples/ex68.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb230"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb230-1"><a href="" aria-label="1"></a><span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb230-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb230-3"><a href="" aria-label="3"></a><span class="co">; INT 0x10 - Video</span></span>
+<span id="cb230-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x0040</span><span class="op">]</span></span>
+<span id="cb230-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x0042</span><span class="op">]</span></span>
+<span id="cb230-6"><a href="" aria-label="6"></a><span class="co">; INT 0x13 - Disk</span></span>
+<span id="cb230-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x004C</span><span class="op">]</span></span>
+<span id="cb230-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x004E</span><span class="op">]</span></span>
+<span id="cb230-9"><a href="" aria-label="9"></a><span class="co">; INT 0x16 - Keyboard</span></span>
+<span id="cb230-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="kw">si</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x0058</span><span class="op">]</span></span>
+<span id="cb230-11"><a href="" aria-label="11"></a><span class="bu">mov</span> <span class="kw">di</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x005A</span><span class="op">]</span></span>
+<span id="cb230-12"><a href="" aria-label="12"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Interrupt</th>
+<th>Offset Register</th>
+<th>Segment Register</th>
+<th>Logical Address</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>INT 0x10</td>
+<td>AX</td>
+<td>BX</td>
+<td>BX:AX</td>
+</tr>
+<tr class="even">
+<td>INT 0x13</td>
+<td>CX</td>
+<td>DX</td>
+<td>DX:CX</td>
+</tr>
+<tr class="odd">
+<td>INT 0x16</td>
+<td>SI</td>
+<td>DI</td>
+<td>DI:SI</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="how-does-int-work">5. How Does INT Work?</h3>
+<div class="columns">
+<div class="column" style="width:30%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb231"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb231-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb231-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'H'</span></span>
+<span id="cb231-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb231-4"><a href="" aria-label="4"></a></span>
+<span id="cb231-5"><a href="" aria-label="5"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb231-6"><a href="" aria-label="6"></a></span>
+<span id="cb231-7"><a href="" aria-label="7"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<ul>
+<li>สมมติว่าคำสั่งแรกเริ่มที่ 0x7C18</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Machine Code</th>
+<th>Instruction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7C18</td>
+<td>B4 0E</td>
+<td><code>mov ah, 0x0E</code></td>
+</tr>
+<tr class="even">
+<td>7C1A</td>
+<td>B0 48</td>
+<td><code>mov al, 'H'</code></td>
+</tr>
+<tr class="odd">
+<td>7C1C</td>
+<td>B7 00</td>
+<td><code>mov bh, 0</code></td>
+</tr>
+<tr class="even">
+<td>7C1E</td>
+<td>CD 10</td>
+<td><code>int 0x10</code></td>
+</tr>
+<tr class="odd">
+<td>7C20</td>
+<td>90</td>
+<td><code>nop</code></td>
+</tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="step-1-before-int">Step 1 — Before INT</h3>
+<ul>
+<li>Return IP คือ Address ของคำสั่งถัดจาก INT คือ <code>0x7C20</code></li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AX</td>
+<td>0E48</td>
+</tr>
+<tr class="even">
+<td>BX</td>
+<td>0000</td>
+</tr>
+<tr class="odd">
+<td>CS</td>
+<td>0000</td>
+</tr>
+<tr class="even">
+<td>IP</td>
+<td>7C1E</td>
+</tr>
+<tr class="odd">
+<td>SS</td>
+<td>0000</td>
+</tr>
+<tr class="even">
+<td>SP</td>
+<td>7C00</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-2-save-flags">Step 2 — Save FLAGS</h3>
+<ul>
+<li>CPU บันทึก FLAGS ลง Stack และเคลียร์ IF (Interrupt Enable Flag — บิตที่ 9) กับ TF (Trap Flag — บิตที่ 8) สำหรับการเข้า Handler</li>
+</ul>
+<p><span class="math display">\[
+\begin{gathered}
+SP=0x7C00-2=0x7BFE
+\end{gathered}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7C00</td>
+<td>Boot Code</td>
+</tr>
+<tr class="even">
+<td>7BFE</td>
+<td>Saved FLAGS ← SP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-3-save-cs">Step 3 — Save CS</h3>
+<p><span class="math display">\[
+\begin{gathered}
+SP=0x7BFE-2=0x7BFC
+\end{gathered}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7BFE</td>
+<td>Saved FLAGS</td>
+</tr>
+<tr class="even">
+<td>7BFC</td>
+<td>0000 ← SP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-4-save-return-ip">Step 4 — Save Return IP</h3>
+<p><span class="math display">\[
+\begin{gathered}
+SP=0x7BFC-2=0x7BFA
+\end{gathered}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>7BFE</td>
+<td>FLAGS</td>
+<td>Saved FLAGS</td>
+</tr>
+<tr class="even">
+<td>7BFC</td>
+<td>0000</td>
+<td>Saved CS</td>
+</tr>
+<tr class="odd">
+<td>7BFA</td>
+<td>7C20</td>
+<td>Return IP ← SP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-5-load-interrupt-handler-address">Step 5 — Load Interrupt Handler Address</h3>
+<ul>
+<li>CPU ใช้หมายเลข Interrupt เพื่อค้นหา CS และ IP ใหม่ใน IVT จากนั้นเริ่ม Execute Interrupt Handler</li>
+</ul>
+<pre><code>IP = Memory16[0x0040]
+CS = Memory16[0x0042]</code></pre>
+</section>
+<section class="slide level2">
+
+<h3 id="step-6-return-from-interrupt">Step 6 — Return from Interrupt</h3>
+<ul>
+<li>เมื่อ Handler ทำงานเสร็จ จะใช้ <code>iret</code> เพื่อกู้คืนสถานะตามลำดับ</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb233"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb233-1"><a href="" aria-label="1"></a><span class="cf">iret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Operation</th>
+<th>SP After</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Restore IP</td>
+<td>7BFC</td>
+</tr>
+<tr class="even">
+<td>Restore CS</td>
+<td>7BFE</td>
+</tr>
+<tr class="odd">
+<td>Restore FLAGS</td>
+<td>7C00</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>CPU จึงกลับไป Execute คำสั่ง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb234"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb234-1"><a href="" aria-label="1"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="สรปการทำงาน">สรุปการทำงาน</h3>
+<p><strong>ข้อควรระวัง</strong> CPU เก็บ <code>FLAGS</code>, <code>CS</code> และ <code>IP</code> ให้อัตโนมัติสำหรับการเรียก Software Interrupt แบบนี้ ส่วน <code>AX</code>, <code>BX</code>, <code>CX</code> และ <code>DX</code> เป็นหน้าที่ของ Handler ที่จะสำรองและกู้คืนตามข้อตกลงของบริการ</p>
+<p><img data-src="interrupt_summary.png"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="bios-services">6. BIOS Services</h3>
+<ul>
+<li>BIOS ย่อมาจาก Basic Input/Output System เป็น Firmware ที่จัดเตรียมบริการพื้นฐานสำหรับติดต่อ Hardware ในสภาพแวดล้อม Legacy BIOS</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Interrupt</th>
+<th>Service</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INT 0x10</code></td>
+<td>Video Services</td>
+</tr>
+<tr class="even">
+<td><code>INT 0x11</code></td>
+<td>Equipment Information</td>
+</tr>
+<tr class="odd">
+<td><code>INT 0x12</code></td>
+<td>Conventional Memory Size</td>
+</tr>
+<tr class="even">
+<td><code>INT 0x13</code></td>
+<td>Disk Services</td>
+</tr>
+<tr class="odd">
+<td><code>INT 0x14</code></td>
+<td>Serial Port Services</td>
+</tr>
+<tr class="even">
+<td><code>INT 0x16</code></td>
+<td>Keyboard Services</td>
+</tr>
+<tr class="odd">
+<td><code>INT 0x17</code></td>
+<td>Printer Services</td>
+</tr>
+<tr class="even">
+<td><code>INT 0x1A</code></td>
+<td>Time Services</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="service-selection">Service Selection</h3>
+<ul>
+<li><p>Interrupt Number หนึ่งหมายเลขสามารถให้บริการได้หลาย Function</p></li>
+<li><p>ตัวอย่าง <code>INT 0x10</code></p></li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>AH</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x00</code></td>
+<td>Set Video Mode</td>
+</tr>
+<tr class="even">
+<td><code>0x02</code></td>
+<td>Set Cursor Position</td>
+</tr>
+<tr class="odd">
+<td><code>0x03</code></td>
+<td>Get Cursor Position</td>
+</tr>
+<tr class="even">
+<td><code>0x06</code></td>
+<td>Scroll Window Up</td>
+</tr>
+<tr class="odd">
+<td><code>0x09</code></td>
+<td>Write Character and Attribute</td>
+</tr>
+<tr class="even">
+<td><code>0x0E</code></td>
+<td>Teletype Output</td>
+</tr>
+<tr class="odd">
+<td><code>0x13</code></td>
+<td>Write String</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ตวอยาง">ตัวอย่าง</h3>
+<ul>
+<li>แนวคิดนี้เชื่อมโยงกับการส่งหมายเลขบริการและ Parameter ให้ System Call ของ OS ในภายหลังได้</li>
+</ul>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb235"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb235-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb235-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'A'</span></span>
+<span id="cb235-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb235-4"><a href="" aria-label="4"></a></span>
+<span id="cb235-5"><a href="" aria-label="5"></a><span class="bu">int</span> <span class="bn">0x10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x10</code></td>
+<td>หมายเลขบริการ Video</td>
+</tr>
+<tr class="even">
+<td><code>AH = 0x0E</code></td>
+<td>เลือก Teletype Function</td>
+</tr>
+<tr class="odd">
+<td><code>AL = 'A'</code></td>
+<td>ข้อมูลที่ต้องการแสดง</td>
+</tr>
+<tr class="even">
+<td><code>BH = 0</code></td>
+<td>Video Page</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-3-display-a-character">Example 3 — Display a Character</h3>
+<aside class="notes">
+<p>examples/ex69.asm</p>
+<ul>
+<li>ทดลองเปลี่ยนค่า AL</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb236"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb236-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="dv">65</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb237"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb237-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="bn">0x41</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb238"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb238-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'A'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb239"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb239-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb239-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'A'</span></span>
+<span id="cb239-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb239-4"><a href="" aria-label="4"></a></span>
+<span id="cb239-5"><a href="" aria-label="5"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb239-6"><a href="" aria-label="6"></a></span>
+<span id="cb239-7"><a href="" aria-label="7"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<ul>
+<li>OUTPUT</li>
+</ul>
+<pre><code>A</code></pre>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-4---display-hi">Example 4 - Display HI</h3>
+<aside class="notes">
+<p>examples/ex70.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb241"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb241-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb241-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'H'</span></span>
+<span id="cb241-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb241-4"><a href="" aria-label="4"></a></span>
+<span id="cb241-5"><a href="" aria-label="5"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb241-6"><a href="" aria-label="6"></a></span>
+<span id="cb241-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb241-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'I'</span></span>
+<span id="cb241-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb241-10"><a href="" aria-label="10"></a></span>
+<span id="cb241-11"><a href="" aria-label="11"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb241-12"><a href="" aria-label="12"></a></span>
+<span id="cb241-13"><a href="" aria-label="13"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<pre><code>HI</code></pre>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-5-new-line-and-ascii-control-characters">Example 5 — New Line and ASCII Control Characters</h3>
+<aside class="notes">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ASCII Code</th>
+<th>Name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x07</code></td>
+<td>BEL</td>
+<td>Bell</td>
+</tr>
+<tr class="even">
+<td><code>0x08</code></td>
+<td>BS</td>
+<td>Backspace</td>
+</tr>
+<tr class="odd">
+<td><code>0x0A</code></td>
+<td>LF</td>
+<td>Line Feed</td>
+</tr>
+<tr class="even">
+<td><code>0x0D</code></td>
+<td>CR</td>
+<td>Carriage Return</td>
+</tr>
+</tbody>
+</table>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb243"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb243-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb243-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb243-3"><a href="" aria-label="3"></a></span>
+<span id="cb243-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'A'</span></span>
+<span id="cb243-5"><a href="" aria-label="5"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb243-6"><a href="" aria-label="6"></a></span>
+<span id="cb243-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="bn">0x0D</span></span>
+<span id="cb243-8"><a href="" aria-label="8"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb243-9"><a href="" aria-label="9"></a></span>
+<span id="cb243-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="bn">0x0A</span></span>
+<span id="cb243-11"><a href="" aria-label="11"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb243-12"><a href="" aria-label="12"></a></span>
+<span id="cb243-13"><a href="" aria-label="13"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'B'</span></span>
+<span id="cb243-14"><a href="" aria-label="14"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb243-15"><a href="" aria-label="15"></a></span>
+<span id="cb243-16"><a href="" aria-label="16"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<ul>
+<li>OUTPUT</li>
+</ul>
+<pre><code>A
+B</code></pre>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-6-creating-a-print-procedure">Example 6 — Creating a Print Procedure</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb245"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb245-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'H'</span></span>
+<span id="cb245-2"><a href="" aria-label="2"></a><span class="cf">call</span> print_char</span>
+<span id="cb245-3"><a href="" aria-label="3"></a></span>
+<span id="cb245-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'I'</span></span>
+<span id="cb245-5"><a href="" aria-label="5"></a><span class="cf">call</span> print_char</span>
+<span id="cb245-6"><a href="" aria-label="6"></a></span>
+<span id="cb245-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'!'</span></span>
+<span id="cb245-8"><a href="" aria-label="8"></a><span class="cf">call</span> print_char</span>
+<span id="cb245-9"><a href="" aria-label="9"></a></span>
+<span id="cb245-10"><a href="" aria-label="10"></a><span class="cf">jmp</span> done</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<pre><code>HI!</code></pre>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb247"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb247-1"><a href="" aria-label="1"></a></span>
+<span id="cb247-2"><a href="" aria-label="2"></a><span class="fu">print_char:</span></span>
+<span id="cb247-3"><a href="" aria-label="3"></a></span>
+<span id="cb247-4"><a href="" aria-label="4"></a>    <span class="bu">push</span> <span class="kw">ax</span></span>
+<span id="cb247-5"><a href="" aria-label="5"></a>    <span class="bu">push</span> <span class="kw">bx</span></span>
+<span id="cb247-6"><a href="" aria-label="6"></a></span>
+<span id="cb247-7"><a href="" aria-label="7"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb247-8"><a href="" aria-label="8"></a>    <span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb247-9"><a href="" aria-label="9"></a></span>
+<span id="cb247-10"><a href="" aria-label="10"></a>    <span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb247-11"><a href="" aria-label="11"></a></span>
+<span id="cb247-12"><a href="" aria-label="12"></a>    <span class="bu">pop</span> <span class="kw">bx</span></span>
+<span id="cb247-13"><a href="" aria-label="13"></a>    <span class="bu">pop</span> <span class="kw">ax</span></span>
+<span id="cb247-14"><a href="" aria-label="14"></a></span>
+<span id="cb247-15"><a href="" aria-label="15"></a>    <span class="cf">ret</span></span>
+<span id="cb247-16"><a href="" aria-label="16"></a><span class="fu">done:</span></span>
+<span id="cb247-17"><a href="" aria-label="17"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="string-processing">8. String Processing</h3>
+<ul>
+<li>คำสั่งประกาศข้อมูลใน NASM</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Directive</th>
+<th>Description</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DB</td>
+<td>Define Byte</td>
+<td><code>db 10</code></td>
+</tr>
+<tr class="even">
+<td>DW</td>
+<td>Define Word</td>
+<td><code>dw 1000</code></td>
+</tr>
+<tr class="odd">
+<td>DD</td>
+<td>Define Doubleword</td>
+<td><code>dd 100000</code></td>
+</tr>
+<tr class="even">
+<td>DQ</td>
+<td>Define Quadword</td>
+<td><code>dq 1000000</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="string-processing-cont.">8. String Processing (cont.)</h3>
+<ul>
+<li>ตัวอย่าง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb248"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb248-1"><a href="" aria-label="1"></a><span class="fu">message:</span></span>
+<span id="cb248-2"><a href="" aria-label="2"></a>    <span class="dt">db</span> <span class="st">'HELLO'</span><span class="op">,</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><p>เนื่องจาก boot.asm ของเรากำหนด DS เป็นศูนย์และ Linker กำหนดตำแหน่งโปรแกรมเริ่มต้นที่ 0x7C00 เราจึงสามารถใช้ Label เพื่ออ้างถึงข้อความภายใน Boot Sector ได้</p></li>
+<li><p>Memory Layout</p></li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Offset</th>
+<th>Character</th>
+<th>Hexadecimal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td>H</td>
+<td>48</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td>E</td>
+<td>45</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td>L</td>
+<td>4C</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">3</td>
+<td>L</td>
+<td>4C</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td>O</td>
+<td>4F</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td>NUL</td>
+<td>00</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-7-printing-a-string">Example 7 — Printing a String</h3>
+<aside class="notes">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb249"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb249-1"><a href="" aria-label="1"></a><span class="dt">char</span> message<span class="op">[]</span> <span class="op">=</span> <span class="st">"HELLO WORLD"</span><span class="op">;</span></span>
+<span id="cb249-2"><a href="" aria-label="2"></a></span>
+<span id="cb249-3"><a href="" aria-label="3"></a><span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> message<span class="op">;</span></span>
+<span id="cb249-4"><a href="" aria-label="4"></a></span>
+<span id="cb249-5"><a href="" aria-label="5"></a><span class="cf">while</span> <span class="op">(*</span>p <span class="op">!=</span> <span class="ch">'</span><span class="sc">\0</span><span class="ch">'</span><span class="op">)</span></span>
+<span id="cb249-6"><a href="" aria-label="6"></a><span class="op">{</span></span>
+<span id="cb249-7"><a href="" aria-label="7"></a>    putchar<span class="op">(*</span>p<span class="op">);</span></span>
+<span id="cb249-8"><a href="" aria-label="8"></a>    p<span class="op">++;</span></span>
+<span id="cb249-9"><a href="" aria-label="9"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Assembly</th>
+<th>C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mov si, message</code></td>
+<td><code>p = message;</code></td>
+</tr>
+<tr class="even">
+<td><code>mov al, [si]</code></td>
+<td><code>c = *p;</code></td>
+</tr>
+<tr class="odd">
+<td><code>cmp al, 0</code></td>
+<td><code>c == '\0'</code></td>
+</tr>
+<tr class="even">
+<td><code>je done</code></td>
+<td>ออกจาก Loop</td>
+</tr>
+<tr class="odd">
+<td><code>int 0x10</code></td>
+<td><code>putchar(c);</code> เชิงหน้าที่</td>
+</tr>
+<tr class="even">
+<td><code>inc si</code></td>
+<td><code>p++;</code></td>
+</tr>
+</tbody>
+</table>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb250"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb250-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">si</span><span class="op">,</span> message</span>
+<span id="cb250-2"><a href="" aria-label="2"></a></span>
+<span id="cb250-3"><a href="" aria-label="3"></a><span class="fu">print_loop:</span></span>
+<span id="cb250-4"><a href="" aria-label="4"></a></span>
+<span id="cb250-5"><a href="" aria-label="5"></a>    <span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="op">[</span><span class="kw">si</span><span class="op">]</span></span>
+<span id="cb250-6"><a href="" aria-label="6"></a></span>
+<span id="cb250-7"><a href="" aria-label="7"></a>    <span class="bu">cmp</span> <span class="kw">al</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb250-8"><a href="" aria-label="8"></a>    <span class="cf">je</span> done</span>
+<span id="cb250-9"><a href="" aria-label="9"></a></span>
+<span id="cb250-10"><a href="" aria-label="10"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb250-11"><a href="" aria-label="11"></a>    <span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb250-12"><a href="" aria-label="12"></a></span>
+<span id="cb250-13"><a href="" aria-label="13"></a>    <span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb250-14"><a href="" aria-label="14"></a></span>
+<span id="cb250-15"><a href="" aria-label="15"></a>    <span class="bu">inc</span> <span class="kw">si</span></span>
+<span id="cb250-16"><a href="" aria-label="16"></a></span>
+<span id="cb250-17"><a href="" aria-label="17"></a>    <span class="cf">jmp</span> print_loop</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb251"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb251-1"><a href="" aria-label="1"></a><span class="fu">message:</span></span>
+<span id="cb251-2"><a href="" aria-label="2"></a>    <span class="dt">db</span> <span class="st">'HELLO WORLD'</span><span class="op">,</span> <span class="dv">0</span> </span>
+<span id="cb251-3"><a href="" aria-label="3"></a>    <span class="co">; , 0 คือ NULL ต้องใส่</span></span>
+<span id="cb251-4"><a href="" aria-label="4"></a></span>
+<span id="cb251-5"><a href="" aria-label="5"></a><span class="fu">done:</span></span>
+<span id="cb251-6"><a href="" aria-label="6"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb252"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb252-1"><a href="" aria-label="1"></a>HELLO WORLD</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-8-lodsb-instruction">Example 8 — LODSB Instruction</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb253"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb253-1"><a href="" aria-label="1"></a><span class="co">; บังคับให้ DF = 0 (อ่านเดินหน้า: SI++)</span></span>
+<span id="cb253-2"><a href="" aria-label="2"></a><span class="bu">cld</span>                 </span>
+<span id="cb253-3"><a href="" aria-label="3"></a></span>
+<span id="cb253-4"><a href="" aria-label="4"></a><span class="co">; ให้ SI ชี้ไปยังตัวอักษรตัวแรกของข้อความ</span></span>
+<span id="cb253-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="kw">si</span><span class="op">,</span> message     </span>
+<span id="cb253-6"><a href="" aria-label="6"></a></span>
+<span id="cb253-7"><a href="" aria-label="7"></a><span class="fu">print_loop:</span></span>
+<span id="cb253-8"><a href="" aria-label="8"></a>    <span class="co">; อ่าน [ds:si] ใส่ AL </span></span>
+<span id="cb253-9"><a href="" aria-label="9"></a>    <span class="co">; แล้วขยับ SI ไปตัวถัดไปอัตโนมัติ</span></span>
+<span id="cb253-10"><a href="" aria-label="10"></a>    <span class="bu">lodsb</span>           </span>
+<span id="cb253-11"><a href="" aria-label="11"></a></span>
+<span id="cb253-12"><a href="" aria-label="12"></a>    <span class="co">; ตรวจว่า AL เป็น 0 (จบสตริง) หรือไม่</span></span>
+<span id="cb253-13"><a href="" aria-label="13"></a>    <span class="bu">test</span> <span class="kw">al</span><span class="op">,</span> <span class="kw">al</span>     </span>
+<span id="cb253-14"><a href="" aria-label="14"></a>    <span class="co">; ถ้า ZF = 1 (AL == 0)</span></span>
+<span id="cb253-15"><a href="" aria-label="15"></a>    <span class="co">; ให้จบการทำงาน</span></span>
+<span id="cb253-16"><a href="" aria-label="16"></a>    <span class="cf">jz</span> done         </span>
+<span id="cb253-17"><a href="" aria-label="17"></a></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb254"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb254-1"><a href="" aria-label="1"></a>    <span class="co">; BIOS Teletype output</span></span>
+<span id="cb254-2"><a href="" aria-label="2"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span>    </span>
+<span id="cb254-3"><a href="" aria-label="3"></a>    <span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb254-4"><a href="" aria-label="4"></a>    <span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb254-5"><a href="" aria-label="5"></a></span>
+<span id="cb254-6"><a href="" aria-label="6"></a>    <span class="cf">jmp</span> print_loop</span>
+<span id="cb254-7"><a href="" aria-label="7"></a><span class="fu">message:</span></span>
+<span id="cb254-8"><a href="" aria-label="8"></a>    <span class="dt">db</span> <span class="st">'Operating Systems'</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb254-9"><a href="" aria-label="9"></a></span>
+<span id="cb254-10"><a href="" aria-label="10"></a><span class="fu">done:</span></span>
+<span id="cb254-11"><a href="" aria-label="11"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ผลลัพธ์:</li>
+</ul>
+<pre><code>Operating Systems</code></pre>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-8-lodsb-instruction-cont.">Example 8 — LODSB Instruction (cont.)</h3>
+<ul>
+<li><p>x86 มีคำสั่งสำหรับอ่านข้อมูลจาก String โดยเฉพาะคือ <code>lodsb</code> ซึ่งจะทำงาน 2 อย่างพร้อมกันในคำสั่งเดียว คือ อ่านข้อมูล 1 ไบต์จาก <code>[ds:si]</code> มาใส่ใน <code>al</code> แล้ว เลื่อนค่า <code>si</code> ไปยังตัวถัดไปโดยอัตโนมัติ</p></li>
+<li><p>เมื่อ DF = 0 จะมีผลเชิงแนวคิดเท่ากับ:</p></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb256"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb256-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="op">[</span><span class="kw">ds</span><span class="op">:</span><span class="kw">si</span><span class="op">]</span></span>
+<span id="cb256-2"><a href="" aria-label="2"></a><span class="bu">inc</span> <span class="kw">si</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ข้อดีอีกอย่างคือ lodsb ไม่เปลี่ยน Arithmetic FLAGS (ขณะที่ inc si จะไปเปลี่ยนบาง Flags เช่น ZF, OF, SF)</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-8-lodsb-instruction-cont.-1">Example 8 — LODSB Instruction (cont.)</h3>
+<ul>
+<li>ทิศทางการเลื่อน SI ขึ้นอยู่กับ Direction Flag (DF)</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>ค่า DF</th>
+<th>การทำงานของ lodsb</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>SI = SI + 1</td>
+<td>อ่าน เดินหน้า (จากซ้ายไปขวา)</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>SI = SI - 1</td>
+<td>อ่าน ถอยหลัง (จากขวาไปซ้าย)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-8-lodsb-instruction-cont.-2">Example 8 — LODSB Instruction (cont.)</h3>
+<ul>
+<li>เพื่อให้มั่นใจว่าโปรแกรมจะอ่านสตริงเดินหน้าเสมอ (เผื่อมีโค้ดก่อนหน้าตั้ง DF = 1 ค้างไว้) เราจึงต้องใส่คำสั่ง cld (Clear Direction Flag) เพื่อบังคับให้ DF = 0 ไว้ก่อนเริ่มลูป</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb257"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb257-1"><a href="" aria-label="1"></a><span class="bu">cld</span>             <span class="co">; ตั้งค่า DF = 0 เพื่อให้ lodsb เพิ่มค่า SI (เดินหน้า)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="ทำไมตองใช-test-al-al-เทยบกบ-cmp-al-0">ทำไมต้องใช้ test al, al (เทียบกับ cmp al, 0)</h3>
+<ul>
+<li>คำสั่ง test al, al จะให้ CPU ทำ Bitwise AND ระหว่าง AL กับ AL ภายใน แล้วปรับปรุง FLAGS โดย ไม่เขียนผลลัพธ์กลับไปทับค่าเดิมใน AL:</li>
+</ul>
+<p><span class="math display">\[
+\begin{gathered}
+\text{Result} = \text{AL} \text{ AND } \text{AL}
+\end{gathered}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">AL</th>
+<th style="text-align: left;">Result</th>
+<th style="text-align: left;">ZF</th>
+<th style="text-align: left;">ความหมาย</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">00</td>
+<td style="text-align: left;">00</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">เป็นศูนย์ (จบสตริง)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">41 (‘A’)</td>
+<td style="text-align: left;">41</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">ไม่เป็นศูนย์</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FF</td>
+<td style="text-align: left;">FF</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">ไม่เป็นศูนย์</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ทำไมตองใช-test-al-al-เทยบกบ-cmp-al-0-cont.">ทำไมต้องใช้ test al, al (เทียบกับ cmp al, 0) (cont.)</h3>
+<ul>
+<li>ดังนั้น ทั้งสองรูปแบบนี้จึงใช้ตรวจสอบว่า AL เป็นศูนย์ได้เหมือนกัน:</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb258"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb258-1"><a href="" aria-label="1"></a><span class="co">; แบบที่ 1</span></span>
+<span id="cb258-2"><a href="" aria-label="2"></a><span class="bu">cmp</span> <span class="kw">al</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb258-3"><a href="" aria-label="3"></a><span class="cf">je</span> done</span>
+<span id="cb258-4"><a href="" aria-label="4"></a></span>
+<span id="cb258-5"><a href="" aria-label="5"></a><span class="co">; แบบที่ 2 (นิยมใช้ใน Assembly เพราะโค้ดสั้นกว่า)</span></span>
+<span id="cb258-6"><a href="" aria-label="6"></a><span class="bu">test</span> <span class="kw">al</span><span class="op">,</span> <span class="kw">al</span></span>
+<span id="cb258-7"><a href="" aria-label="7"></a><span class="cf">jz</span> done</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="bios-keyboard-services">9. BIOS Keyboard Services</h3>
+<ul>
+<li>BIOS จัดเตรียมบริการสำหรับรับข้อมูลจาก Keyboard ผ่าน</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb259"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb259-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>AH</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x00</code></td>
+<td>รอและอ่าน Key</td>
+</tr>
+<tr class="even">
+<td><code>0x01</code></td>
+<td>ตรวจสอบว่ามี Key รออยู่หรือไม่</td>
+</tr>
+<tr class="odd">
+<td><code>0x02</code></td>
+<td>อ่านสถานะ Shift Keys</td>
+</tr>
+<tr class="even">
+<td><code>0x10</code></td>
+<td>Enhanced Keyboard Read</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>เมื่อใช้ AH = 0x00 ผลลัพธ์โดยทั่วไปจะถูกส่งกลับผ่าน AX</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AL</td>
+<td>ASCII Code</td>
+</tr>
+<tr class="even">
+<td>AH</td>
+<td>Keyboard Scan Code</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-9-read-and-display-a-character">Example 9 — Read and Display a Character</h3>
+<aside class="notes">
+<p>examples/ex73.asm</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb260"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb260-1"><a href="" aria-label="1"></a><span class="dt">int</span> c <span class="op">=</span> getchar<span class="op">();</span></span>
+<span id="cb260-2"><a href="" aria-label="2"></a></span>
+<span id="cb260-3"><a href="" aria-label="3"></a>putchar<span class="op">(</span>c<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li>โปรแกรมจะรอรับคำสั่งจาก Keyboard ได้แค่ 1 ตัวอักษร</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb261"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb261-1"><a href="" aria-label="1"></a><span class="bu">sti</span></span>
+<span id="cb261-2"><a href="" aria-label="2"></a></span>
+<span id="cb261-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x00</span> <span class="co">; เลือก teletype mode เป็นรอรับค่า keyboard </span></span>
+<span id="cb261-4"><a href="" aria-label="4"></a></span>
+<span id="cb261-5"><a href="" aria-label="5"></a><span class="bu">int</span> <span class="bn">0x16</span></span>
+<span id="cb261-6"><a href="" aria-label="6"></a></span>
+<span id="cb261-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span> <span class="co">; เลือก teletype mode เป็นออกจอ</span></span>
+<span id="cb261-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span>    <span class="co">; video page = 0</span></span>
+<span id="cb261-9"><a href="" aria-label="9"></a></span>
+<span id="cb261-10"><a href="" aria-label="10"></a><span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb261-11"><a href="" aria-label="11"></a></span>
+<span id="cb261-12"><a href="" aria-label="12"></a><span class="bu">cli</span></span>
+<span id="cb261-13"><a href="" aria-label="13"></a></span>
+<span id="cb261-14"><a href="" aria-label="14"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="ทำไมจงเพม-sti">ทำไมจึงเพิ่ม STI?</h3>
+<ul>
+<li>ตัวอย่างก่อนหน้าจะใช้ <code>CLI</code> ซึ่งเป็นการปิดรับ Hardware Interrupt</li>
+<li>และ <code>int 0x16</code> จะเป็นการเรียกใช้ Software Interrupt</li>
+<li>ถ้ามีการใช้ <code>CLI</code> ก่อนการใช้ <code>int 0x16</code> ก็เท่ากับเป็นการทำให้ <code>IF = 0</code> จึงปิดการรับ Maskable Hardware Interrupt</li>
+<li>ซึ่งการรับ Keyboard Input ของ BIOS อาศัยกลไก Hardware Interrupt ในการนำข้อมูลมาเก็บใน Keyboard Buffer</li>
+<li>ดังนั้นการปิดรับ Maskable Hardware Interrupt ก่อนจะทำให้ไม่สามารถเก็บค่าใน Keyboard Buffer ได้</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-10-keyboard-echo">Example 10 — Keyboard Echo</h3>
+<ul>
+<li>โปรแกรมจะรับข้อมูลจาก Keyboard และแสดงกลับบนหน้าจอจนกระทั่งผู้ใช้กด Enter</li>
+</ul>
+<aside class="notes">
+<p>examples/ex74.asm</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb262"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb262-1"><a href="" aria-label="1"></a><span class="dt">int</span> c<span class="op">;</span></span>
+<span id="cb262-2"><a href="" aria-label="2"></a></span>
+<span id="cb262-3"><a href="" aria-label="3"></a><span class="cf">while</span> <span class="op">((</span>c <span class="op">=</span> getchar<span class="op">())</span> <span class="op">!=</span> <span class="ch">'</span><span class="sc">\n</span><span class="ch">'</span> <span class="op">&amp;&amp;</span> c <span class="op">!=</span> EOF<span class="op">)</span></span>
+<span id="cb262-4"><a href="" aria-label="4"></a><span class="op">{</span></span>
+<span id="cb262-5"><a href="" aria-label="5"></a>    putchar<span class="op">(</span>c<span class="op">);</span></span>
+<span id="cb262-6"><a href="" aria-label="6"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb263"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb263-1"><a href="" aria-label="1"></a><span class="bu">sti</span></span>
+<span id="cb263-2"><a href="" aria-label="2"></a></span>
+<span id="cb263-3"><a href="" aria-label="3"></a><span class="fu">read_loop:</span></span>
+<span id="cb263-4"><a href="" aria-label="4"></a></span>
+<span id="cb263-5"><a href="" aria-label="5"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x00</span></span>
+<span id="cb263-6"><a href="" aria-label="6"></a>    <span class="bu">int</span> <span class="bn">0x16</span></span>
+<span id="cb263-7"><a href="" aria-label="7"></a></span>
+<span id="cb263-8"><a href="" aria-label="8"></a>    <span class="bu">cmp</span> <span class="kw">al</span><span class="op">,</span> <span class="bn">0x0D</span></span>
+<span id="cb263-9"><a href="" aria-label="9"></a>    <span class="cf">je</span> done</span>
+<span id="cb263-10"><a href="" aria-label="10"></a></span>
+<span id="cb263-11"><a href="" aria-label="11"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb263-12"><a href="" aria-label="12"></a>    <span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb263-13"><a href="" aria-label="13"></a></span>
+<span id="cb263-14"><a href="" aria-label="14"></a>    <span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb263-15"><a href="" aria-label="15"></a></span>
+<span id="cb263-16"><a href="" aria-label="16"></a>    <span class="cf">jmp</span> read_loop</span>
+<span id="cb263-17"><a href="" aria-label="17"></a></span>
+<span id="cb263-18"><a href="" aria-label="18"></a><span class="fu">done:</span></span>
+<span id="cb263-19"><a href="" aria-label="19"></a>    <span class="bu">cli</span></span>
+<span id="cb263-20"><a href="" aria-label="20"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </section>
     </div>

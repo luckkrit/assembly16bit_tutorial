@@ -1,0 +1,14 @@
+sti
+
+mov ah, 0x00
+
+int 0x16
+
+mov ah, 0x0E
+mov bh, 0
+
+int 0x10
+
+cli
+
+nop

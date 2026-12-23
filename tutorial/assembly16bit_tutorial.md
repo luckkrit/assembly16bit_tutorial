@@ -5056,3 +5056,1114 @@ IP = 0x0000
 
 ---
 
+## Software Interrupt, Interrupt Vector Table and BIOS Service
+
+---
+
+### 1. What is an Interrupt?
+
+::::{.columns}
+
+:::{.column}
+
+- Interrupt เป็นกลไกที่ทำให้ CPU สามารถเปลี่ยนเส้นทางการทำงานไปยังชุดคำสั่งสำหรับจัดการเหตุการณ์หรือให้บริการบางอย่างได้
+
+- ชุดคำสั่งดังกล่าวเรียกว่า Interrupt Service Routine (ISR) หรือ Interrupt Handler
+
+- ภาพนี้แสดงกรณีที่ Handler ทำงานเสร็จแล้วกลับมายังโปรแกรมเดิมตามปกติ
+
+:::
+
+:::{.column}
+![](./interrupt_service_routine.png){width="50%"}
+:::
+::::
+
+---
+
+### 2. Types of Interrupts and Exceptions
+
+| Type | Source | Example |
+|---|---|---|
+| Hardware Interrupt | Hardware Device | Keyboard, Timer, Disk |
+| Software Interrupt | Program Instruction | `INT 0x10`, `INT 0x13` |
+| Exception | CPU ตรวจพบเหตุการณ์ระหว่างประมวลผล | Divide Error, Invalid Opcode, Page Fault |
+
+---
+
+### 2.1 Hardware Interrupt
+
+- เกิดจากอุปกรณ์ Hardware ส่งสัญญาณแจ้ง CPU
+
+- ตัวอย่าง
+    - ผู้ใช้กด Keyboard
+    - Timer ทำงานครบช่วงเวลา
+    - อุปกรณ์ Disk ทำงานเสร็จ
+    - Network Interface ได้รับข้อมูล
+
+---
+
+### 2.1 Hardware Interrupt (cont.)
+
+- โดยทั่วไป Hardware Interrupt เป็นเหตุการณ์แบบ Asynchronous เมื่อพิจารณาจากลำดับคำสั่งของโปรแกรมที่กำลังทำงาน
+
+![](hardware_interrupt.png){width="70%"}
+
+---
+
+### 2.2 Software Interrupt (cont.)
+
+- เกิดจากโปรแกรม Execute คำสั่ง INT โดยตรง โดยโปรแกรมเป็นผู้กำหนดว่าจะเรียก Interrupt ณ ตำแหน่งใด
+
+```asm
+int 0x10
+```
+
+```asm
+int 0x13
+```
+
+```asm
+int 0x16
+```
+
+---
+
+### 2.3 Exception
+
+- เกิดจาก CPU ตรวจพบเหตุการณ์ระหว่างการประมวลผลคำสั่ง ซึ่ง CPU จะเกิด Divide Error Exception ซึ่งใช้ Vector หมายเลข 0
+
+```asm
+mov ax, 10
+xor dx, dx
+mov bx, 0
+
+div bx
+```
+
+---
+
+### เปรียบเทียบ
+
+| Property | Hardware Interrupt | Software Interrupt | Exception |
+|---|---|---|---|
+| ผู้ทำให้เกิด | Hardware | Programmer | CPU |
+| ลักษณะทั่วไป | Asynchronous | Synchronous | Synchronous |
+| เกิดจากคำสั่ง INT | No | Yes | No |
+| ตัวอย่าง | Timer | BIOS Service | Divide Error |
+| ถูกระงับด้วย CLI | Maskable IRQ เท่านั้น | No | No |
+
+---
+
+### CALL vs. INT
+
+- Procedure Call คือ CPU จะบันทึก Return Address ลง Stack และกระโดดไปยัง Procedure
+
+```asm
+call addition
+```
+
+- Software Interrupt คือ CPU จะบันทึกสถานะเพิ่มเติมและค้นหาตำแหน่ง Interrupt Handler จากตารางที่
+
+```asm
+int 0x10
+```
+
+---
+
+### CALL vs. INT (cont.)
+
+| Property | Near CALL | INT ใน Real Mode |
+|---|---|---|
+| Destination | Procedure Address | Interrupt Vector |
+| Save IP | Yes | Yes |
+| Save CS | No | Yes |
+| Save FLAGS | No | Yes |
+| Stack Usage เริ่มต้น | 2 Bytes | 6 Bytes |
+| Return Instruction | RET | IRET |
+| เปลี่ยน IF และ TF | No | Clear |
+
+---
+
+### ตัวอย่างเปรียบเทียบ
+
+```asm
+call print_char
+```
+
+- กับ
+
+```asm
+int 0x10
+```
+
+- CPU รู้ได้อย่างไรว่าคำสั่ง INT 0x10 จะต้องกระโดดไปยัง Memory Address ใด?
+
+คำตอบคือ `Interrupt Vector Table`
+
+---
+
+### 4. Interrupt Vector Table (IVT)
+
+- ในสภาพแวดล้อม Real Mode ของ Legacy BIOS โดยทั่วไปจะมี Interrupt Vector Table อยู่บริเวณต้นสุดของ Physical Memory `0x00000 – 0x003FF` ซึ่งแต่ละรายการมีขนาด 4 bytes
+
+- IVT ประกอบด้วย Interrupt Vector จำนวน 256 รายการ $2^8=256$
+
+::::{.columns}
+:::{.column}
+
+| Component | Size |
+|---|---:|
+| Offset (IP) | 2 Bytes |
+| Segment (CS) | 2 Bytes |
+| Total | 4 Bytes |
+
+:::
+:::{.column}
+
+- ดังนั้นขนาดรวมของ IVT คือ
+
+$$
+\begin{aligned}
+256\times4&=1024\ Bytes \\
+&=\boxed{1\ KiB}
+\end{aligned}
+$$
+
+:::
+
+::::
+
+---
+
+### Real Mode Memory Layout
+
+- เราไม่ควรเขียนข้อมูลลง Address 0x0000 โดยไม่พิจารณาว่ามีอะไรอยู่ใน Memory บริเวณนั้น
+
+| Physical Address | Memory Usage |
+|---|---|
+| `0x00000 – 0x003FF` | 🟥 Interrupt Vector Table |
+| `0x00400 – 0x004FF` | BIOS Data Area |
+| `0x00500 – 0x07BFF` | RAM และพื้นที่ Stack ของ Lab |
+| `0x07C00 – 0x07DFF` | 🟦 Boot Sector |
+| `0x07E00` ขึ้นไป | RAM และพื้นที่อื่นตาม Memory Map |
+
+---
+
+### 4.1 IVT Structure
+
+| Interrupt Number | IVT Address | Description |
+|---|---|---|
+| `0x00` | `0x0000` | Divide Error |
+| `0x01` | `0x0004` | Debug |
+| `0x02` | `0x0008` | Non-Maskable Interrupt |
+| `0x03` | `0x000C` | Breakpoint |
+| `0x08` | `0x0020` | Timer IRQ ใน Legacy BIOS mapping |
+
+---
+
+### 4.1 IVT Structure (cont.)
+
+| Interrupt Number | IVT Address | Description |
+|---|---|---|
+| `0x09` | `0x0024` | Keyboard IRQ ใน Legacy BIOS mapping |
+| `0x10` | `0x0040` | BIOS Video Services |
+| `0x13` | `0x004C` | BIOS Disk Services |
+| `0x16` | `0x0058` | BIOS Keyboard Services |
+| `0x1A` | `0x0068` | BIOS Time Services |
+
+---
+
+### 4.1 IVT Structure (cont.)
+
+| Interrupt Number | IVT Address | Description |
+|---|---|---|
+| `0x21` | `0x0084` | DOS Services เมื่อมี DOS |
+| `0x60` | `0x0180` | ใช้สำหรับตัวอย่าง Custom Interrupt |
+| `0xFF` | `0x03FC` | Last Vector |
+
+
+---
+
+### 4.2 Calculating IVT Address
+
+- เนื่องจากแต่ละรายการมีขนาด 4 Bytes และ IVT ใน Lab นี้เริ่มที่ Address 0
+
+$$
+\begin{aligned}
+\boxed{IVT\ Entry\ Address=Interrupt\ Number\times4}
+\end{aligned}
+$$
+
+
+
+
+---
+
+### 4.2 Calculating IVT Address (cont.)
+
+- ตัวอย่าง
+
+```asm
+int 0x10
+```
+
+$$
+\begin{gathered}
+0x10\times4=0x40
+\end{gathered}
+$$
+
+::::{.columns}
+:::{.column}
+- ดังนั้น CPU จะอ่านข้อมูลใน Memory ตั้งแต่ `0x0040` ถึง `0x0043`
+:::
+
+:::{.column}
+
+| Address | Description |
+|---|---|
+| `0x0040` | Offset Low Byte |
+| `0x0041` | Offset High Byte |
+| `0x0042` | Segment Low Byte |
+| `0x0043` | Segment High Byte |
+
+:::
+::::
+
+---
+
+### Example 1 — Reading the Interrupt Vector Table
+
+::::{.columns}
+
+:::{.column}
+```asm
+xor ax, ax
+mov ds, ax
+
+mov bx, 0x0040
+
+mov ax, [bx]
+mov cx, [bx+2]
+
+nop
+```
+:::
+
+:::{.column}
+
+- ในตัวอย่างนี้ 
+
+| Register | Description |
+|---|---|
+| DS | Segment ของ IVT |
+| BX | Offset ของ IVT Entry |
+| AX | Handler Offset |
+| CX | Handler Segment |
+:::
+
+::::
+
+---
+
+### Example 1 — Reading the Interrupt Vector Table
+
+:::{.notes}
+
+- อ่านค่า
+
+```
+-exec x/4xb 0x0040
+```
+
+หรือ 
+
+```
+-exec x/2xh 0x0040
+```
+
+:::
+
+- สมมุติอ่านค่าได้ (ค่าจริงขึ้นอยู่กับ BIOS ที่ QEMU ใช้งาน)
+
+```
+0x0040:  0x1234  0xf000
+```
+
+- ดังนั้น Interrupt Handler จะมี Logical Address 
+
+$$
+\begin{aligned}
+Physical\ Address&=(0xF000\times16)+0x1234 \\
+&=0xF0000+0x1234 \\
+&=\boxed{0xF1234}
+\end{aligned}
+$$
+
+---
+
+### Example 1 — Reading the Interrupt Vector Table (cont.)
+
+![](ivt_example1.png){width="40%"}
+
+
+---
+
+### Example 2 — Reading Multiple Interrupt Vectors
+
+:::{.notes}
+examples/ex68.asm
+:::
+
+
+```asm
+xor ax, ax
+mov ds, ax
+; INT 0x10 - Video
+mov ax, [0x0040]
+mov bx, [0x0042]
+; INT 0x13 - Disk
+mov cx, [0x004C]
+mov dx, [0x004E]
+; INT 0x16 - Keyboard
+mov si, [0x0058]
+mov di, [0x005A]
+nop
+```
+
+| Interrupt | Offset Register | Segment Register | Logical Address |
+|---|---|---|---|
+| INT 0x10 | AX | BX | BX:AX |
+| INT 0x13 | CX | DX | DX:CX |
+| INT 0x16 | SI | DI | DI:SI |
+
+---
+
+### 5. How Does INT Work?
+
+::::{.columns}
+
+:::{.column width="30%"}
+```asm
+mov ah, 0x0E
+mov al, 'H'
+mov bh, 0
+
+int 0x10
+
+nop
+```
+:::
+
+:::{.column}
+- สมมติว่าคำสั่งแรกเริ่มที่ 0x7C18
+
+| Address | Machine Code | Instruction |
+|---|---|---|
+| 7C18 | B4 0E | `mov ah, 0x0E` |
+| 7C1A | B0 48 | `mov al, 'H'` |
+| 7C1C | B7 00 | `mov bh, 0` |
+| 7C1E | CD 10 | `int 0x10` |
+| 7C20 | 90 | `nop` |
+:::
+
+::::
+
+---
+
+### Step 1 — Before INT
+
+- Return IP คือ Address ของคำสั่งถัดจาก INT คือ `0x7C20`
+
+| Register | Value |
+|---|---|
+| AX | 0E48 |
+| BX | 0000 |
+| CS | 0000 |
+| IP | 7C1E |
+| SS | 0000 |
+| SP | 7C00 |
+
+---
+
+### Step 2 — Save FLAGS
+
+- CPU บันทึก FLAGS ลง Stack และเคลียร์ IF (Interrupt Enable Flag — บิตที่ 9) กับ TF (Trap Flag — บิตที่ 8) สำหรับการเข้า Handler
+
+$$
+\begin{gathered}
+SP=0x7C00-2=0x7BFE
+\end{gathered}
+$$
+
+| Address | Data |
+|---|---|
+| 7C00 | Boot Code |
+| 7BFE | Saved FLAGS ← SP |
+
+---
+
+### Step 3 — Save CS
+
+$$
+\begin{gathered}
+SP=0x7BFE-2=0x7BFC
+\end{gathered}
+$$
+
+| Address | Data |
+|---|---|
+| 7BFE | Saved FLAGS |
+| 7BFC | 0000 ← SP |
+
+---
+
+### Step 4 — Save Return IP
+
+$$
+\begin{gathered}
+SP=0x7BFC-2=0x7BFA
+\end{gathered}
+$$
+
+| Address | Data | Description |
+|---|---|---|
+| 7BFE | FLAGS | Saved FLAGS |
+| 7BFC | 0000 | Saved CS |
+| 7BFA | 7C20 | Return IP ← SP |
+
+---
+
+### Step 5 — Load Interrupt Handler Address
+
+- CPU ใช้หมายเลข Interrupt เพื่อค้นหา CS และ IP ใหม่ใน IVT จากนั้นเริ่ม Execute Interrupt Handler
+
+```
+IP = Memory16[0x0040]
+CS = Memory16[0x0042]
+```
+
+---
+
+### Step 6 — Return from Interrupt
+
+- เมื่อ Handler ทำงานเสร็จ จะใช้ `iret` เพื่อกู้คืนสถานะตามลำดับ
+
+```asm
+iret
+```
+
+| Operation | SP After |
+|---|---|
+| Restore IP | 7BFC |
+| Restore CS | 7BFE |
+| Restore FLAGS | 7C00 |
+
+- CPU จึงกลับไป Execute คำสั่ง
+
+```asm
+nop
+```
+
+---
+
+### สรุปการทำงาน
+
+**ข้อควรระวัง** CPU เก็บ `FLAGS`, `CS` และ `IP` ให้อัตโนมัติสำหรับการเรียก Software Interrupt แบบนี้ ส่วน `AX`, `BX`, `CX` และ `DX` เป็นหน้าที่ของ Handler ที่จะสำรองและกู้คืนตามข้อตกลงของบริการ
+
+![](interrupt_summary.png)
+
+---
+
+### 6. BIOS Services
+
+- BIOS ย่อมาจาก Basic Input/Output System เป็น Firmware ที่จัดเตรียมบริการพื้นฐานสำหรับติดต่อ Hardware ในสภาพแวดล้อม Legacy BIOS
+
+| Interrupt | Service |
+|---|---|
+| `INT 0x10` | Video Services |
+| `INT 0x11` | Equipment Information |
+| `INT 0x12` | Conventional Memory Size |
+| `INT 0x13` | Disk Services |
+| `INT 0x14` | Serial Port Services |
+| `INT 0x16` | Keyboard Services |
+| `INT 0x17` | Printer Services |
+| `INT 0x1A` | Time Services |
+
+---
+
+### Service Selection
+
+- Interrupt Number หนึ่งหมายเลขสามารถให้บริการได้หลาย Function
+
+- ตัวอย่าง `INT 0x10`
+
+| AH | Function |
+|---|---|
+| `0x00` | Set Video Mode |
+| `0x02` | Set Cursor Position |
+| `0x03` | Get Cursor Position |
+| `0x06` | Scroll Window Up |
+| `0x09` | Write Character and Attribute |
+| `0x0E` | Teletype Output |
+| `0x13` | Write String |
+
+---
+
+### ตัวอย่าง
+
+- แนวคิดนี้เชื่อมโยงกับการส่งหมายเลขบริการและ Parameter ให้ System Call ของ OS ในภายหลังได้
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov ah, 0x0E
+mov al, 'A'
+mov bh, 0
+
+int 0x10
+```
+:::
+
+:::{.column}
+| Component | Meaning |
+|---|---|
+| `0x10` | หมายเลขบริการ Video |
+| `AH = 0x0E` | เลือก Teletype Function |
+| `AL = 'A'` | ข้อมูลที่ต้องการแสดง |
+| `BH = 0` | Video Page |
+:::
+::::
+
+---
+
+### Example 3 — Display a Character
+
+:::{.notes}
+examples/ex69.asm
+
+
+- ทดลองเปลี่ยนค่า AL
+
+```asm
+mov al, 65
+```
+
+```asm
+mov al, 0x41
+```
+
+```asm
+mov al, 'A'
+```
+
+:::
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ah, 0x0E
+mov al, 'A'
+mov bh, 0
+
+int 0x10
+
+nop
+```
+:::
+
+:::{.column}
+- OUTPUT
+
+```
+A
+```
+:::
+
+::::
+
+---
+
+### Example 4 - Display HI
+
+:::{.notes}
+examples/ex70.asm
+
+:::
+
+::::{.columns}
+:::{.column}
+
+```asm
+mov ah, 0x0E
+mov al, 'H'
+mov bh, 0
+
+int 0x10
+
+mov ah, 0x0E
+mov al, 'I'
+mov bh, 0
+
+int 0x10
+
+nop
+```
+:::
+
+:::{.column}
+
+```
+HI
+```
+
+
+:::
+::::
+
+---
+
+### Example 5 — New Line and ASCII Control Characters
+
+:::{.notes}
+
+
+| ASCII Code | Name | Meaning |
+|---|---|---|
+| `0x07` | BEL | Bell |
+| `0x08` | BS | Backspace |
+| `0x0A` | LF | Line Feed |
+| `0x0D` | CR | Carriage Return |
+:::
+
+::::{.columns}
+
+:::{.column}
+```asm
+mov ah, 0x0E
+mov bh, 0
+
+mov al, 'A'
+int 0x10
+
+mov al, 0x0D
+int 0x10
+
+mov al, 0x0A
+int 0x10
+
+mov al, 'B'
+int 0x10
+
+nop
+```
+:::
+:::{.column}
+- OUTPUT
+
+```
+A
+B
+```
+:::
+::::
+
+---
+
+### Example 6 — Creating a Print Procedure
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov al, 'H'
+call print_char
+
+mov al, 'I'
+call print_char
+
+mov al, '!'
+call print_char
+
+jmp done
+
+```
+
+- OUTPUT
+
+```
+HI!
+```
+:::
+
+:::{.column}
+
+```asm
+
+print_char:
+
+    push ax
+    push bx
+
+    mov ah, 0x0E
+    mov bh, 0
+
+    int 0x10
+
+    pop bx
+    pop ax
+
+    ret
+done:
+    nop
+
+```
+:::
+::::
+
+---
+
+### 8. String Processing
+
+- คำสั่งประกาศข้อมูลใน NASM
+
+| Directive | Description | Example |
+|---|---|---|
+| DB | Define Byte | `db 10` |
+| DW | Define Word | `dw 1000` |
+| DD | Define Doubleword | `dd 100000` |
+| DQ | Define Quadword | `dq 1000000` |
+
+---
+
+### 8. String Processing (cont.)
+
+- ตัวอย่าง
+
+```asm
+message:
+    db 'HELLO', 0
+```
+
+- เนื่องจาก boot.asm ของเรากำหนด DS เป็นศูนย์และ Linker กำหนดตำแหน่งโปรแกรมเริ่มต้นที่ 0x7C00 เราจึงสามารถใช้ Label เพื่ออ้างถึงข้อความภายใน Boot Sector ได้
+
+- Memory Layout
+
+| Offset | Character | Hexadecimal |
+|---:|---|---|
+| 0 | H | 48 |
+| 1 | E | 45 |
+| 2 | L | 4C |
+| 3 | L | 4C |
+| 4 | O | 4F |
+| 5 | NUL | 00 |
+
+---
+
+### Example 7 — Printing a String
+
+:::{.notes}
+
+```c
+char message[] = "HELLO WORLD";
+
+char *p = message;
+
+while (*p != '\0')
+{
+    putchar(*p);
+    p++;
+}
+```
+
+| Assembly | C |
+|---|---|
+| `mov si, message` | `p = message;` |
+| `mov al, [si]` | `c = *p;` |
+| `cmp al, 0` | `c == '\0'` |
+| `je done` | ออกจาก Loop |
+| `int 0x10` | `putchar(c);` เชิงหน้าที่ |
+| `inc si` | `p++;` |
+
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov si, message
+
+print_loop:
+
+    mov al, [si]
+
+    cmp al, 0
+    je done
+
+    mov ah, 0x0E
+    mov bh, 0
+
+    int 0x10
+
+    inc si
+
+    jmp print_loop
+```
+:::
+
+:::{.column}
+```asm
+message:
+    db 'HELLO WORLD', 0 
+    ; , 0 คือ NULL ต้องใส่
+
+done:
+    nop
+```
+
+- OUTPUT
+
+```txt
+HELLO WORLD
+```
+:::
+::::
+
+---
+
+### Example 8 — LODSB Instruction
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+; บังคับให้ DF = 0 (อ่านเดินหน้า: SI++)
+cld                 
+
+; ให้ SI ชี้ไปยังตัวอักษรตัวแรกของข้อความ
+mov si, message     
+
+print_loop:
+    ; อ่าน [ds:si] ใส่ AL 
+    ; แล้วขยับ SI ไปตัวถัดไปอัตโนมัติ
+    lodsb           
+
+    ; ตรวจว่า AL เป็น 0 (จบสตริง) หรือไม่
+    test al, al     
+    ; ถ้า ZF = 1 (AL == 0)
+    ; ให้จบการทำงาน
+    jz done         
+
+
+```
+:::
+:::{.column}
+
+```asm
+    ; BIOS Teletype output
+    mov ah, 0x0E    
+    mov bh, 0
+    int 0x10
+
+    jmp print_loop
+message:
+    db 'Operating Systems', 0
+
+done:
+    nop
+```
+- ผลลัพธ์:
+
+```
+Operating Systems
+```
+
+:::
+::::
+
+---
+
+### Example 8 — LODSB Instruction (cont.)
+
+
+- x86 มีคำสั่งสำหรับอ่านข้อมูลจาก String โดยเฉพาะคือ `lodsb` ซึ่งจะทำงาน 2 อย่างพร้อมกันในคำสั่งเดียว คือ อ่านข้อมูล 1 ไบต์จาก `[ds:si]` มาใส่ใน `al` แล้ว เลื่อนค่า `si` ไปยังตัวถัดไปโดยอัตโนมัติ
+
+- เมื่อ DF = 0 จะมีผลเชิงแนวคิดเท่ากับ:
+
+```asm
+mov al, [ds:si]
+inc si
+```
+
+- ข้อดีอีกอย่างคือ lodsb ไม่เปลี่ยน Arithmetic FLAGS (ขณะที่ inc si จะไปเปลี่ยนบาง Flags เช่น ZF, OF, SF)
+
+---
+
+### Example 8 — LODSB Instruction (cont.)
+
+- ทิศทางการเลื่อน SI ขึ้นอยู่กับ Direction Flag (DF)
+
+| ค่า DF | การทำงานของ lodsb | ความหมาย |
+| --- | --- | --- |
+| 0 | SI = SI + 1 | อ่าน เดินหน้า (จากซ้ายไปขวา) |
+| 1 | SI = SI - 1 | อ่าน ถอยหลัง (จากขวาไปซ้าย) |
+
+---
+
+### Example 8 — LODSB Instruction (cont.)
+
+- เพื่อให้มั่นใจว่าโปรแกรมจะอ่านสตริงเดินหน้าเสมอ (เผื่อมีโค้ดก่อนหน้าตั้ง DF = 1 ค้างไว้) เราจึงต้องใส่คำสั่ง cld (Clear Direction Flag) เพื่อบังคับให้ DF = 0 ไว้ก่อนเริ่มลูป
+
+```asm
+cld             ; ตั้งค่า DF = 0 เพื่อให้ lodsb เพิ่มค่า SI (เดินหน้า)
+```
+
+---
+
+### ทำไมต้องใช้ test al, al (เทียบกับ cmp al, 0)
+
+- คำสั่ง test al, al จะให้ CPU ทำ Bitwise AND ระหว่าง AL กับ AL ภายใน แล้วปรับปรุง FLAGS โดย ไม่เขียนผลลัพธ์กลับไปทับค่าเดิมใน AL:
+
+$$
+\begin{gathered}
+\text{Result} = \text{AL} \text{ AND } \text{AL}
+\end{gathered}
+$$
+
+
+| AL | Result | ZF | ความหมาย |
+| :--- | :--- | :--- | :--- |
+| 00 | 00 | 1 | เป็นศูนย์ (จบสตริง) |
+| 41 ('A') | 41 | 0 | ไม่เป็นศูนย์ |
+| FF | FF | 0 | ไม่เป็นศูนย์ |
+
+---
+
+### ทำไมต้องใช้ test al, al (เทียบกับ cmp al, 0) (cont.)
+
+- ดังนั้น ทั้งสองรูปแบบนี้จึงใช้ตรวจสอบว่า AL เป็นศูนย์ได้เหมือนกัน:
+
+```asm
+; แบบที่ 1
+cmp al, 0
+je done
+
+; แบบที่ 2 (นิยมใช้ใน Assembly เพราะโค้ดสั้นกว่า)
+test al, al
+jz done
+```
+
+---
+
+### 9. BIOS Keyboard Services
+
+- BIOS จัดเตรียมบริการสำหรับรับข้อมูลจาก Keyboard ผ่าน
+
+```asm
+int 0x16
+```
+| AH | Function |
+|---|---|
+| `0x00` | รอและอ่าน Key |
+| `0x01` | ตรวจสอบว่ามี Key รออยู่หรือไม่ |
+| `0x02` | อ่านสถานะ Shift Keys |
+| `0x10` | Enhanced Keyboard Read |
+
+- เมื่อใช้ AH = 0x00 ผลลัพธ์โดยทั่วไปจะถูกส่งกลับผ่าน AX
+
+| Register | Description |
+|---|---|
+| AL | ASCII Code |
+| AH | Keyboard Scan Code |
+
+---
+
+### Example 9 — Read and Display a Character
+
+:::{.notes}
+examples/ex73.asm
+
+```c
+int c = getchar();
+
+putchar(c);
+```
+:::
+
+- โปรแกรมจะรอรับคำสั่งจาก Keyboard ได้แค่ 1 ตัวอักษร
+
+```asm
+sti
+
+mov ah, 0x00 ; เลือก teletype mode เป็นรอรับค่า keyboard 
+
+int 0x16
+
+mov ah, 0x0E ; เลือก teletype mode เป็นออกจอ
+mov bh, 0    ; video page = 0
+
+int 0x10
+
+cli
+
+nop
+```
+
+---
+
+### ทำไมจึงเพิ่ม STI?
+
+- ตัวอย่างก่อนหน้าจะใช้ `CLI` ซึ่งเป็นการปิดรับ Hardware Interrupt 
+- และ `int 0x16` จะเป็นการเรียกใช้ Software Interrupt 
+- ถ้ามีการใช้ `CLI` ก่อนการใช้ `int 0x16` ก็เท่ากับเป็นการทำให้ `IF = 0` จึงปิดการรับ Maskable Hardware Interrupt
+- ซึ่งการรับ Keyboard Input ของ BIOS อาศัยกลไก Hardware Interrupt ในการนำข้อมูลมาเก็บใน Keyboard Buffer 
+- ดังนั้นการปิดรับ Maskable Hardware Interrupt ก่อนจะทำให้ไม่สามารถเก็บค่าใน Keyboard Buffer ได้
+
+---
+
+### Example 10 — Keyboard Echo
+
+- โปรแกรมจะรับข้อมูลจาก Keyboard และแสดงกลับบนหน้าจอจนกระทั่งผู้ใช้กด Enter
+
+:::{.notes}
+examples/ex74.asm
+
+```c
+int c;
+
+while ((c = getchar()) != '\n' && c != EOF)
+{
+    putchar(c);
+}
+```
+:::
+
+```asm
+sti
+
+read_loop:
+
+    mov ah, 0x00
+    int 0x16
+
+    cmp al, 0x0D
+    je done
+
+    mov ah, 0x0E
+    mov bh, 0
+
+    int 0x10
+
+    jmp read_loop
+
+done:
+    cli
+    nop
+```
