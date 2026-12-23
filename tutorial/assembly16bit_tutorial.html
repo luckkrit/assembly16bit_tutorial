@@ -6,8 +6,8 @@
 <script src="assembly16bit_tutorial_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="assembly16bit_tutorial_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="assembly16bit_tutorial_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-2054e557de804ebbb42f1835f059894c.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.10">
+<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-204e14f15910316c170267f8d0a55226.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.9">
 
   <title>Assembly 16-Bit Tutorial</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9585,6 +9585,472 @@ B</code></pre>
 <span id="cb263-18"><a href="" aria-label="18"></a><span class="fu">done:</span></span>
 <span id="cb263-19"><a href="" aria-label="19"></a>    <span class="bu">cli</span></span>
 <span id="cb263-20"><a href="" aria-label="20"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="interrupt-flag-cli-and-sti">10. Interrupt Flag — CLI and STI</h3>
+<ul>
+<li>Interrupt Flag (IF) อยู่ที่ Bit 9</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Operation</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CLI</td>
+<td>IF = 0</td>
+<td>ปิดการรับ Maskable Hardware Interrupt</td>
+</tr>
+<tr class="even">
+<td>STI</td>
+<td>IF = 1</td>
+<td>เปิดการรับ Maskable Hardware Interrupt</td>
+</tr>
+<tr class="odd">
+<td>PUSHF</td>
+<td>Save FLAGS</td>
+<td>สำรองสถานะ FLAGS</td>
+</tr>
+<tr class="even">
+<td>POPF</td>
+<td>Restore FLAGS</td>
+<td>กู้คืนสถานะ FLAGS ใน Real Mode</td>
+</tr>
+<tr class="odd">
+<td>IRET</td>
+<td>Restore Return State</td>
+<td>กู้คืน IP, CS และ FLAGS</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-11---interrupt-flag">Example 11 - Interrupt Flag</h3>
+<ul>
+<li>Try debugging</li>
+</ul>
+<aside class="notes">
+<p>examples/ex75.asm</p>
+<ul>
+<li>debug</li>
+</ul>
+<pre><code>"IF", ($eflags &gt;&gt; 9) &amp; 1</code></pre>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb265"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb265-1"><a href="" aria-label="1"></a><span class="bu">cli</span></span>
+<span id="cb265-2"><a href="" aria-label="2"></a></span>
+<span id="cb265-3"><a href="" aria-label="3"></a><span class="bu">nop</span></span>
+<span id="cb265-4"><a href="" aria-label="4"></a></span>
+<span id="cb265-5"><a href="" aria-label="5"></a><span class="bu">sti</span>       </span>
+<span id="cb265-6"><a href="" aria-label="6"></a></span>
+<span id="cb265-7"><a href="" aria-label="7"></a><span class="bu">nop</span></span>
+<span id="cb265-8"><a href="" aria-label="8"></a></span>
+<span id="cb265-9"><a href="" aria-label="9"></a><span class="bu">cli</span></span>
+<span id="cb265-10"><a href="" aria-label="10"></a></span>
+<span id="cb265-11"><a href="" aria-label="11"></a><span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="interrupt-ทไดรบผลกระทบจาก-cli">Interrupt ที่ได้รับผลกระทบจาก CLI</h3>
+<ul>
+<li>การรับ Hardware IRQ ยังขึ้นอยู่กับการตั้งค่า Interrupt Controller และสถานะของอุปกรณ์ด้วย</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Event</th>
+<th>IF = 0</th>
+<th>IF = 1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Timer IRQ</td>
+<td>ระงับการรับ</td>
+<td>รับได้</td>
+</tr>
+<tr class="even">
+<td>Keyboard IRQ</td>
+<td>ระงับการรับ</td>
+<td>รับได้</td>
+</tr>
+<tr class="odd">
+<td>Software INT</td>
+<td>เรียกได้</td>
+<td>เรียกได้</td>
+</tr>
+<tr class="even">
+<td>Divide Error</td>
+<td>เกิดได้</td>
+<td>เกิดได้</td>
+</tr>
+<tr class="odd">
+<td>NMI</td>
+<td>รับได้</td>
+<td>รับได้</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="creating-a-custom-interrupt-handler">11. Creating a Custom Interrupt Handler</h3>
+<ul>
+<li>สร้าง Vector 0x60</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb266"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb266-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x60</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="step-1--calculate-ivt-entry">Step 1- Calculate IVT Entry</h3>
+<p><span class="math display">\[
+\begin{gathered}
+0x60\times4=0x180
+\end{gathered}
+\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x0180</code></td>
+<td>Handler Offset</td>
+</tr>
+<tr class="even">
+<td><code>0x0182</code></td>
+<td>Handler Segment</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-2-create-interrupt-handler">Step 2 — Create Interrupt Handler</h3>
+<ul>
+<li>เมื่อเรียกใช้ Interrupt นี้ เราต้องการให้ AX เพิ่มขึ้น 1</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb267"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb267-1"><a href="" aria-label="1"></a><span class="fu">my_interrupt:</span></span>
+<span id="cb267-2"><a href="" aria-label="2"></a></span>
+<span id="cb267-3"><a href="" aria-label="3"></a>    <span class="bu">inc</span> <span class="kw">ax</span></span>
+<span id="cb267-4"><a href="" aria-label="4"></a></span>
+<span id="cb267-5"><a href="" aria-label="5"></a>    <span class="cf">iret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-12-custom-software-interrupt">Example 12 — Custom Software Interrupt</h3>
+<aside class="notes">
+<ul>
+<li>Debug old_offset, old_segment</li>
+</ul>
+<pre><code>-exec x/xh &amp;old_offset
+-exec x/xh &amp;old_segment</code></pre>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb269"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb269-1"><a href="" aria-label="1"></a><span class="bu">cli</span></span>
+<span id="cb269-2"><a href="" aria-label="2"></a><span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb269-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb269-4"><a href="" aria-label="4"></a></span>
+<span id="cb269-5"><a href="" aria-label="5"></a><span class="co">; Save original interrupt vector</span></span>
+<span id="cb269-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x0180</span><span class="op">]</span></span>
+<span id="cb269-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="op">[</span>old_offset<span class="op">],</span> <span class="kw">ax</span></span>
+<span id="cb269-8"><a href="" aria-label="8"></a></span>
+<span id="cb269-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x0182</span><span class="op">]</span></span>
+<span id="cb269-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="op">[</span>old_segment<span class="op">],</span> <span class="kw">ax</span></span>
+<span id="cb269-11"><a href="" aria-label="11"></a><span class="co">; Install our interrupt handler</span></span>
+<span id="cb269-12"><a href="" aria-label="12"></a></span>
+<span id="cb269-13"><a href="" aria-label="13"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="bn">0x0180</span><span class="op">],</span> my_interrupt</span>
+<span id="cb269-14"><a href="" aria-label="14"></a><span class="co">; cpu จะทำการ Far Call จาก CS:IP</span></span>
+<span id="cb269-15"><a href="" aria-label="15"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">cs</span> </span>
+<span id="cb269-16"><a href="" aria-label="16"></a><span class="bu">mov</span> <span class="op">[</span><span class="bn">0x0182</span><span class="op">],</span> <span class="kw">ax</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb270"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb270-1"><a href="" aria-label="1"></a><span class="co">; Test interrupt</span></span>
+<span id="cb270-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="dv">10</span></span>
+<span id="cb270-3"><a href="" aria-label="3"></a><span class="bu">int</span> <span class="bn">0x60</span></span>
+<span id="cb270-4"><a href="" aria-label="4"></a><span class="bu">int</span> <span class="bn">0x60</span></span>
+<span id="cb270-5"><a href="" aria-label="5"></a><span class="bu">int</span> <span class="bn">0x60</span></span>
+<span id="cb270-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb270-7"><a href="" aria-label="7"></a><span class="co">; Restore original interrupt vector</span></span>
+<span id="cb270-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="op">[</span>old_offset<span class="op">]</span></span>
+<span id="cb270-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="op">[</span><span class="bn">0x0180</span><span class="op">],</span> <span class="kw">bx</span></span>
+<span id="cb270-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="op">[</span>old_segment<span class="op">]</span></span>
+<span id="cb270-11"><a href="" aria-label="11"></a><span class="bu">mov</span> <span class="op">[</span><span class="bn">0x0182</span><span class="op">],</span> <span class="kw">bx</span></span>
+<span id="cb270-12"><a href="" aria-label="12"></a><span class="cf">jmp</span> done</span>
+<span id="cb270-13"><a href="" aria-label="13"></a><span class="fu">my_interrupt:</span></span>
+<span id="cb270-14"><a href="" aria-label="14"></a></span>
+<span id="cb270-15"><a href="" aria-label="15"></a>    <span class="bu">inc</span> <span class="kw">ax</span></span>
+<span id="cb270-16"><a href="" aria-label="16"></a>    <span class="cf">iret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-12-custom-software-interrupt-cont.">Example 12 — Custom Software Interrupt (cont.)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb271"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb271-1"><a href="" aria-label="1"></a><span class="fu">old_offset:</span></span>
+<span id="cb271-2"><a href="" aria-label="2"></a>    <span class="dt">dw</span> <span class="dv">0</span></span>
+<span id="cb271-3"><a href="" aria-label="3"></a></span>
+<span id="cb271-4"><a href="" aria-label="4"></a><span class="fu">old_segment:</span></span>
+<span id="cb271-5"><a href="" aria-label="5"></a>    <span class="dt">dw</span> <span class="dv">0</span></span>
+<span id="cb271-6"><a href="" aria-label="6"></a></span>
+<span id="cb271-7"><a href="" aria-label="7"></a><span class="fu">done:</span></span>
+<span id="cb271-8"><a href="" aria-label="8"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="การทำงาน">การทำงาน</h3>
+<p><img data-src="custom_ivt.png" style="width:40.0%"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="example-13-creating-multiple-interrupt-functions">Example 13 — Creating Multiple Interrupt Functions</h3>
+<ul>
+<li>custom int 0x60 โดยมี AH เป็น mode</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Interrupt</th>
+<th>AH</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x60</code></td>
+<td>0x01</td>
+<td>Addition</td>
+</tr>
+<tr class="even">
+<td><code>0x60</code></td>
+<td>0x02</td>
+<td>Subtraction</td>
+</tr>
+<tr class="odd">
+<td><code>0x60</code></td>
+<td>0x03</td>
+<td>Increment</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-13-creating-multiple-interrupt-functions-cont.">Example 13 — Creating Multiple Interrupt Functions (cont.)</h3>
+<ul>
+<li>การส่ง Parameter</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AH</td>
+<td>Function Number</td>
+</tr>
+<tr class="even">
+<td>BX</td>
+<td>First Operand</td>
+</tr>
+<tr class="odd">
+<td>CX</td>
+<td>Second Operand</td>
+</tr>
+<tr class="even">
+<td>DX</td>
+<td>Return Value</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="example-13-creating-multiple-interrupt-functions-cont.-1">Example 13 — Creating Multiple Interrupt Functions (cont.)</h3>
+<aside class="notes">
+<p>examples/ex77.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb272"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb272-1"><a href="" aria-label="1"></a><span class="bu">cli</span></span>
+<span id="cb272-2"><a href="" aria-label="2"></a></span>
+<span id="cb272-3"><a href="" aria-label="3"></a><span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb272-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb272-5"><a href="" aria-label="5"></a></span>
+<span id="cb272-6"><a href="" aria-label="6"></a><span class="co">; Save original vector</span></span>
+<span id="cb272-7"><a href="" aria-label="7"></a></span>
+<span id="cb272-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x0180</span><span class="op">]</span></span>
+<span id="cb272-9"><a href="" aria-label="9"></a><span class="bu">mov</span> <span class="op">[</span>old_offset<span class="op">],</span> <span class="kw">ax</span></span>
+<span id="cb272-10"><a href="" aria-label="10"></a></span>
+<span id="cb272-11"><a href="" aria-label="11"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="bn">0x0182</span><span class="op">]</span></span>
+<span id="cb272-12"><a href="" aria-label="12"></a><span class="bu">mov</span> <span class="op">[</span>old_segment<span class="op">],</span> <span class="kw">ax</span></span>
+<span id="cb272-13"><a href="" aria-label="13"></a></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb273"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb273-1"><a href="" aria-label="1"></a><span class="co">; Install handler</span></span>
+<span id="cb273-2"><a href="" aria-label="2"></a></span>
+<span id="cb273-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="bn">0x0180</span><span class="op">],</span> service_handler</span>
+<span id="cb273-4"><a href="" aria-label="4"></a></span>
+<span id="cb273-5"><a href="" aria-label="5"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">cs</span></span>
+<span id="cb273-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="op">[</span><span class="bn">0x0182</span><span class="op">],</span> <span class="kw">ax</span></span>
+<span id="cb273-7"><a href="" aria-label="7"></a></span>
+<span id="cb273-8"><a href="" aria-label="8"></a><span class="co">; Service 1: Addition</span></span>
+<span id="cb273-9"><a href="" aria-label="9"></a></span>
+<span id="cb273-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="dv">20</span></span>
+<span id="cb273-11"><a href="" aria-label="11"></a><span class="bu">mov</span> <span class="kw">cx</span><span class="op">,</span> <span class="dv">5</span></span>
+<span id="cb273-12"><a href="" aria-label="12"></a></span>
+<span id="cb273-13"><a href="" aria-label="13"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x01</span></span>
+<span id="cb273-14"><a href="" aria-label="14"></a><span class="bu">int</span> <span class="bn">0x60</span></span>
+<span id="cb273-15"><a href="" aria-label="15"></a></span>
+<span id="cb273-16"><a href="" aria-label="16"></a><span class="bu">mov</span> <span class="kw">si</span><span class="op">,</span> <span class="kw">dx</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb274"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb274-1"><a href="" aria-label="1"></a><span class="co">; Service 2: Subtraction</span></span>
+<span id="cb274-2"><a href="" aria-label="2"></a></span>
+<span id="cb274-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x02</span></span>
+<span id="cb274-4"><a href="" aria-label="4"></a><span class="bu">int</span> <span class="bn">0x60</span></span>
+<span id="cb274-5"><a href="" aria-label="5"></a></span>
+<span id="cb274-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">di</span><span class="op">,</span> <span class="kw">dx</span></span>
+<span id="cb274-7"><a href="" aria-label="7"></a></span>
+<span id="cb274-8"><a href="" aria-label="8"></a><span class="co">; Service 3: Increment</span></span>
+<span id="cb274-9"><a href="" aria-label="9"></a></span>
+<span id="cb274-10"><a href="" aria-label="10"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x03</span></span>
+<span id="cb274-11"><a href="" aria-label="11"></a><span class="bu">int</span> <span class="bn">0x60</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb275"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb275-1"><a href="" aria-label="1"></a><span class="co">; Restore original vector</span></span>
+<span id="cb275-2"><a href="" aria-label="2"></a></span>
+<span id="cb275-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span>old_offset<span class="op">]</span></span>
+<span id="cb275-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="op">[</span><span class="bn">0x0180</span><span class="op">],</span> <span class="kw">ax</span></span>
+<span id="cb275-5"><a href="" aria-label="5"></a></span>
+<span id="cb275-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span>old_segment<span class="op">]</span></span>
+<span id="cb275-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="op">[</span><span class="bn">0x0182</span><span class="op">],</span> <span class="kw">ax</span></span>
+<span id="cb275-8"><a href="" aria-label="8"></a></span>
+<span id="cb275-9"><a href="" aria-label="9"></a><span class="cf">jmp</span> done</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb276"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb276-1"><a href="" aria-label="1"></a><span class="fu">service_handler:</span></span>
+<span id="cb276-2"><a href="" aria-label="2"></a></span>
+<span id="cb276-3"><a href="" aria-label="3"></a>    <span class="bu">cmp</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x01</span></span>
+<span id="cb276-4"><a href="" aria-label="4"></a>    <span class="cf">je</span> service_add</span>
+<span id="cb276-5"><a href="" aria-label="5"></a></span>
+<span id="cb276-6"><a href="" aria-label="6"></a>    <span class="bu">cmp</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x02</span></span>
+<span id="cb276-7"><a href="" aria-label="7"></a>    <span class="cf">je</span> service_sub</span>
+<span id="cb276-8"><a href="" aria-label="8"></a></span>
+<span id="cb276-9"><a href="" aria-label="9"></a>    <span class="bu">cmp</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x03</span></span>
+<span id="cb276-10"><a href="" aria-label="10"></a>    <span class="cf">je</span> service_inc</span>
+<span id="cb276-11"><a href="" aria-label="11"></a></span>
+<span id="cb276-12"><a href="" aria-label="12"></a>    <span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="bn">0xFFFF</span></span>
+<span id="cb276-13"><a href="" aria-label="13"></a>    <span class="cf">iret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb277"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb277-1"><a href="" aria-label="1"></a><span class="fu">service_add:</span></span>
+<span id="cb277-2"><a href="" aria-label="2"></a></span>
+<span id="cb277-3"><a href="" aria-label="3"></a>    <span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">bx</span></span>
+<span id="cb277-4"><a href="" aria-label="4"></a>    <span class="bu">add</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">cx</span></span>
+<span id="cb277-5"><a href="" aria-label="5"></a>    <span class="cf">iret</span></span>
+<span id="cb277-6"><a href="" aria-label="6"></a></span>
+<span id="cb277-7"><a href="" aria-label="7"></a><span class="fu">service_sub:</span></span>
+<span id="cb277-8"><a href="" aria-label="8"></a></span>
+<span id="cb277-9"><a href="" aria-label="9"></a>    <span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">bx</span></span>
+<span id="cb277-10"><a href="" aria-label="10"></a>    <span class="bu">sub</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">cx</span></span>
+<span id="cb277-11"><a href="" aria-label="11"></a>    <span class="cf">iret</span></span>
+<span id="cb277-12"><a href="" aria-label="12"></a></span>
+<span id="cb277-13"><a href="" aria-label="13"></a><span class="fu">service_inc:</span></span>
+<span id="cb277-14"><a href="" aria-label="14"></a></span>
+<span id="cb277-15"><a href="" aria-label="15"></a>    <span class="bu">mov</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">bx</span></span>
+<span id="cb277-16"><a href="" aria-label="16"></a>    <span class="bu">inc</span> <span class="kw">dx</span></span>
+<span id="cb277-17"><a href="" aria-label="17"></a>    <span class="cf">iret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb278"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb278-1"><a href="" aria-label="1"></a><span class="fu">old_offset:</span></span>
+<span id="cb278-2"><a href="" aria-label="2"></a>    <span class="dt">dw</span> <span class="dv">0</span></span>
+<span id="cb278-3"><a href="" aria-label="3"></a></span>
+<span id="cb278-4"><a href="" aria-label="4"></a><span class="fu">old_segment:</span></span>
+<span id="cb278-5"><a href="" aria-label="5"></a>    <span class="dt">dw</span> <span class="dv">0</span></span>
+<span id="cb278-6"><a href="" aria-label="6"></a></span>
+<span id="cb278-7"><a href="" aria-label="7"></a><span class="fu">done:</span></span>
+<span id="cb278-8"><a href="" aria-label="8"></a>    <span class="bu">nop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="example-13-creating-multiple-interrupt-functions-cont.-2">Example 13 — Creating Multiple Interrupt Functions (cont.)</h3>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th style="text-align: right;">Decimal</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SI</td>
+<td style="text-align: right;">25</td>
+<td>20 + 5</td>
+</tr>
+<tr class="even">
+<td>DI</td>
+<td style="text-align: right;">15</td>
+<td>20 − 5</td>
+</tr>
+<tr class="odd">
+<td>DX</td>
+<td style="text-align: right;">21</td>
+<td>20 + 1</td>
+</tr>
+</tbody>
+</table>
 
 </section>
     </div>

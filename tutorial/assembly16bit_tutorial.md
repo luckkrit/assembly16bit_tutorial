@@ -6167,3 +6167,384 @@ done:
     cli
     nop
 ```
+
+---
+
+### 10. Interrupt Flag — CLI and STI
+
+- Interrupt Flag (IF) อยู่ที่ Bit 9
+
+| Instruction | Operation | Description |
+|---|---|---|
+| CLI | IF = 0 | ปิดการรับ Maskable Hardware Interrupt |
+| STI | IF = 1 | เปิดการรับ Maskable Hardware Interrupt |
+| PUSHF | Save FLAGS | สำรองสถานะ FLAGS |
+| POPF | Restore FLAGS | กู้คืนสถานะ FLAGS ใน Real Mode |
+| IRET | Restore Return State | กู้คืน IP, CS และ FLAGS |
+
+---
+
+### Example 11 - Interrupt Flag
+
+- Try debugging
+
+:::{.notes}
+examples/ex75.asm
+
+- debug
+
+```
+"IF", ($eflags >> 9) & 1
+```
+:::
+
+```asm
+cli
+
+nop
+
+sti       
+
+nop
+
+cli
+
+nop
+```
+
+---
+
+### Interrupt ที่ได้รับผลกระทบจาก CLI
+
+- การรับ Hardware IRQ ยังขึ้นอยู่กับการตั้งค่า Interrupt Controller และสถานะของอุปกรณ์ด้วย
+
+| Event | IF = 0 | IF = 1 |
+|---|---|---|
+| Timer IRQ | ระงับการรับ | รับได้ |
+| Keyboard IRQ | ระงับการรับ | รับได้ |
+| Software INT | เรียกได้ | เรียกได้ |
+| Divide Error | เกิดได้ | เกิดได้ |
+| NMI | รับได้ | รับได้ |
+
+---
+
+### 11. Creating a Custom Interrupt Handler
+
+- สร้าง  Vector 0x60
+
+```asm
+int 0x60
+```
+
+---
+
+### Step 1- Calculate IVT Entry
+
+$$
+\begin{gathered}
+0x60\times4=0x180
+\end{gathered}
+$$
+
+| Address | Description |
+|---|---|
+| `0x0180` | Handler Offset |
+| `0x0182` | Handler Segment |
+
+---
+
+### Step 2 — Create Interrupt Handler
+
+- เมื่อเรียกใช้ Interrupt นี้ เราต้องการให้ AX เพิ่มขึ้น 1
+
+```asm
+my_interrupt:
+
+    inc ax
+
+    iret
+```
+
+---
+
+### Example 12 — Custom Software Interrupt
+
+:::{.notes}
+
+- Debug old_offset, old_segment
+
+```
+-exec x/xh &old_offset
+-exec x/xh &old_segment
+```
+
+:::
+
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+cli
+xor ax, ax
+mov ds, ax
+
+; Save original interrupt vector
+mov ax, [0x0180]
+mov [old_offset], ax
+
+mov ax, [0x0182]
+mov [old_segment], ax
+; Install our interrupt handler
+
+mov word [0x0180], my_interrupt
+; cpu จะทำการ Far Call จาก CS:IP
+mov ax, cs 
+mov [0x0182], ax
+```
+
+:::
+
+:::{.column}
+
+```asm
+; Test interrupt
+mov ax, 10
+int 0x60
+int 0x60
+int 0x60
+mov cx, ax
+; Restore original interrupt vector
+mov bx, [old_offset]
+mov [0x0180], bx
+mov bx, [old_segment]
+mov [0x0182], bx
+jmp done
+my_interrupt:
+
+    inc ax
+    iret
+```
+
+:::
+::::
+
+---
+
+### Example 12 — Custom Software Interrupt (cont.)
+
+```asm
+old_offset:
+    dw 0
+
+old_segment:
+    dw 0
+
+done:
+    nop
+```
+
+---
+
+### การทำงาน
+
+![](custom_ivt.png){width="40%"}
+
+---
+
+### Example 13 — Creating Multiple Interrupt Functions
+
+
+
+- custom int 0x60 โดยมี AH เป็น mode
+
+| Interrupt | AH | Function |
+|---|---|---|
+| `0x60` | 0x01 | Addition |
+| `0x60` | 0x02 | Subtraction |
+| `0x60` | 0x03 | Increment |
+
+---
+
+### Example 13 — Creating Multiple Interrupt Functions (cont.)
+
+- การส่ง Parameter
+
+| Register | Purpose |
+|---|---|
+| AH | Function Number |
+| BX | First Operand |
+| CX | Second Operand |
+| DX | Return Value |
+
+
+---
+
+### Example 13 — Creating Multiple Interrupt Functions (cont.)
+
+:::{.notes}
+examples/ex77.asm
+:::
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+cli
+
+xor ax, ax
+mov ds, ax
+
+; Save original vector
+
+mov ax, [0x0180]
+mov [old_offset], ax
+
+mov ax, [0x0182]
+mov [old_segment], ax
+
+
+```
+
+:::
+
+:::{.column}
+
+```asm
+; Install handler
+
+mov word [0x0180], service_handler
+
+mov ax, cs
+mov [0x0182], ax
+
+; Service 1: Addition
+
+mov bx, 20
+mov cx, 5
+
+mov ah, 0x01
+int 0x60
+
+mov si, dx
+
+```
+
+:::
+::::
+
+---
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+; Service 2: Subtraction
+
+mov ah, 0x02
+int 0x60
+
+mov di, dx
+
+; Service 3: Increment
+
+mov ah, 0x03
+int 0x60
+
+```
+:::
+:::{.column}
+
+```asm
+; Restore original vector
+
+mov ax, [old_offset]
+mov [0x0180], ax
+
+mov ax, [old_segment]
+mov [0x0182], ax
+
+jmp done
+
+```
+:::
+
+::::
+
+---
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+service_handler:
+
+    cmp ah, 0x01
+    je service_add
+
+    cmp ah, 0x02
+    je service_sub
+
+    cmp ah, 0x03
+    je service_inc
+
+    mov dx, 0xFFFF
+    iret
+
+```
+:::
+
+:::{.column}
+
+```asm
+service_add:
+
+    mov dx, bx
+    add dx, cx
+    iret
+
+service_sub:
+
+    mov dx, bx
+    sub dx, cx
+    iret
+
+service_inc:
+
+    mov dx, bx
+    inc dx
+    iret
+
+```
+:::
+::::
+
+---
+
+
+```asm
+old_offset:
+    dw 0
+
+old_segment:
+    dw 0
+
+done:
+    nop
+```
+
+---
+
+### Example 13 — Creating Multiple Interrupt Functions (cont.)
+
+- OUTPUT
+
+| Register | Decimal | Description |
+|---|---:|---|
+| SI | 25 | 20 + 5 |
+| DI | 15 | 20 − 5 |
+| DX | 21 | 20 + 1 |
