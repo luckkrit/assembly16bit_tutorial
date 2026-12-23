@@ -3,17 +3,24 @@
     "tasks": [
         {
             "label": "Start assembly lab",
-            "type": "process",
-            "command": "make",
-            "args": ["start"],
-            "problemMatcher": []
-        },
-        {
-            "label": "Stop assembly lab",
-            "type": "process",
-            "command": "make",
-            "args": ["stop"],
-            "problemMatcher": []
+            "type": "shell",
+            "command": "make run",
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true
+            },
+            "problemMatcher": {
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "^qemu-system-i386",
+                    "endsPattern": "."
+                }
+            }
         }
     ]
 }
