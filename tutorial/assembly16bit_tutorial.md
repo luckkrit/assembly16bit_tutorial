@@ -1357,7 +1357,7 @@ mov ds, ax ; ds = 0x0000
 
 mov bx, 0x1000
 
-mov word [bx], 0x1234 ; mov word [dx:bx], 1234
+mov word [bx], 0x1234 ; mov word [ds:bx], 1234
 
 mov ax, [bx]
 
@@ -1483,7 +1483,7 @@ $$
 \text{Next Instruction Address} = (\text{CS} \times 16_{10}) + \text{IP}
 $$
 
-- หากอนุญาตให้ใช้ MOV เปลี่ยน CS อย่างเดียวโดยที่ IP ไม่เปลี่ยนพร้อมกัน จะทำให้ CPU กระโดดไปดึงคำสั่งถัดไปผิดตำแหน่งทันที
+[หากอนุญาตให้ใช้ MOV เปลี่ยน CS อย่างเดียวโดยที่ IP ไม่เปลี่ยนพร้อมกัน จะทำให้ CPU กระโดดไปดึงคำสั่งถัดไปผิดตำแหน่งทันที]{style="font-size: 0.75em;"}
 
 ---
 
@@ -1624,6 +1624,10 @@ nop
 | 1000 | 10000 |
 | 1001 | 10010 |
 
+---
+
+### 6. Overlapping Segments (cont.)
+
 - แต่ละ Segment ห่างกัน 
 $$
 \begin{aligned}
@@ -1655,7 +1659,7 @@ $$
 | 20000–2000F | | 🟩 | 🟧 |
 | 20010–2001F | | | 🟧 |
 
-- ดังนั้น Physical Address หนึ่งตำแหน่งสามารถอ้างถึงด้วย Logical Address ได้หลายค่า
+- [ดังนั้น Physical Address หนึ่งตำแหน่งสามารถอ้างถึงด้วย Logical Address ได้หลายค่า]{style="font-size:0.70em"}
 
 ---
 
@@ -1903,7 +1907,7 @@ $$
 
 #### LEA - Load Effective Address
 
-- LEA ไปอ่านข้อมูลจาก Memory และไม่ได้นำ Segment Base มาบวกรวมด้วย
+- LEA ไม่ได้ไปอ่านข้อมูลจาก Memory และไม่ได้นำ Segment Base มาบวกรวมด้วย (คำนวณแค่ Effective Address หรือ Offset เท่านั้น)
 
 ```asm
 lea cx, [bx+si+2]

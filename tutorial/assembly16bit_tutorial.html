@@ -6,8 +6,8 @@
 <script src="assembly16bit_tutorial_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="assembly16bit_tutorial_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="assembly16bit_tutorial_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-204e14f15910316c170267f8d0a55226.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.9">
+<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-2054e557de804ebbb42f1835f059894c.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
 
   <title>Assembly 16-Bit Tutorial</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2529,7 +2529,7 @@ Physical\ Address &amp;= (DS\times16_{10})+EA \\
 <span id="cb54-3"><a href="" aria-label="3"></a></span>
 <span id="cb54-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x1000</span></span>
 <span id="cb54-5"><a href="" aria-label="5"></a></span>
-<span id="cb54-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="bn">0x1234</span> <span class="co">; mov word [dx:bx], 1234</span></span>
+<span id="cb54-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">bx</span><span class="op">],</span> <span class="bn">0x1234</span> <span class="co">; mov word [ds:bx], 1234</span></span>
 <span id="cb54-7"><a href="" aria-label="7"></a></span>
 <span id="cb54-8"><a href="" aria-label="8"></a><span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">]</span></span>
 <span id="cb54-9"><a href="" aria-label="9"></a></span>
@@ -2720,9 +2720,7 @@ Physical\ Address &amp;= (DS\times16_{10})+EA \\
 <p><span class="math display">\[
 \text{Next Instruction Address} = (\text{CS} \times 16_{10}) + \text{IP}
 \]</span></p>
-<ul>
-<li>หากอนุญาตให้ใช้ MOV เปลี่ยน CS อย่างเดียวโดยที่ IP ไม่เปลี่ยนพร้อมกัน จะทำให้ CPU กระโดดไปดึงคำสั่งถัดไปผิดตำแหน่งทันที</li>
-</ul>
+<p><span style="font-size: 0.75em;">หากอนุญาตให้ใช้ MOV เปลี่ยน CS อย่างเดียวโดยที่ IP ไม่เปลี่ยนพร้อมกัน จะทำให้ CPU กระโดดไปดึงคำสั่งถัดไปผิดตำแหน่งทันที</span></p>
 </section>
 <section class="slide level2">
 
@@ -2969,6 +2967,10 @@ Physical\ Address &amp;= (DS\times16_{10})+EA \\
 </tr>
 </tbody>
 </table>
+</section>
+<section class="slide level2">
+
+<h3 id="overlapping-segments-cont.-1">6. Overlapping Segments (cont.)</h3>
 <ul>
 <li><p>แต่ละ Segment ห่างกัน <span class="math display">\[
 \begin{aligned}
@@ -2987,7 +2989,7 @@ Physical\ Address &amp;= (DS\times16_{10})+EA \\
 </section>
 <section class="slide level2">
 
-<h3 id="overlapping-segments-cont.-1">6. Overlapping Segments (cont.)</h3>
+<h3 id="overlapping-segments-cont.-2">6. Overlapping Segments (cont.)</h3>
 <ul>
 <li>Memory Layout</li>
 </ul>
@@ -3034,7 +3036,7 @@ Physical\ Address &amp;= (DS\times16_{10})+EA \\
 </tbody>
 </table>
 <ul>
-<li>ดังนั้น Physical Address หนึ่งตำแหน่งสามารถอ้างถึงด้วย Logical Address ได้หลายค่า</li>
+<li><span style="font-size:0.70em">ดังนั้น Physical Address หนึ่งตำแหน่งสามารถอ้างถึงด้วย Logical Address ได้หลายค่า</span></li>
 </ul>
 </section>
 <section class="slide level2">
@@ -3374,7 +3376,7 @@ PA&amp;=0x20000+0x0106 \\
 <h3 id="example-7-effective-address-calculation-cont.-2">Example 7 — Effective Address Calculation (cont.)</h3>
 <h4 id="lea---load-effective-address">LEA - Load Effective Address</h4>
 <ul>
-<li>LEA ไปอ่านข้อมูลจาก Memory และไม่ได้นำ Segment Base มาบวกรวมด้วย</li>
+<li>LEA ไม่ได้ไปอ่านข้อมูลจาก Memory และไม่ได้นำ Segment Base มาบวกรวมด้วย (คำนวณแค่ Effective Address หรือ Offset เท่านั้น)</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb75"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb75-1"><a href="" aria-label="1"></a><span class="bu">lea</span> <span class="kw">cx</span><span class="op">,</span> <span class="op">[</span><span class="kw">bx</span><span class="op">+</span><span class="kw">si</span><span class="op">+</span><span class="dv">2</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <aside class="notes">
