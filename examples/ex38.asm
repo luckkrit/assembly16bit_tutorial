@@ -1,0 +1,10 @@
+mov word [0x1000], 0x1234
+mov word [0x1002], 0x5678
+
+push word [0x1000]
+push word [0x1002]
+
+pop word [0x2000]
+pop word [0x2002]
+
+nop
