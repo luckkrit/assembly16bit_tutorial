@@ -2769,6 +2769,12 @@ examples/ex43.asm
 -exec x/15i 0x7c00
 ```
 
+- ดูผ่าน ndisasm ว่า machine code คือ asm อะไร
+
+```
+printf '\xe9\xfd\xff' | ndisasm -b 16 -
+```
+
 :::
 
 ::::{.columns}
@@ -6560,3 +6566,269 @@ done:
 | SI | 25 | 20 + 5 |
 | DI | 15 | 20 − 5 |
 | DX | 21 | 20 + 1 |
+
+---
+
+## Boot Process and Bootloader
+
+---
+
+### 1. Bootstrapping
+
+- Bootstrapping คือกระบวนการเริ่มต้นระบบคอมพิวเตอร์ โดยใช้โปรแกรมเริ่มต้นขนาดเล็กเพื่อเตรียมระบบและโหลดโปรแกรมที่มีความสามารถมากขึ้นตามลำดับ
+
+:::{.notes}
+
+1. โปรแกรมขนาดเล็กสุด (Firmware): BIOS / UEFI ที่ฝังอยู่ในชิปบนเมนบอร์ด มีหน้าที่แค่ตรวจเช็กฮาร์ดแวร์พื้นฐานและหาว่าโปรแกรมถัดไปอยู่ที่ไหน
+
+2. โปรแกรมขนาดกลาง (Bootloader): MBR / EFI Bootloader มีขนาดใหญ่ขึ้นมานิดหน่อย พอที่จะเข้าใจระบบไฟล์ (File System) และสามารถดึงไฟล์ Kernel ขึ้นมาบน RAM ได้
+
+3. โปรแกรมขนาดใหญ่และมีความสามารถสูงสุด (OS Kernel & User-space): เมื่อ Kernel ถูกโหลดขึ้นมาแล้ว ระบบจะมีความสามารถเต็มรูปแบบในการจัดการทรัพยากรและรันแอปพลิเคชันต่างๆ
+:::
+
+---
+
+![](boot_process.png)
+
+---
+
+### 2. CPU Reset and Reset Vector
+
+- เมื่อเปิดเครื่องคอมพิวเตอร์ CPU จะเข้าสู่สถานะเริ่มต้นที่กำหนดโดยสถาปัตยกรรม Hardware
+
+- CPU จำเป็นต้องทราบว่าจะเริ่ม Fetch คำสั่งแรกจากตำแหน่งใด ตำแหน่งดังกล่าวเรียกว่า Reset Vector
+
+- สำหรับ Intel 8086 ดั้งเดิม
+
+| Register | Initial Value |
+|---|---|
+| CS | FFFF |
+| IP | 0000 |
+
+---
+
+### 2. CPU Reset and Reset Vector (cont.)
+
+
+$$
+\begin{aligned}
+Physical\ Address&=(CS\times16)+IP \\
+&=(0xFFFF\times16)+0x0000 \\
+&=\boxed{0xFFFF0}
+\end{aligned}
+$$
+
+:::{style="font-size: 0.75em"}
+- สำหรับ CPU x86 รุ่น 80386 เป็นต้นมาโดยทั่วไป Reset Vector อยู่ที่ Physical Address `0xFFFFFFF0` โดยใช้สถานะพิเศษของ CS Base หลัง Reset
+:::
+
+| CPU | Reset Vector |
+|---|---|
+| Intel 8086 | `0x000FFFF0` |
+| Intel 80286 | `0x00FFFFF0` |
+| Intel 80386 และ x86 รุ่นใหม่โดยทั่วไป | `0xFFFFFFF0` |
+
+---
+
+### 3. BIOS — Basic Input/Output System
+
+- BIOS เป็น Firmware ที่จัดเก็บอยู่ในหน่วยความจำแบบ Non-volatile เช่น Flash Memory บน Mainboard
+
+- หน้าที่สำคัญประกอบด้วย:
+    - Power-On Self-Test (POST)
+    - Hardware Initialization
+    - ตรวจสอบและเลือก Boot Device
+    - โหลด Boot Sector
+    - จัดเตรียม BIOS Services
+    - ส่งต่อการทำงานให้ Bootloader
+
+---
+
+### POST — Power-On Self-Test
+
+- เป็นขั้นตอนตรวจสอบความพร้อมเบื้องต้นของ Hardware
+
+| Component | Example |
+|---|---|
+| CPU | Processor Initialization |
+| RAM | Memory Detection |
+| Keyboard | Keyboard Initialization |
+| Video Adapter | Display Initialization |
+| Storage | Storage Device Detection |
+
+---
+
+### BIOS vs. UEFI
+
+| Property | Legacy BIOS | UEFI |
+|---|---|---|
+| Bootloader Environment | 16-bit Real Mode โดยทั่วไป | ขึ้นอยู่กับ Platform เช่น x86-64 |
+| Boot Entry | Boot Sector | EFI Executable |
+| Partitioning ที่พบบ่อย | MBR | GPT |
+| Hardware Services | BIOS Interrupts | UEFI Protocols and Services |
+| Secure Boot | ไม่มีมาตรฐาน UEFI Secure Boot | รองรับ |
+
+---
+
+### 4. Disk Organization
+
+- ก่อนเข้าสู่ Bootloader นักศึกษาต้องเข้าใจความแตกต่างระหว่างการจัดเก็บข้อมูลใน Disk และ RAM
+
+#### Disk vs. Main Memory
+
+| Property | Disk | RAM |
+|---|---|---|
+| Storage | Non-volatile | Volatile |
+| Addressing | Logical Blocks / Sectors | Byte Addressing |
+| Access | ผ่านอุปกรณ์และ Controller | CPU เข้าถึงผ่านระบบ Memory |
+| ตัวอย่างตำแหน่ง | Sector 2 | `0x8000` |
+
+---
+
+### Floppy Disk Image
+
+| Property | Value |
+|---|---:|
+| Disk Size | 1.44 MB ตามชื่อมาตรฐาน Floppy |
+| Bytes per Sector | 512 |
+| Cylinders | 80 |
+| Heads | 2 |
+| Sectors per Track | 18 |
+| Total Sectors | 2,880 |
+
+
+$$
+\begin{aligned}
+80\times2\times18&=2880 \\
+2880\times512&=1,474,560\ Bytes
+\end{aligned}
+$$
+
+---
+
+![](floppy_disk.png)
+
+---
+
+![](disk_geometry.png)
+
+---
+
+### Sector Layout
+
+| Sector (CHS) | LBA | File Offset | Size |
+|---:|---:|---|---:|
+| 1 | 0 | `0x0000 – 0x01FF` | 512 Bytes |
+| 2 | 1 | `0x0200 – 0x03FF` | 512 Bytes |
+| 3 | 2 | `0x0400 – 0x05FF` | 512 Bytes |
+| 4 | 3 | `0x0600 – 0x07FF` | 512 Bytes |
+| 5 | 4 | `0x0800 – 0x09FF` | 512 Bytes |
+
+::: {.aside}
+ให้สังเกตว่า Sector Number ในระบบ CHS เริ่มต้นที่ 1 ส่วน LBA เริ่มต้นที่ 0
+:::
+
+---
+
+### 5. CHS and LBA Addressing
+
+#### 5.1 Cylinder-Head-Sector (CHS)
+เป็นวิธีระบุตำแหน่งข้อมูลบน Disk ด้วยองค์ประกอบสามส่วน
+
+| Component | Description |
+|---|---|
+| Cylinder | หมายเลข Cylinder |
+| Head | หมายเลขหัวอ่าน |
+| Sector | หมายเลข Sector ภายใน Track |
+
+- ตัวอย่าง (Sector แรกของ Disk)
+
+```
+Cylinder = 0
+Head     = 0
+Sector   = 1
+```
+
+---
+
+### 5.2 Logical Block Addressing (LBA)
+
+- เป็นการกำหนดหมายเลขให้แต่ละ Logical Block เรียงลำดับตั้งแต่ 0
+
+| CHS | LBA |
+|---|---:|
+| 0, 0, 1 | 0 |
+| 0, 0, 2 | 1 |
+| 0, 0, 3 | 2 |
+| 0, 0, 18 | 17 |
+| 0, 1, 1 | 18 |
+| 1, 0, 1 | 36 |
+
+::: {.notes}
+ตัวอย่างนี้ใช้ Geometry ของ Floppy Disk 1.44 MB (เราจะใช้ CHS ผ่าน INT 0x13 เพื่อให้เห็นการทำงานได้ง่ายก่อน)
+:::
+
+---
+
+### 6. Boot Sector
+
+- Boot Sector คือ Sector ที่ใช้เก็บโปรแกรมเริ่มต้นสำหรับกระบวนการ Boot
+- BIOS จะโหลด Sector แรก ขนาด 512 Bytes จาก Floppy Disk เข้ามาทาง Physical Address
+
+:::{.notes}
+
+ในตัวอย่างของเรา BIOS จะโหลด Sector แรก ขนาด 512 Bytes จาก Floppy Disk เข้ามาทาง Physical Address
+:::
+
+---
+
+### Boot Sector Structure
+
+| File Offset | Memory Address | Size | Description |
+|---|---|---:|---|
+| `0000 – 01FD` | `7C00 – 7DFD` | 510 Bytes | Boot Code, Data, Padding |
+| `01FE` | `7DFE` | 1 Byte | 55 |
+| `01FF` | `7DFF` | 1 Byte | AA |
+
+
+---
+
+### Boot Sector Structure (cont.)
+
+- File Offset (อยู่บน Disk / ในไฟล์): คือตำแหน่งที่ข้อมูลวางอยู่จริงในไฟล์ boot.bin ขนาด 512 ไบต์
+    - ไบต์แรกสุดของไฟล์อยู่ที่ Offset 0x0000 (0)
+    - ไบต์ที่ 511 อยู่ที่ Offset 0x01FE (510) → เก็บค่า 55
+    - ไบต์ที่ 512 (ไบต์สุดท้าย) อยู่ที่ Offset 0x01FF (511) → เก็บค่า AA
+
+- Memory Address (อยู่ใน RAM หลัง BIOS โหลดแล้ว): คือตำแหน่งที่ข้อมูลชุดเดียวกันนั้นไปวางอยู่จริงใน RAM หลังจาก BIOS คัดลอกทั้ง 512 ไบต์ไปวางเริ่มที่ `0x7C00`
+
+---
+
+### Boot Sector Structure (cont.)
+
+- ดังนั้นความสัมพันธ์ในตารางนี้จึงเป็นสมการง่ายๆ คือ:
+
+$$\text{Memory Address} = 0\text{x}7\text{C}00 + \text{File Offset}$$
+
+- 0x7C00 + 0x0000 = 0x7C00
+
+- 0x7C00 + 0x01FE = 0x7DFE (55)
+
+- 0x7C00 + 0x01FF = 0x7DFF (AA)
+
+---
+
+### Boot Signature
+
+- เมื่อ BIOS ตรวจสอบ Boot Signature ตามรูปแบบนี้แล้วจึงสามารถเลือกส่งต่อการทำงานให้ Boot Sector ได้
+
+- Boot Signature เป็นเครื่องหมายบ่งชี้รูปแบบเบื้องต้น ไม่ได้รับรองความถูกต้องหรือความปลอดภัยของโปรแกรมทั้งหมด
+
+```asm
+dw 0xAA55
+```
+
+| Address | Data |
+|---|---|
+| `0x7DFE` | 55 |
+| `0x7DFF` | AA |
