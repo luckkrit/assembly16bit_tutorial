@@ -6832,3 +6832,379 @@ dw 0xAA55
 |---|---|
 | `0x7DFE` | 55 |
 | `0x7DFF` | AA |
+
+---
+
+### ทำไมจึงกลับมาใช้ ORG?
+
+| หัวข้อ | ตัวอย่างก่อนหน้า | ตัวอย่างปัจจุบัน |
+| :--- | :--- | :--- |
+| **เครื่องมือ** | `NASM` → `Linker` → `objcopy` | `NASM (-f bin)` ขั้นตอนเดียว |
+| **ข้อมูล Debug** | เก็บไว้ในไฟล์ ELF (Debug ใน VS Code ได้) | ไม่มี (สร้าง Raw Binary ตรง ๆ) |
+| **ผู้กำหนด Address** | **Linker** (ผ่าน Linker Script) | คำสั่ง `org 0x7C00` ในไฟล์ Assembly |
+
+---
+
+### โครงสร้างการทำงานของตัวอย่างก่อนหน้า
+
+- ตัวอย่างก่อนหน้ามีเครื่องมือหหลายขั้นตอนเพื่อให้ Debug Source Code ผ่าน VS Code ได้
+
+`NASM (-f elf32)` → `Object File` → `Linker` → `ELF + Debug Information` → `objcopy` → `Raw Binary`
+
+* **จุดสำคัญ:** ตัว **Linker** (ผ่าน Linker Script) ทำหน้าที่คำนวณและกำหนดตำแหน่งหน่วยความจำ (Address) ให้กับโค้ด
+
+---
+
+### ตัวอย่างปัจจุบันใช้ Raw Binary โดยตรง
+
+- ในตัวอย่างปัจจุบันจะตัดขั้นตอน `Linker` และ `objcopy` ออก แล้วใช้คำสั่งเดียวเพื่อสร้างไฟล์ Binary ตรง ๆ
+
+```bash
+nasm -f bin stage1.asm -o stage1.bin
+```
+
+---
+
+### ทำไมต้องใช้ org 0x7C00
+
+```asm
+org 0x7C00
+```
+
+- เมื่อไม่มี Linker Script มาช่วยคำนวณ Address ให้แล้ว เราจึงต้องระบุตำแหน่งหน่วยความจำให้ NASM ทราบเองโดยตรงว่าโค้ดชุดนี้จะถูกโหลดไปวางที่ตำแหน่ง 0x7C00
+
+---
+
+### Linker Script
+
+- `Linker Script` คือการทำหน้าที่เป็น "แผนที่หน่วยความจำ" ให้กับตัว `Linker (ld)`
+- `ld` จะนำตำแหน่งเริ่มต้น (0x7C00) ไปคำนวณรวมกับขนาดของแต่ละ Section และ Offset ของแต่ละ Label เพื่อกำหนด Address จริงลงในไฟล์ `elf` ใหม่ (ซึ่งเก็บ Debug Info ไว้ใช้กับ VS Code ด้วย)
+
+```ld
+SECTIONS {
+    . = 0x7C00;          /* ตั้งจุดเริ่มต้นให้เหมือน org 0x7C00 */
+
+    .text : { *(.text) } /* วางโค้ดคำสั่งทั้งหมดเริ่มที่ 0x7C00 */
+    .data : { *(.data) } /* วางข้อมูลต่อท้ายจาก .text ทันที */
+}
+```
+
+---
+
+### objcopy
+
+```bash
+objcopy -O binary build/lab.elf build/boot.bin
+```
+
+- ตัว objcopy จะเข้าไปตัด ELF Header, ตาราง Symbol และ Debug Info ทิ้งทั้งหมด แล้วคัดลอกเฉพาะเนื้อข้อมูล (เช่น .text, .data) ออกมาเรียงต่อกันเป็นไฟล์ boot.bin ครับ
+- เพราะว่า `QEMU / GDB` จะอาศัย Debug Information ใน `elf` ไฟล์ เพื่อแสดงผลทีละบรรทัดได้
+- ส่วน `BIOS / Bootloader` จะต้องการแค่ machine code ที่มีขนาด 512 bytes เพียงอย่างเดียว
+
+---
+
+### NASM Directives
+
+#### bits
+
+```asm
+bits 16
+```
+
+- กำหนด Default Operand Size และ Address Size ที่ NASM ใช้สร้าง Machine Code คำสั่งนี้ไม่ได้เปลี่ยน CPU Mode ขณะทำงาน
+
+#### org
+
+```asm
+org 0x7C00
+```
+
+- กำหนด Origin ที่ NASM ใช้คำนวณตำแหน่ง Label ใน Raw Binary
+
+---
+
+#### DB and DW
+
+```asm
+db 0x41
+dw 0x1234
+```
+
+| Directive | Size |
+|---|---:|
+| DB | 1 Byte |
+| DW | 2 Bytes |
+| DD | 4 Bytes |
+| DQ | 8 Bytes |
+
+---
+
+#### Special Symbols
+
+| Symbol | Meaning |
+|---|---|
+| `$` | ตำแหน่งเริ่มต้นของบรรทัดปัจจุบัน |
+| `$$` | ตำแหน่งเริ่มต้นของ Section |
+| `$-$$` | จำนวน Bytes จากจุดเริ่มต้น Section จนถึงตำแหน่งปัจจุบัน |
+
+---
+
+#### Times
+
+```asm
+times 510-($-$$) db 0
+```
+
+สมมติว่าโปรแกรมมี Code และ Data รวมกัน 100 Bytes ตัว NASM จะเพิ่มค่า 0x00 อีก 410 Bytes
+
+$$510-100=410$$
+
+| Component | Size |
+|---|---:|
+| Code and Data | 100 Bytes |
+| Padding | 410 Bytes |
+| Boot Signature | 2 Bytes |
+| Total | 512 Bytes |
+
+---
+
+- หาก Code และ Data มีขนาดเกิน 510 Bytes จะพบ Error ลักษณะนี้
+
+```bash
+TIMES value ... is negative
+```
+
+ซึ่งนำมาสู่ปัญหาสำคัญของ Bootloader คือ ถ้าโปรแกรมของเรามีขนาด 10 KB, 100 KB หรือ Kernel มีขนาดหลาย MB แต่ BIOS โหลดโปรแกรมเริ่มต้นมาเพียง 512 Bytes เราจะทำอย่างไร?
+
+---
+
+#### Two-Stage Bootloader
+
+แนวทางหนึ่งคือแบ่ง Bootloader ออกเป็นหลาย Stage
+
+- Stage 1
+    - มีขนาดจำกัดอยู่ใน Boot Sector
+    - เตรียม Register และ Stack
+    - เรียก BIOS Disk Services
+    - โหลด Stage 2 เข้าสู่ Memory
+    - ส่งต่อการทำงานให้ Stage 2
+
+---
+
+Stage 2
+- สามารถออกแบบให้มีขนาดใหญ่ขึ้นได้
+    - เตรียม Environment เพิ่มเติม
+    - ตรวจสอบ Hardware
+    - โหลด Kernel
+    - เปลี่ยน CPU Mode เมื่อจำเป็น
+    - ส่งต่อการทำงานให้ Kernel
+
+---
+
+![](two_stage_bootloader.png)
+
+---
+
+### Memory Layout
+
+| Physical Address | Usage |
+|---|---|
+| `0x0000 – 0x03FF` | IVT |
+| `0x0400 – 0x04FF` | BIOS Data Area |
+| `0x0500 – 0x7BFF` | RAM และพื้นที่ Stack ที่ใช้ใน Lab |
+| `0x7C00 – 0x7DFF` | Stage 1 |
+| `0x7E00 – 0x7FFF` | เผื่อ buffer |
+| `0x8000 – 0x81FF` | Stage 2 |
+
+- ในทางปฏิบัติจริงของ OS/Bootloader มักจะนิยมโหลดโค้ดส่วนถัดไปไว้ที่ตำแหน่งที่หารด้วย 0x1000 (4 KB) หรือ 0x8000 ลงตัว เช่น 0x8000, 0x9000, หรือ 0x10000 (1 MB/64 KB boundary) เพื่อความเป็นระเบียบของ Memory Map ครับ
+
+---
+
+### BIOS Disk Services — INT 0x13
+
+- เราจะใช้ AH = 0x02
+
+| AH | Function |
+|---|---|
+| `0x00` | Reset Disk System |
+| `0x01` | Get Disk Status |
+| `0x02` | Read Sectors |
+| `0x03` | Write Sectors |
+| `0x08` | Get Drive Parameters |
+| `0x42` | Extended Read |
+
+---
+
+### Read Sector Parameters
+
+- สำหรับ Cylinder 0 สามารถกำหนด CL เป็นหมายเลข Sector ได้โดยตรง
+
+| Register | Description |
+|---|---|
+| AH | Function Number = 02 |
+| AL | จำนวน Sector ที่ต้องการอ่าน |
+| CH | Cylinder ส่วน 8 bits ล่าง |
+| CL | Sector Number และบิตบนของ Cylinder |
+| DH | Head Number |
+| DL | Drive Number |
+| ES:BX | Destination Buffer ใน RAM |
+
+---
+
+### Drive Number
+
+- BIOS จะส่งหมายเลขของ Boot Drive มาทาง DL
+
+| DL | Device |
+|---|---|
+| `0x00` | First Floppy Disk |
+| `0x01` | Second Floppy Disk |
+| `0x80` | First Hard Disk |
+| `0x81` | Second Hard Disk |
+
+:::{.notes}
+
+จุดสำคัญที่ต้องปรับจาก boot.asm เดิม
+ใน Template ที่เราใช้มาตั้งแต่ Lab 1 มีคำสั่ง
+
+```asm
+xor dx, dx
+```
+
+เมื่อเขียน Bootloader จริง คำสั่งนี้จะทำให้หมายเลข Boot Drive ที่ BIOS ส่งมาใน DL หายไป
+
+เราจึงควรเก็บค่าไว้ก่อน
+
+```asm
+mov [boot_drive], dl
+```
+
+และเตรียมพื้นที่ข้อมูล
+
+```asm
+boot_drive:
+    db 0
+```
+
+นี่เป็นตัวอย่างที่ดีมากสำหรับอธิบายว่า Register บางตัวอาจมีข้อมูลสำคัญที่ได้รับจากระบบก่อนหน้า
+:::
+
+---
+
+### Example 2 — Reading Sector 2
+
+สมมติว่าเราต้องการอ่านข้อมูลจาก Sector 2 จำนวน 1 Sector เข้ามายัง Physical Address `0x8000`
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+xor ax, ax
+mov es, ax
+
+mov bx, 0x8000
+
+mov ah, 0x02
+mov al, 1
+```
+:::
+
+:::{.column}
+```asm
+
+mov ch, 0
+mov cl, 2
+mov dh, 0
+
+mov dl, [boot_drive]
+
+int 0x13
+
+jc disk_error
+```
+:::
+::::
+
+---
+
+### Step 1 — Destination Address
+
+```asm
+mov es, ax
+mov bx, 0x8000
+```
+
+เมื่อ AX มีค่าเป็นศูนย์
+
+$$
+\begin{aligned}
+ES:BX&=0000:8000 \\
+Physical\ Address&=(0x0000\times16)+0x8000 \\
+&=\boxed{0x8000}
+\end{aligned}
+$$
+
+---
+
+### Step 2 — Select Disk Function
+
+```asm
+mov ah, 0x02
+mov al, 1
+```
+
+กำหนดให้อ่านข้อมูล 1 Sector
+
+
+$$1\times512=512\ Bytes$$
+
+---
+
+### Step 3 — Select Sector
+
+```asm
+mov ch, 0
+mov cl, 2
+mov dh, 0
+```
+
+| Parameter | Value |
+|---|---:|
+| Cylinder | 0 |
+| Head | 0 |
+| Sector | 2 |
+
+---
+
+### Step 4 — Invoke BIOS
+
+```asm
+int 0x13
+```
+
+BIOS จะดำเนินการอ่านข้อมูลและจัดเก็บลง RAM
+
+---
+
+### Step 5 — Error Checking
+
+```asm
+jc disk_error
+```
+
+| Carry Flag | Result |
+|---|---|
+| CF = 0 | Read Successful |
+| CF = 1 | Read Failed |
+
+---
+
+### Step 5 — Error Checking (cont.)
+
+- ถ้าสำเร็จ (CF = 0) → AH มักจะเป็น 0x00
+- ถ้าล้มเหลว (CF = 1) → AH จะเป็นรหัสที่บอกว่าผิดพลาดจากอะไร เช่น:
+    - 0x01 = คำสั่งไม่ถูกต้อง / Parameter ผิด
+    - 0x04 = หา Sector ที่ระบุไม่เจอ
+    - 0x0C = Media / Format ไม่ตรงกัน
+    - 0x80 = ดิสก์ไม่พร้อมทำงาน (Timeout)
