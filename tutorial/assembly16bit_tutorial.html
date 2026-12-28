@@ -10602,6 +10602,947 @@ Sector   = 1</code></pre>
 </tr>
 </tbody>
 </table>
+<aside class="notes">
+<p>bootloader/minimal_boot.asm</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb282"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb282-1"><a href="" aria-label="1"></a>bits <span class="dv">16</span></span>
+<span id="cb282-2"><a href="" aria-label="2"></a><span class="bu">org</span> <span class="bn">0x7C00</span></span>
+<span id="cb282-3"><a href="" aria-label="3"></a></span>
+<span id="cb282-4"><a href="" aria-label="4"></a><span class="fu">start:</span></span>
+<span id="cb282-5"><a href="" aria-label="5"></a></span>
+<span id="cb282-6"><a href="" aria-label="6"></a>    <span class="bu">cli</span></span>
+<span id="cb282-7"><a href="" aria-label="7"></a></span>
+<span id="cb282-8"><a href="" aria-label="8"></a>    <span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb282-9"><a href="" aria-label="9"></a>    <span class="bu">mov</span> <span class="kw">ss</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb282-10"><a href="" aria-label="10"></a>    <span class="bu">mov</span> <span class="kw">sp</span><span class="op">,</span> <span class="bn">0x7C00</span></span>
+<span id="cb282-11"><a href="" aria-label="11"></a>    <span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb282-12"><a href="" aria-label="12"></a></span>
+<span id="cb282-13"><a href="" aria-label="13"></a>    <span class="bu">sti</span></span>
+<span id="cb282-14"><a href="" aria-label="14"></a></span>
+<span id="cb282-15"><a href="" aria-label="15"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb282-16"><a href="" aria-label="16"></a>    <span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'H'</span></span>
+<span id="cb282-17"><a href="" aria-label="17"></a>    <span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb282-18"><a href="" aria-label="18"></a></span>
+<span id="cb282-19"><a href="" aria-label="19"></a>    <span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb282-20"><a href="" aria-label="20"></a></span>
+<span id="cb282-21"><a href="" aria-label="21"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb282-22"><a href="" aria-label="22"></a>    <span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'I'</span></span>
+<span id="cb282-23"><a href="" aria-label="23"></a>    <span class="bu">mov</span> <span class="kw">bh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb282-24"><a href="" aria-label="24"></a></span>
+<span id="cb282-25"><a href="" aria-label="25"></a>    <span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb282-26"><a href="" aria-label="26"></a></span>
+<span id="cb282-27"><a href="" aria-label="27"></a><span class="fu">stop:</span></span>
+<span id="cb282-28"><a href="" aria-label="28"></a></span>
+<span id="cb282-29"><a href="" aria-label="29"></a>    <span class="bu">cli</span></span>
+<span id="cb282-30"><a href="" aria-label="30"></a>    <span class="bu">hlt</span></span>
+<span id="cb282-31"><a href="" aria-label="31"></a>    <span class="cf">jmp</span> stop</span>
+<span id="cb282-32"><a href="" aria-label="32"></a></span>
+<span id="cb282-33"><a href="" aria-label="33"></a><span class="pp">times</span> <span class="dv">510</span><span class="op">-($-$$)</span> <span class="dt">db</span> <span class="dv">0</span></span>
+<span id="cb282-34"><a href="" aria-label="34"></a></span>
+<span id="cb282-35"><a href="" aria-label="35"></a><span class="dt">dw</span> <span class="bn">0xAA55</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>compile to binary</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb283"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb283-1"><a href="" aria-label="1"></a><span class="fu">nasm</span> <span class="at">-f</span> bin 01_minimal_boot.asm <span class="at">-o</span> boot.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>check size</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb284"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb284-1"><a href="" aria-label="1"></a><span class="fu">wc</span> <span class="at">-c</span> boot.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>output</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb285"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb285-1"><a href="" aria-label="1"></a><span class="ex">512</span> boot.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>truncate disk image</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb286"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb286-1"><a href="" aria-label="1"></a><span class="fu">truncate</span> <span class="at">-s</span> 1440K disk.img</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>รันบน QEMU ที่รองรับ curses</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb287"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb287-1"><a href="" aria-label="1"></a><span class="ex">qemu-system-i386</span> <span class="dt">\</span></span>
+<span id="cb287-2"><a href="" aria-label="2"></a>    <span class="at">-drive</span> file=disk.img,format=raw,if=floppy <span class="dt">\</span></span>
+<span id="cb287-3"><a href="" aria-label="3"></a>    <span class="at">-boot</span> a <span class="dt">\</span></span>
+<span id="cb287-4"><a href="" aria-label="4"></a>    <span class="at">-display</span> curses</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="ทำไมจงกลบมาใช-org">ทำไมจึงกลับมาใช้ ORG?</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">หัวข้อ</th>
+<th style="text-align: left;">ตัวอย่างก่อนหน้า</th>
+<th style="text-align: left;">ตัวอย่างปัจจุบัน</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>เครื่องมือ</strong></td>
+<td style="text-align: left;"><code>NASM</code> → <code>Linker</code> → <code>objcopy</code></td>
+<td style="text-align: left;"><code>NASM (-f bin)</code> ขั้นตอนเดียว</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>ข้อมูล Debug</strong></td>
+<td style="text-align: left;">เก็บไว้ในไฟล์ ELF (Debug ใน VS Code ได้)</td>
+<td style="text-align: left;">ไม่มี (สร้าง Raw Binary ตรง ๆ)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>ผู้กำหนด Address</strong></td>
+<td style="text-align: left;"><strong>Linker</strong> (ผ่าน Linker Script)</td>
+<td style="text-align: left;">คำสั่ง <code>org 0x7C00</code> ในไฟล์ Assembly</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="โครงสรางการทำงานของตวอยางกอนหนา">โครงสร้างการทำงานของตัวอย่างก่อนหน้า</h3>
+<ul>
+<li>ตัวอย่างก่อนหน้ามีเครื่องมือหหลายขั้นตอนเพื่อให้ Debug Source Code ผ่าน VS Code ได้</li>
+</ul>
+<p><code>NASM (-f elf32)</code> → <code>Object File</code> → <code>Linker</code> → <code>ELF + Debug Information</code> → <code>objcopy</code> → <code>Raw Binary</code></p>
+<ul>
+<li><strong>จุดสำคัญ:</strong> ตัว <strong>Linker</strong> (ผ่าน Linker Script) ทำหน้าที่คำนวณและกำหนดตำแหน่งหน่วยความจำ (Address) ให้กับโค้ด</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="ตวอยางปจจบนใช-raw-binary-โดยตรง">ตัวอย่างปัจจุบันใช้ Raw Binary โดยตรง</h3>
+<ul>
+<li>ในตัวอย่างปัจจุบันจะตัดขั้นตอน <code>Linker</code> และ <code>objcopy</code> ออก แล้วใช้คำสั่งเดียวเพื่อสร้างไฟล์ Binary ตรง ๆ</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb288"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb288-1"><a href="" aria-label="1"></a><span class="fu">nasm</span> <span class="at">-f</span> bin stage1.asm <span class="at">-o</span> stage1.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="ทำไมตองใช-org-0x7c00">ทำไมต้องใช้ org 0x7C00</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb289"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb289-1"><a href="" aria-label="1"></a><span class="bu">org</span> <span class="bn">0x7C00</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เมื่อไม่มี Linker Script มาช่วยคำนวณ Address ให้แล้ว เราจึงต้องระบุตำแหน่งหน่วยความจำให้ NASM ทราบเองโดยตรงว่าโค้ดชุดนี้จะถูกโหลดไปวางที่ตำแหน่ง 0x7C00</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="linker-script">Linker Script</h3>
+<ul>
+<li><code>Linker Script</code> คือการทำหน้าที่เป็น “แผนที่หน่วยความจำ” ให้กับตัว <code>Linker (ld)</code></li>
+<li><code>ld</code> จะนำตำแหน่งเริ่มต้น (0x7C00) ไปคำนวณรวมกับขนาดของแต่ละ Section และ Offset ของแต่ละ Label เพื่อกำหนด Address จริงลงในไฟล์ <code>elf</code> ใหม่ (ซึ่งเก็บ Debug Info ไว้ใช้กับ VS Code ด้วย)</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb290"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb290-1"><a href="" aria-label="1"></a>SECTIONS {</span>
+<span id="cb290-2"><a href="" aria-label="2"></a>    . = 0x7C00;          /* ตั้งจุดเริ่มต้นให้เหมือน org 0x7C00 */</span>
+<span id="cb290-3"><a href="" aria-label="3"></a></span>
+<span id="cb290-4"><a href="" aria-label="4"></a>    .text : { *(.text) } /* วางโค้ดคำสั่งทั้งหมดเริ่มที่ 0x7C00 */</span>
+<span id="cb290-5"><a href="" aria-label="5"></a>    .data : { *(.data) } /* วางข้อมูลต่อท้ายจาก .text ทันที */</span>
+<span id="cb290-6"><a href="" aria-label="6"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="objcopy">objcopy</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb291"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb291-1"><a href="" aria-label="1"></a><span class="ex">objcopy</span> <span class="at">-O</span> binary build/lab.elf build/boot.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ตัว objcopy จะเข้าไปตัด ELF Header, ตาราง Symbol และ Debug Info ทิ้งทั้งหมด แล้วคัดลอกเฉพาะเนื้อข้อมูล (เช่น .text, .data) ออกมาเรียงต่อกันเป็นไฟล์ boot.bin ครับ</li>
+<li>เพราะว่า <code>QEMU / GDB</code> จะอาศัย Debug Information ใน <code>elf</code> ไฟล์ เพื่อแสดงผลทีละบรรทัดได้</li>
+<li>ส่วน <code>BIOS / Bootloader</code> จะต้องการแค่ machine code ที่มีขนาด 512 bytes เพียงอย่างเดียว</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="nasm-directives">NASM Directives</h3>
+<h4 id="bits">bits</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb292"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb292-1"><a href="" aria-label="1"></a>bits <span class="dv">16</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>กำหนด Default Operand Size และ Address Size ที่ NASM ใช้สร้าง Machine Code คำสั่งนี้ไม่ได้เปลี่ยน CPU Mode ขณะทำงาน</li>
+</ul>
+<h4 id="org">org</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb293"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb293-1"><a href="" aria-label="1"></a><span class="bu">org</span> <span class="bn">0x7C00</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>กำหนด Origin ที่ NASM ใช้คำนวณตำแหน่ง Label ใน Raw Binary</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h4 id="db-and-dw">DB and DW</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb294"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb294-1"><a href="" aria-label="1"></a><span class="dt">db</span> <span class="bn">0x41</span></span>
+<span id="cb294-2"><a href="" aria-label="2"></a><span class="dt">dw</span> <span class="bn">0x1234</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Directive</th>
+<th style="text-align: right;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DB</td>
+<td style="text-align: right;">1 Byte</td>
+</tr>
+<tr class="even">
+<td>DW</td>
+<td style="text-align: right;">2 Bytes</td>
+</tr>
+<tr class="odd">
+<td>DD</td>
+<td style="text-align: right;">4 Bytes</td>
+</tr>
+<tr class="even">
+<td>DQ</td>
+<td style="text-align: right;">8 Bytes</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h4 id="special-symbols">Special Symbols</h4>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>$</code></td>
+<td>ตำแหน่งเริ่มต้นของบรรทัดปัจจุบัน</td>
+</tr>
+<tr class="even">
+<td><code>$$</code></td>
+<td>ตำแหน่งเริ่มต้นของ Section</td>
+</tr>
+<tr class="odd">
+<td><code>$-$$</code></td>
+<td>จำนวน Bytes จากจุดเริ่มต้น Section จนถึงตำแหน่งปัจจุบัน</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h4 id="times">Times</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb295"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb295-1"><a href="" aria-label="1"></a><span class="pp">times</span> <span class="dv">510</span><span class="op">-($-$$)</span> <span class="dt">db</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>สมมติว่าโปรแกรมมี Code และ Data รวมกัน 100 Bytes ตัว NASM จะเพิ่มค่า 0x00 อีก 410 Bytes</p>
+<p><span class="math display">\[510-100=410\]</span></p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th style="text-align: right;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Code and Data</td>
+<td style="text-align: right;">100 Bytes</td>
+</tr>
+<tr class="even">
+<td>Padding</td>
+<td style="text-align: right;">410 Bytes</td>
+</tr>
+<tr class="odd">
+<td>Boot Signature</td>
+<td style="text-align: right;">2 Bytes</td>
+</tr>
+<tr class="even">
+<td>Total</td>
+<td style="text-align: right;">512 Bytes</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<ul>
+<li>หาก Code และ Data มีขนาดเกิน 510 Bytes จะพบ Error ลักษณะนี้</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb296"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb296-1"><a href="" aria-label="1"></a><span class="ex">TIMES</span> value ... is negative</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ซึ่งนำมาสู่ปัญหาสำคัญของ Bootloader คือ ถ้าโปรแกรมของเรามีขนาด 10 KB, 100 KB หรือ Kernel มีขนาดหลาย MB แต่ BIOS โหลดโปรแกรมเริ่มต้นมาเพียง 512 Bytes เราจะทำอย่างไร?</p>
+</section>
+<section class="slide level2">
+
+<h4 id="two-stage-bootloader">Two-Stage Bootloader</h4>
+<p>แนวทางหนึ่งคือแบ่ง Bootloader ออกเป็นหลาย Stage</p>
+<ul>
+<li>Stage 1
+<ul>
+<li>มีขนาดจำกัดอยู่ใน Boot Sector</li>
+<li>เตรียม Register และ Stack</li>
+<li>เรียก BIOS Disk Services</li>
+<li>โหลด Stage 2 เข้าสู่ Memory</li>
+<li>ส่งต่อการทำงานให้ Stage 2</li>
+</ul></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<p>Stage 2 - สามารถออกแบบให้มีขนาดใหญ่ขึ้นได้ - เตรียม Environment เพิ่มเติม - ตรวจสอบ Hardware - โหลด Kernel - เปลี่ยน CPU Mode เมื่อจำเป็น - ส่งต่อการทำงานให้ Kernel</p>
+</section>
+<section class="slide level2">
+
+<p><img data-src="two_stage_bootloader.png"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="memory-layout">Memory Layout</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Physical Address</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x0000 – 0x03FF</code></td>
+<td>IVT</td>
+</tr>
+<tr class="even">
+<td><code>0x0400 – 0x04FF</code></td>
+<td>BIOS Data Area</td>
+</tr>
+<tr class="odd">
+<td><code>0x0500 – 0x7BFF</code></td>
+<td>RAM และพื้นที่ Stack ที่ใช้ใน Lab</td>
+</tr>
+<tr class="even">
+<td><code>0x7C00 – 0x7DFF</code></td>
+<td>Stage 1</td>
+</tr>
+<tr class="odd">
+<td><code>0x7E00 – 0x7FFF</code></td>
+<td>เผื่อ buffer</td>
+</tr>
+<tr class="even">
+<td><code>0x8000 – 0x81FF</code></td>
+<td>Stage 2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>ในทางปฏิบัติจริงของ OS/Bootloader มักจะนิยมโหลดโค้ดส่วนถัดไปไว้ที่ตำแหน่งที่หารด้วย 0x1000 (4 KB) หรือ 0x8000 ลงตัว เช่น 0x8000, 0x9000, หรือ 0x10000 (1 MB/64 KB boundary) เพื่อความเป็นระเบียบของ Memory Map ครับ</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="bios-disk-services-int-0x13">BIOS Disk Services — INT 0x13</h3>
+<ul>
+<li>เราจะใช้ AH = 0x02</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>AH</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x00</code></td>
+<td>Reset Disk System</td>
+</tr>
+<tr class="even">
+<td><code>0x01</code></td>
+<td>Get Disk Status</td>
+</tr>
+<tr class="odd">
+<td><code>0x02</code></td>
+<td>Read Sectors</td>
+</tr>
+<tr class="even">
+<td><code>0x03</code></td>
+<td>Write Sectors</td>
+</tr>
+<tr class="odd">
+<td><code>0x08</code></td>
+<td>Get Drive Parameters</td>
+</tr>
+<tr class="even">
+<td><code>0x42</code></td>
+<td>Extended Read</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="read-sector-parameters">Read Sector Parameters</h3>
+<ul>
+<li>สำหรับ Cylinder 0 สามารถกำหนด CL เป็นหมายเลข Sector ได้โดยตรง</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AH</td>
+<td>Function Number = 02</td>
+</tr>
+<tr class="even">
+<td>AL</td>
+<td>จำนวน Sector ที่ต้องการอ่าน</td>
+</tr>
+<tr class="odd">
+<td>CH</td>
+<td>Cylinder ส่วน 8 bits ล่าง</td>
+</tr>
+<tr class="even">
+<td>CL</td>
+<td>Sector Number และบิตบนของ Cylinder</td>
+</tr>
+<tr class="odd">
+<td>DH</td>
+<td>Head Number</td>
+</tr>
+<tr class="even">
+<td>DL</td>
+<td>Drive Number</td>
+</tr>
+<tr class="odd">
+<td>ES:BX</td>
+<td>Destination Buffer ใน RAM</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="drive-number">Drive Number</h3>
+<ul>
+<li>BIOS จะส่งหมายเลขของ Boot Drive มาทาง DL</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>DL</th>
+<th>Device</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x00</code></td>
+<td>First Floppy Disk</td>
+</tr>
+<tr class="even">
+<td><code>0x01</code></td>
+<td>Second Floppy Disk</td>
+</tr>
+<tr class="odd">
+<td><code>0x80</code></td>
+<td>First Hard Disk</td>
+</tr>
+<tr class="even">
+<td><code>0x81</code></td>
+<td>Second Hard Disk</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>จุดสำคัญที่ต้องปรับจาก boot.asm เดิม ใน Template ที่เราใช้มาตั้งแต่ Lab 1 มีคำสั่ง</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb297"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb297-1"><a href="" aria-label="1"></a><span class="bu">xor</span> <span class="kw">dx</span><span class="op">,</span> <span class="kw">dx</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เมื่อเขียน Bootloader จริง คำสั่งนี้จะทำให้หมายเลข Boot Drive ที่ BIOS ส่งมาใน DL หายไป</p>
+<p>เราจึงควรเก็บค่าไว้ก่อน</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb298"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb298-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="op">[</span>boot_drive<span class="op">],</span> <span class="kw">dl</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>และเตรียมพื้นที่ข้อมูล</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb299"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb299-1"><a href="" aria-label="1"></a><span class="fu">boot_drive:</span></span>
+<span id="cb299-2"><a href="" aria-label="2"></a>    <span class="dt">db</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>นี่เป็นตัวอย่างที่ดีมากสำหรับอธิบายว่า Register บางตัวอาจมีข้อมูลสำคัญที่ได้รับจากระบบก่อนหน้า</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="example-2-reading-sector-2">Example 2 — Reading Sector 2</h3>
+<p>สมมติว่าเราต้องการอ่านข้อมูลจาก Sector 2 จำนวน 1 Sector เข้ามายัง Physical Address <code>0x8000</code></p>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb300"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb300-1"><a href="" aria-label="1"></a><span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb300-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb300-3"><a href="" aria-label="3"></a></span>
+<span id="cb300-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x8000</span></span>
+<span id="cb300-5"><a href="" aria-label="5"></a></span>
+<span id="cb300-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x02</span></span>
+<span id="cb300-7"><a href="" aria-label="7"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb301"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb301-1"><a href="" aria-label="1"></a></span>
+<span id="cb301-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">ch</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb301-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">cl</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb301-4"><a href="" aria-label="4"></a><span class="bu">mov</span> <span class="kw">dh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb301-5"><a href="" aria-label="5"></a></span>
+<span id="cb301-6"><a href="" aria-label="6"></a><span class="bu">mov</span> <span class="kw">dl</span><span class="op">,</span> <span class="op">[</span>boot_drive<span class="op">]</span></span>
+<span id="cb301-7"><a href="" aria-label="7"></a></span>
+<span id="cb301-8"><a href="" aria-label="8"></a><span class="bu">int</span> <span class="bn">0x13</span></span>
+<span id="cb301-9"><a href="" aria-label="9"></a></span>
+<span id="cb301-10"><a href="" aria-label="10"></a><span class="cf">jc</span> disk_error</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="step-1-destination-address">Step 1 — Destination Address</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb302"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb302-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb302-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x8000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>เมื่อ AX มีค่าเป็นศูนย์</p>
+<p><span class="math display">\[
+\begin{aligned}
+ES:BX&amp;=0000:8000 \\
+Physical\ Address&amp;=(0x0000\times16)+0x8000 \\
+&amp;=\boxed{0x8000}
+\end{aligned}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="step-2-select-disk-function">Step 2 — Select Disk Function</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb303"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb303-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x02</span></span>
+<span id="cb303-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="dv">1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>กำหนดให้อ่านข้อมูล 1 Sector</p>
+<p><span class="math display">\[1\times512=512\ Bytes\]</span></p>
+</section>
+<section class="slide level2">
+
+<h3 id="step-3-select-sector">Step 3 — Select Sector</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb304"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb304-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">ch</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb304-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">cl</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb304-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">dh</span><span class="op">,</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cylinder</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td>Head</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td>Sector</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-4-invoke-bios">Step 4 — Invoke BIOS</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb305"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb305-1"><a href="" aria-label="1"></a><span class="bu">int</span> <span class="bn">0x13</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>BIOS จะดำเนินการอ่านข้อมูลและจัดเก็บลง RAM</p>
+</section>
+<section class="slide level2">
+
+<h3 id="step-5-error-checking">Step 5 — Error Checking</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb306"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb306-1"><a href="" aria-label="1"></a><span class="cf">jc</span> disk_error</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Carry Flag</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CF = 0</td>
+<td>Read Successful</td>
+</tr>
+<tr class="even">
+<td>CF = 1</td>
+<td>Read Failed</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-5-error-checking-cont.">Step 5 — Error Checking (cont.)</h3>
+<ul>
+<li>ถ้าสำเร็จ (CF = 0) → AH มักจะเป็น 0x00</li>
+<li>ถ้าล้มเหลว (CF = 1) → AH จะเป็นรหัสที่บอกว่าผิดพลาดจากอะไร เช่น:
+<ul>
+<li>0x01 = คำสั่งไม่ถูกต้อง / Parameter ผิด</li>
+<li>0x04 = หา Sector ที่ระบุไม่เจอ</li>
+<li>0x0C = Media / Format ไม่ตรงกัน</li>
+<li>0x80 = ดิสก์ไม่พร้อมทำงาน (Timeout)</li>
+</ul></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="implementing-stage-1-bootloader">Implementing Stage 1 Bootloader</h3>
+<aside class="notes">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb307"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb307-1"><a href="" aria-label="1"></a>bits <span class="dv">16</span></span>
+<span id="cb307-2"><a href="" aria-label="2"></a><span class="bu">org</span> <span class="bn">0x7C00</span></span>
+<span id="cb307-3"><a href="" aria-label="3"></a></span>
+<span id="cb307-4"><a href="" aria-label="4"></a>    <span class="cf">jmp</span> <span class="bn">0x0000</span><span class="op">:</span>start</span>
+<span id="cb307-5"><a href="" aria-label="5"></a></span>
+<span id="cb307-6"><a href="" aria-label="6"></a><span class="fu">start:</span></span>
+<span id="cb307-7"><a href="" aria-label="7"></a>    <span class="bu">cli</span></span>
+<span id="cb307-8"><a href="" aria-label="8"></a></span>
+<span id="cb307-9"><a href="" aria-label="9"></a>    <span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb307-10"><a href="" aria-label="10"></a></span>
+<span id="cb307-11"><a href="" aria-label="11"></a>    <span class="bu">mov</span> <span class="kw">ss</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb307-12"><a href="" aria-label="12"></a>    <span class="bu">mov</span> <span class="kw">sp</span><span class="op">,</span> <span class="bn">0x7C00</span></span>
+<span id="cb307-13"><a href="" aria-label="13"></a></span>
+<span id="cb307-14"><a href="" aria-label="14"></a>    <span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb307-15"><a href="" aria-label="15"></a>    <span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb307-16"><a href="" aria-label="16"></a></span>
+<span id="cb307-17"><a href="" aria-label="17"></a>    <span class="bu">mov</span> <span class="op">[</span>drive<span class="op">],</span> <span class="kw">dl</span></span>
+<span id="cb307-18"><a href="" aria-label="18"></a></span>
+<span id="cb307-19"><a href="" aria-label="19"></a>    <span class="bu">cld</span></span>
+<span id="cb307-20"><a href="" aria-label="20"></a>    <span class="bu">sti</span></span>
+<span id="cb307-21"><a href="" aria-label="21"></a></span>
+<span id="cb307-22"><a href="" aria-label="22"></a>    <span class="bu">mov</span> <span class="kw">si</span><span class="op">,</span> loading</span>
+<span id="cb307-23"><a href="" aria-label="23"></a>    <span class="cf">call</span> puts</span>
+<span id="cb307-24"><a href="" aria-label="24"></a></span>
+<span id="cb307-25"><a href="" aria-label="25"></a>    <span class="co">; Destination buffer</span></span>
+<span id="cb307-26"><a href="" aria-label="26"></a></span>
+<span id="cb307-27"><a href="" aria-label="27"></a>    <span class="bu">xor</span> <span class="kw">ax</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb307-28"><a href="" aria-label="28"></a>    <span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb307-29"><a href="" aria-label="29"></a>    <span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x8000</span></span>
+<span id="cb307-30"><a href="" aria-label="30"></a></span>
+<span id="cb307-31"><a href="" aria-label="31"></a>    <span class="co">; Read sector 2</span></span>
+<span id="cb307-32"><a href="" aria-label="32"></a></span>
+<span id="cb307-33"><a href="" aria-label="33"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x02</span></span>
+<span id="cb307-34"><a href="" aria-label="34"></a>    <span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="dv">1</span></span>
+<span id="cb307-35"><a href="" aria-label="35"></a></span>
+<span id="cb307-36"><a href="" aria-label="36"></a>    <span class="bu">mov</span> <span class="kw">ch</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb307-37"><a href="" aria-label="37"></a>    <span class="bu">mov</span> <span class="kw">cl</span><span class="op">,</span> <span class="dv">2</span></span>
+<span id="cb307-38"><a href="" aria-label="38"></a>    <span class="bu">mov</span> <span class="kw">dh</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb307-39"><a href="" aria-label="39"></a></span>
+<span id="cb307-40"><a href="" aria-label="40"></a>    <span class="bu">mov</span> <span class="kw">dl</span><span class="op">,</span> <span class="op">[</span>drive<span class="op">]</span></span>
+<span id="cb307-41"><a href="" aria-label="41"></a></span>
+<span id="cb307-42"><a href="" aria-label="42"></a>    <span class="bu">int</span> <span class="bn">0x13</span></span>
+<span id="cb307-43"><a href="" aria-label="43"></a>    <span class="cf">jc</span> read_error</span>
+<span id="cb307-44"><a href="" aria-label="44"></a></span>
+<span id="cb307-45"><a href="" aria-label="45"></a>    <span class="co">; Check Stage 2 marker</span></span>
+<span id="cb307-46"><a href="" aria-label="46"></a></span>
+<span id="cb307-47"><a href="" aria-label="47"></a>    <span class="bu">cmp</span> <span class="dt">word</span> <span class="op">[</span><span class="bn">0x8002</span><span class="op">],</span> <span class="bn">0x3253</span></span>
+<span id="cb307-48"><a href="" aria-label="48"></a>    <span class="cf">jne</span> bad_stage</span>
+<span id="cb307-49"><a href="" aria-label="49"></a></span>
+<span id="cb307-50"><a href="" aria-label="50"></a>    <span class="co">; Transfer control</span></span>
+<span id="cb307-51"><a href="" aria-label="51"></a></span>
+<span id="cb307-52"><a href="" aria-label="52"></a>    <span class="bu">mov</span> <span class="kw">dl</span><span class="op">,</span> <span class="op">[</span>drive<span class="op">]</span></span>
+<span id="cb307-53"><a href="" aria-label="53"></a></span>
+<span id="cb307-54"><a href="" aria-label="54"></a>    <span class="cf">jmp</span> <span class="bn">0x0000</span><span class="op">:</span><span class="bn">0x8000</span></span>
+<span id="cb307-55"><a href="" aria-label="55"></a></span>
+<span id="cb307-56"><a href="" aria-label="56"></a><span class="fu">read_error:</span></span>
+<span id="cb307-57"><a href="" aria-label="57"></a>    <span class="bu">mov</span> <span class="kw">si</span><span class="op">,</span> failed</span>
+<span id="cb307-58"><a href="" aria-label="58"></a>    <span class="cf">jmp</span> report</span>
+<span id="cb307-59"><a href="" aria-label="59"></a></span>
+<span id="cb307-60"><a href="" aria-label="60"></a><span class="fu">bad_stage:</span></span>
+<span id="cb307-61"><a href="" aria-label="61"></a>    <span class="bu">mov</span> <span class="kw">si</span><span class="op">,</span> missing</span>
+<span id="cb307-62"><a href="" aria-label="62"></a></span>
+<span id="cb307-63"><a href="" aria-label="63"></a><span class="fu">report:</span></span>
+<span id="cb307-64"><a href="" aria-label="64"></a>    <span class="cf">call</span> puts</span>
+<span id="cb307-65"><a href="" aria-label="65"></a>    <span class="bu">cli</span></span>
+<span id="cb307-66"><a href="" aria-label="66"></a></span>
+<span id="cb307-67"><a href="" aria-label="67"></a><span class="fu">.halt:</span></span>
+<span id="cb307-68"><a href="" aria-label="68"></a>    <span class="bu">hlt</span></span>
+<span id="cb307-69"><a href="" aria-label="69"></a>    <span class="cf">jmp</span> <span class="op">.</span>halt</span>
+<span id="cb307-70"><a href="" aria-label="70"></a></span>
+<span id="cb307-71"><a href="" aria-label="71"></a>%<span class="bu">include</span> <span class="st">"puts.inc"</span></span>
+<span id="cb307-72"><a href="" aria-label="72"></a></span>
+<span id="cb307-73"><a href="" aria-label="73"></a><span class="fu">drive:</span></span>
+<span id="cb307-74"><a href="" aria-label="74"></a>    <span class="dt">db</span> <span class="dv">0</span></span>
+<span id="cb307-75"><a href="" aria-label="75"></a></span>
+<span id="cb307-76"><a href="" aria-label="76"></a><span class="fu">loading:</span></span>
+<span id="cb307-77"><a href="" aria-label="77"></a>    <span class="dt">db</span> <span class="st">'Stage 1 - reading sector 2'</span><span class="op">,</span> <span class="dv">13</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb307-78"><a href="" aria-label="78"></a></span>
+<span id="cb307-79"><a href="" aria-label="79"></a><span class="fu">failed:</span></span>
+<span id="cb307-80"><a href="" aria-label="80"></a>    <span class="dt">db</span> <span class="st">'Disk read error'</span><span class="op">,</span> <span class="dv">13</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb307-81"><a href="" aria-label="81"></a></span>
+<span id="cb307-82"><a href="" aria-label="82"></a><span class="fu">missing:</span></span>
+<span id="cb307-83"><a href="" aria-label="83"></a>    <span class="dt">db</span> <span class="st">'Stage 2 marker missing'</span><span class="op">,</span> <span class="dv">13</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span></span>
+<span id="cb307-84"><a href="" aria-label="84"></a></span>
+<span id="cb307-85"><a href="" aria-label="85"></a><span class="pp">times</span> <span class="dv">510</span><span class="op">-($-$$)</span> <span class="dt">db</span> <span class="dv">0</span></span>
+<span id="cb307-86"><a href="" aria-label="86"></a><span class="dt">dw</span> <span class="bn">0xAA55</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<p><img data-src="stage1_bootloader.png" style="width:40.0%"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="verifying-stage-2">Verifying Stage 2</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb308"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb308-1"><a href="" aria-label="1"></a><span class="cf">jmp</span> <span class="op">short</span> start</span>
+<span id="cb308-2"><a href="" aria-label="2"></a></span>
+<span id="cb308-3"><a href="" aria-label="3"></a><span class="dt">db</span> <span class="st">'S2'</span></span>
+<span id="cb308-4"><a href="" aria-label="4"></a></span>
+<span id="cb308-5"><a href="" aria-label="5"></a><span class="fu">start:</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>NASM จะสร้าง Machine Code และ Data ดังนี้</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>8000</td>
+<td>EB</td>
+<td>Short JMP</td>
+</tr>
+<tr class="even">
+<td>8001</td>
+<td>02</td>
+<td>Skip 2 Bytes</td>
+</tr>
+<tr class="odd">
+<td>8002</td>
+<td>53</td>
+<td>ASCII ‘S’</td>
+</tr>
+<tr class="even">
+<td>8003</td>
+<td>32</td>
+<td>ASCII ‘2’</td>
+</tr>
+<tr class="odd">
+<td>8004</td>
+<td>…</td>
+<td>First Instruction of start</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<aside class="notes">
+<p>ทำไมต้องตรวจสอบอีกครั้ง ทั้งที่ CF = 0?</p>
+<ul>
+<li><p>เพราะ BIOS อาจอ่าน Sector ได้สำเร็จ แต่ข้อมูลภายใน Sector นั้นอาจเป็นศูนย์ทั้งหมดหรือเป็นข้อมูลอื่น</p></li>
+<li><p>Marker S2 เป็นรูปแบบที่ผมกำหนดสำหรับ Lab นี้เพื่อสาธิตการตรวจสอบเบื้องต้นเท่านั้น</p></li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ul>
+<li>เมื่ออ่านข้อมูลแบบ Word ที่ <code>0x8002</code> ตาม Little Endian</li>
+</ul>
+<p><span class="math display">\[Memory16[0x8002]=0x3253\]</span></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb309"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb309-1"><a href="" aria-label="1"></a><span class="bu">cmp</span> <span class="dt">word</span> <span class="op">[</span><span class="bn">0x8002</span><span class="op">],</span> <span class="bn">0x3253</span></span>
+<span id="cb309-2"><a href="" aria-label="2"></a></span>
+<span id="cb309-3"><a href="" aria-label="3"></a><span class="cf">jne</span> bad_stage</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Disk Read</th>
+<th>Marker</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Failed</td>
+<td>—</td>
+<td>Disk Read Error</td>
+</tr>
+<tr class="even">
+<td>Successful</td>
+<td>Invalid</td>
+<td>Stage 2 Missing</td>
+</tr>
+<tr class="odd">
+<td>Successful</td>
+<td>Valid</td>
+<td>Execute Stage 2</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="display-procedure">Display Procedure</h3>
+<aside class="notes">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb310"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb310-1"><a href="" aria-label="1"></a><span class="fu">puts:</span></span>
+<span id="cb310-2"><a href="" aria-label="2"></a></span>
+<span id="cb310-3"><a href="" aria-label="3"></a>    <span class="bu">cld</span></span>
+<span id="cb310-4"><a href="" aria-label="4"></a></span>
+<span id="cb310-5"><a href="" aria-label="5"></a><span class="fu">.next:</span></span>
+<span id="cb310-6"><a href="" aria-label="6"></a></span>
+<span id="cb310-7"><a href="" aria-label="7"></a>    <span class="bu">lodsb</span></span>
+<span id="cb310-8"><a href="" aria-label="8"></a></span>
+<span id="cb310-9"><a href="" aria-label="9"></a>    <span class="bu">test</span> <span class="kw">al</span><span class="op">,</span> <span class="kw">al</span></span>
+<span id="cb310-10"><a href="" aria-label="10"></a>    <span class="cf">jz</span> <span class="op">.</span>done</span>
+<span id="cb310-11"><a href="" aria-label="11"></a></span>
+<span id="cb310-12"><a href="" aria-label="12"></a>    <span class="bu">out</span> <span class="bn">0xE9</span><span class="op">,</span> <span class="kw">al</span></span>
+<span id="cb310-13"><a href="" aria-label="13"></a></span>
+<span id="cb310-14"><a href="" aria-label="14"></a>    <span class="bu">mov</span> <span class="kw">ah</span><span class="op">,</span> <span class="bn">0x0E</span></span>
+<span id="cb310-15"><a href="" aria-label="15"></a>    <span class="bu">mov</span> <span class="kw">bx</span><span class="op">,</span> <span class="bn">0x0007</span></span>
+<span id="cb310-16"><a href="" aria-label="16"></a></span>
+<span id="cb310-17"><a href="" aria-label="17"></a>    <span class="bu">int</span> <span class="bn">0x10</span></span>
+<span id="cb310-18"><a href="" aria-label="18"></a></span>
+<span id="cb310-19"><a href="" aria-label="19"></a>    <span class="cf">jmp</span> <span class="op">.</span>next</span>
+<span id="cb310-20"><a href="" aria-label="20"></a></span>
+<span id="cb310-21"><a href="" aria-label="21"></a><span class="fu">.done:</span></span>
+<span id="cb310-22"><a href="" aria-label="22"></a></span>
+<span id="cb310-23"><a href="" aria-label="23"></a>    <span class="cf">ret</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Instruction</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>cld</code></td>
+<td>กำหนดให้ SI เพิ่มขึ้นหลัง LODSB</td>
+</tr>
+<tr class="even">
+<td><code>lodsb</code></td>
+<td>อ่านข้อมูลจาก DS:SI มาเก็บใน AL</td>
+</tr>
+<tr class="odd">
+<td><code>test al, al</code></td>
+<td>ตรวจสอบค่า AL</td>
+</tr>
+<tr class="even">
+<td><code>jz .done</code></td>
+<td>หยุดเมื่อพบ Null Terminator</td>
+</tr>
+<tr class="odd">
+<td><code>out 0xE9, al</code></td>
+<td>ส่งข้อมูลไปยัง QEMU Debug Console</td>
+</tr>
+<tr class="even">
+<td><code>int 0x10</code></td>
+<td>แสดงตัวอักษรผ่าน BIOS Video Services</td>
+</tr>
+<tr class="odd">
+<td><code>ret</code></td>
+<td>กลับไปยัง Caller</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<ul>
+<li><p>Debugging the Bootloader</p></li>
+<li><p>Terminal 1</p></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb311"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb311-1"><a href="" aria-label="1"></a><span class="fu">make</span> debug</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Terminal 2</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb312"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb312-1"><a href="" aria-label="1"></a><span class="fu">gdb</span> <span class="at">-q</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>จากนั้น</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb313"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb313-1"><a href="" aria-label="1"></a><span class="ex">target</span> remote 127.0.0.1:1235</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ตั้ง Breakpoint สองตำแหน่ง</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb314"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb314-1"><a href="" aria-label="1"></a><span class="ex">hbreak</span> <span class="pp">*</span>0x7C00</span>
+<span id="cb314-2"><a href="" aria-label="2"></a><span class="ex">hbreak</span> <span class="pp">*</span>0x8000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb315"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb315-1"><a href="" aria-label="1"></a><span class="cf">continue</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Breakpoint 1 — Before Stage 1</li>
+<li>ตรวจสอบ Boot Signature</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb316"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb316-1"><a href="" aria-label="1"></a><span class="ex">x/2xb</span> 0x7DFE</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>จะได้</li>
+</ul>
+<pre><code>0x7dfe: 0x55 0xaa</code></pre>
+<ul>
+<li>ตรวจสอบ Memory ที่จะใช้เก็บ Stage 2</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb318"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb318-1"><a href="" aria-label="1"></a><span class="ex">x/4xb</span> 0x8000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ให้นักศึกษาจดบันทึกข้อมูลเดิมไว้</li>
+<li>จากนั้น</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb319"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb319-1"><a href="" aria-label="1"></a><span class="cf">continue</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Breakpoint 2 — Before Stage 2</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb320"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb320-1"><a href="" aria-label="1"></a><span class="ex">x/4xb</span> 0x8000</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>ควรพบ</li>
+</ul>
+<pre><code>0x8000: 0xeb 0x02 0x53 0x32</code></pre>
+<ul>
+<li>ตรวจสอบ Register</li>
+</ul>
+<pre><code>info registers cs eip</code></pre>
+<ul>
+<li>ค่าที่คาดหวัง</li>
+</ul>
+<pre><code>CS = 0x0000
+IP = 0x8000</code></pre>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 
 </section>
     </div>

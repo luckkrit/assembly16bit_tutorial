@@ -73,6 +73,8 @@ report:
 drive:
     db 0
 
+; 13 = 0x0D (\r), 10 = 0x0A (\n)
+
 loading:
     db 'Stage 1 - reading sector 2', 13, 10, 0
 

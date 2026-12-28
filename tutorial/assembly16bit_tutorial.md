@@ -6833,6 +6833,84 @@ dw 0xAA55
 | `0x7DFE` | 55 |
 | `0x7DFF` | AA |
 
+
+:::{.notes}
+
+bootloader/minimal_boot.asm
+
+```asm
+bits 16
+org 0x7C00
+
+start:
+
+    cli
+
+    xor ax, ax
+    mov ss, ax
+    mov sp, 0x7C00
+    mov ds, ax
+
+    sti
+
+    mov ah, 0x0E
+    mov al, 'H'
+    mov bh, 0
+
+    int 0x10
+
+    mov ah, 0x0E
+    mov al, 'I'
+    mov bh, 0
+
+    int 0x10
+
+stop:
+
+    cli
+    hlt
+    jmp stop
+
+times 510-($-$$) db 0
+
+dw 0xAA55
+```
+
+- compile to binary
+
+```bash
+nasm -f bin 01_minimal_boot.asm -o boot.bin
+```
+
+- check size
+
+```bash
+wc -c boot.bin
+```
+
+- output
+
+```bash
+512 boot.bin
+```
+
+- truncate disk image
+
+```bash
+truncate -s 1440K disk.img
+```
+
+- รันบน QEMU ที่รองรับ curses
+
+```bash
+qemu-system-i386 \
+    -drive file=disk.img,format=raw,if=floppy \
+    -boot a \
+    -display curses
+```
+
+:::
+
 ---
 
 ### ทำไมจึงกลับมาใช้ ORG?
@@ -7208,3 +7286,283 @@ jc disk_error
     - 0x04 = หา Sector ที่ระบุไม่เจอ
     - 0x0C = Media / Format ไม่ตรงกัน
     - 0x80 = ดิสก์ไม่พร้อมทำงาน (Timeout)
+
+---
+
+### Implementing Stage 1 Bootloader
+
+:::{.notes}
+
+```asm
+bits 16
+org 0x7C00
+
+    jmp 0x0000:start
+
+start:
+    cli
+
+    xor ax, ax
+
+    mov ss, ax
+    mov sp, 0x7C00
+
+    mov ds, ax
+    mov es, ax
+
+    mov [drive], dl
+
+    cld
+    sti
+
+    mov si, loading
+    call puts
+
+    ; Destination buffer
+
+    xor ax, ax
+    mov es, ax
+    mov bx, 0x8000
+
+    ; Read sector 2
+
+    mov ah, 0x02
+    mov al, 1
+
+    mov ch, 0
+    mov cl, 2
+    mov dh, 0
+
+    mov dl, [drive]
+
+    int 0x13
+    jc read_error
+
+    ; Check Stage 2 marker
+
+    cmp word [0x8002], 0x3253
+    jne bad_stage
+
+    ; Transfer control
+
+    mov dl, [drive]
+
+    jmp 0x0000:0x8000
+
+read_error:
+    mov si, failed
+    jmp report
+
+bad_stage:
+    mov si, missing
+
+report:
+    call puts
+    cli
+
+.halt:
+    hlt
+    jmp .halt
+
+%include "puts.inc"
+
+drive:
+    db 0
+
+loading:
+    db 'Stage 1 - reading sector 2', 13, 10, 0
+
+failed:
+    db 'Disk read error', 13, 10, 0
+
+missing:
+    db 'Stage 2 marker missing', 13, 10, 0
+
+times 510-($-$$) db 0
+dw 0xAA55
+```
+
+:::
+
+
+![](stage1_bootloader.png){width="40%"}
+
+---
+
+### Verifying Stage 2
+
+```asm
+jmp short start
+
+db 'S2'
+
+start:
+```
+
+- NASM จะสร้าง Machine Code และ Data ดังนี้
+
+| Address | Data | Description |
+|---|---|---|
+| 8000 | EB | Short JMP |
+| 8001 | 02 | Skip 2 Bytes |
+| 8002 | 53 | ASCII 'S' |
+| 8003 | 32 | ASCII '2' |
+| 8004 | ... | First Instruction of start |
+
+---
+
+
+::: {.notes}
+
+ทำไมต้องตรวจสอบอีกครั้ง ทั้งที่ CF = 0?
+
+- เพราะ BIOS อาจอ่าน Sector ได้สำเร็จ แต่ข้อมูลภายใน Sector นั้นอาจเป็นศูนย์ทั้งหมดหรือเป็นข้อมูลอื่น
+
+- Marker S2 เป็นรูปแบบที่ผมกำหนดสำหรับ Lab นี้เพื่อสาธิตการตรวจสอบเบื้องต้นเท่านั้น
+
+:::
+
+- เมื่ออ่านข้อมูลแบบ Word ที่ `0x8002` ตาม Little Endian
+
+$$Memory16[0x8002]=0x3253$$
+
+```asm
+cmp word [0x8002], 0x3253
+
+jne bad_stage
+```
+
+| Disk Read | Marker | Result |
+|---|---|---|
+| Failed | — | Disk Read Error |
+| Successful | Invalid | Stage 2 Missing |
+| Successful | Valid | Execute Stage 2 |
+
+---
+
+### Display Procedure
+
+:::{.notes}
+
+```asm
+puts:
+
+    cld
+
+.next:
+
+    lodsb
+
+    test al, al
+    jz .done
+
+    out 0xE9, al
+
+    mov ah, 0x0E
+    mov bx, 0x0007
+
+    int 0x10
+
+    jmp .next
+
+.done:
+
+    ret
+```
+:::
+
+| Instruction | Description |
+|---|---|
+| `cld` | กำหนดให้ SI เพิ่มขึ้นหลัง LODSB |
+| `lodsb` | อ่านข้อมูลจาก DS:SI มาเก็บใน AL |
+| `test al, al` | ตรวจสอบค่า AL |
+| `jz .done` | หยุดเมื่อพบ Null Terminator |
+| `out 0xE9, al` | ส่งข้อมูลไปยัง QEMU Debug Console |
+| `int 0x10` | แสดงตัวอักษรผ่าน BIOS Video Services |
+| `ret` | กลับไปยัง Caller |
+
+::: {.notes}
+
+- Debugging the Bootloader
+
+- Terminal 1
+
+```bash
+make debug
+```
+
+- Terminal 2
+
+```bash
+gdb -q
+```
+
+- จากนั้น
+
+```bash
+target remote 127.0.0.1:1235
+```
+
+- ตั้ง Breakpoint สองตำแหน่ง
+
+```bash
+hbreak *0x7C00
+hbreak *0x8000
+```
+
+```bash
+continue
+```
+
+- Breakpoint 1 — Before Stage 1
+- ตรวจสอบ Boot Signature
+
+```bash
+x/2xb 0x7DFE
+```
+
+- จะได้
+
+```
+0x7dfe: 0x55 0xaa
+```
+- ตรวจสอบ Memory ที่จะใช้เก็บ Stage 2
+
+```bash
+x/4xb 0x8000
+```
+
+- ให้นักศึกษาจดบันทึกข้อมูลเดิมไว้
+- จากนั้น
+
+```bash
+continue
+```
+
+- Breakpoint 2 — Before Stage 2
+
+```bash
+x/4xb 0x8000
+```
+
+- ควรพบ
+
+```
+0x8000: 0xeb 0x02 0x53 0x32
+```
+
+- ตรวจสอบ Register
+
+```
+info registers cs eip
+```
+
+- ค่าที่คาดหวัง
+
+```
+CS = 0x0000
+IP = 0x8000
+```
+
+
+:::
