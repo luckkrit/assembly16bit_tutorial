@@ -7566,3 +7566,12 @@ IP = 0x8000
 
 
 :::
+
+---
+
+## From Real Mode to Protected Mode
+
+---
+
+### 1. Limitations of Real Mode
+
