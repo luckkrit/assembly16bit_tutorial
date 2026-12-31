@@ -1,5 +1,8 @@
 /build/
 /tutorial/*_files/
-bootloader/*.bin
-bootloader/*.img
-bootloader/build/
+bootloader/**/*.bin
+bootloader/**/*.img
+bootloader/**/*.i
+bootloader/**/*.o
+bootloader/**/*.s
+bootloader/**/build/

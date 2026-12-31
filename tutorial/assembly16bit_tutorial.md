@@ -7575,3 +7575,2017 @@ IP = 0x8000
 
 ### 1. Limitations of Real Mode
 
+- CPU ใน Real Mode สามารถเขียนข้อมูลลงตำแหน่งไหนก็ได้ เช่น Interrupt Vector Table
+
+```asm
+xor ax, ax
+mov ds, ax
+
+mov word [0x0000], 0x1234
+```
+
+- หรือเขียนทับ Bootloader ได้เมื่อ `DS = 0`
+
+```asm
+mov word [0x7C00], 0x1234
+```
+
+---
+
+### 1. Limitations of Real Mode (cont.)
+
+| Property | Real Mode |
+|---|---|
+| Default Operand Size | 16 bits |
+| Default Address Size | 16 bits |
+| Segment Size | 64 KiB |
+| Conventional Address Space | ประมาณ 1 MiB |
+| Memory Protection ระหว่างโปรแกรม | ไม่มี |
+| Privilege Levels | ไม่มีการบังคับแยกสิทธิ์แบบ Protected Mode |
+| Paging | ไม่รองรับ |
+| Direct Hardware Access | สามารถเข้าถึงได้ |
+
+---
+
+### 2. CPU Operating Modes
+
+| Property | Real Mode | 32-bit Protected Mode | 64-bit Mode |
+|---|---|---|---|
+| Typical Registers | AX, BX | EAX, EBX | RAX, RBX |
+| Default Address Size | 16 bits | 32 bits | 64 bits |
+| Linear Address Space | ประมาณ 1 MiB ตามรูปแบบปกติ | 4 GiB | ขึ้นอยู่กับ CPU |
+| Memory Protection | ไม่มี | รองรับ | รองรับ |
+| Privilege Levels | ไม่มี | รองรับ | รองรับ |
+| Paging | ไม่มี | Optional | Required |
+| Legacy BIOS Interrupt โดยตรง | ได้ | โดยทั่วไปไม่ได้ | โดยทั่วไปไม่ได้ |
+
+---
+
+![](x86_boot_sequence.png)
+
+---
+
+### 3. From 16-bit Registers to 32-bit Registers
+
+::: {.notes}
+ตัวอักษร E มาจาก Extended
+:::
+
+| 32-bit | 16-bit | High 8-bit | Low 8-bit |
+|---|---|---|---|
+| EAX | AX | AH | AL |
+| EBX | BX | BH | BL |
+| ECX | CX | CH | CL |
+| EDX | DX | DH | DL |
+| ESI | SI | — | — |
+
+---
+
+### 3. From 16-bit Registers to 32-bit Registers (cont.)
+
+::: {.notes}
+ตัวอักษร E มาจาก Extended
+:::
+
+| 32-bit | 16-bit | High 8-bit | Low 8-bit |
+|---|---|---|---|
+| EDI | DI | — | — |
+| EBP | BP | — | — |
+| ESP | SP | — | — |
+| EIP | IP | — | — |
+| EFLAGS | FLAGS | — | — |
+
+---
+
+### Example 1 - Extended Registers
+
+```asm
+mov eax, 0x12345678
+```
+
+| Bits 31–24 | Bits 23–16 | Bits 15–8 | Bits 7–0 |
+|---|---|---|---|
+| 12 | 34 | 56 | 78 |
+| | | AH | AL |
+
+
+:::{.notes}
+
+```asm
+mov eax, 0x12345678
+
+mov ax, 0xABCD
+
+mov ah, 0x11
+
+mov al, 0x22
+
+nop
+```
+
+| Instruction | EAX | AX | AH | AL |
+|---|---|---|---|---|
+| `mov eax, 0x12345678` | 12345678 | 5678 | 56 | 78 |
+| `mov ax, 0xABCD` | 1234ABCD | ABCD | AB | CD |
+| `mov ah, 0x11` | 123411CD | 11CD | 11 | CD |
+| `mov al, 0x22` | 12341122 | 1122 | 11 | 22 |
+
+**ประเด็นสำคัญ**
+
+การใช้ EAX ได้เพียงอย่างเดียวยังไม่สามารถใช้เป็นหลักฐานว่า CPU อยู่ใน Protected Mode เพราะ CPU ตั้งแต่ 80386 สามารถใช้ Operand ขนาด 32 bits ใน Real Mode ได้เช่นกัน
+
+เราต้องตรวจสอบ CR0 และสถานะของ Code Segment ประกอบกัน
+
+:::
+
+---
+
+### 4. What Is Protected Mode?
+
+- Protected Mode เป็นรูปแบบการทำงานที่เปิดโอกาสให้ Operating System ใช้กลไกของ CPU เพื่อควบคุมการเข้าถึง Memory และทรัพยากรของระบบ
+
+- คุณสมบัติสำคัญประกอบด้วย
+    - Memory Protection
+    - Privilege Levels
+    - Segment Descriptor
+    - การรองรับ 32-bit Addressing
+    - Paging
+    - การควบคุม Privileged Instructions
+
+---
+
+### 4.1 Privilege Levels
+
+- x86 กำหนดระดับสิทธิ์ไว้ 4 ระดับ
+
+| Ring | Privilege | Typical Usage |
+|---|---|---|
+| Ring 0 | Highest | Kernel |
+| Ring 1 | Intermediate | ใช้งานตามการออกแบบระบบ |
+| Ring 2 | Intermediate | ใช้งานตามการออกแบบระบบ |
+| Ring 3 | Lowest | User Applications |
+
+---
+
+### ทำไมระบบปฏิบัติการสมัยใหม่ถึงใช้แค่ Ring 0 และ Ring 3?
+
+![](x86_protection_ring.png)
+
+---
+
+### ความตั้งใจเดิมของสถาปัตยกรรม x86
+
+- CPU ตระกูล x86 ออกแบบฟิลด์ระดับสิทธิ์ (`CPL`, `DPL`, `RPL`) ไว้ขนาด **2 บิต** ทำให้รองรับได้ **4 ระดับ (0–3)**
+
+| ระดับ (Ring) | แนวคิดการออกแบบดั้งเดิม | การใช้งานใน OS สมัยใหม่ |
+| :--- | :--- | :--- |
+| **Ring 0** | Kernel (สิทธิ์สูงสุด) | **ใช้งาน** (Kernel, Drivers) |
+| **Ring 1** | Device Drivers / System Services | *ไม่ได้ใช้งาน* |
+| **Ring 2** | I/O Libraries / Privileged Utilities | *ไม่ได้ใช้งาน* |
+| **Ring 3** | User Applications (สิทธิ์ต่ำสุด) | **ใช้งาน** (User Programs) |
+
+::: {.notes}
+
+- DPL (Descriptor Privilege Level): มีปรากฏอยู่ใน หัวข้อ 6.1 (Segment Descriptor) ในตารางคำอธิบายฟิลด์ขนาด 64 บิต โดยเขียนไว้ว่า DPL | Descriptor Privilege Level
+
+- RPL (Requested Privilege Level): มีปรากฏอยู่ใน หัวข้อ 8 (Segment Selector) (Bits 1–0) และนำไปใช้คำนวณจริงใน Exercise 1 — Segment Selector Calculation (Selector = (Index << 3) | RPL)
+
+
+- CPL คือระดับสิทธิ์ของโค้ดที่ CPU กำลังทำงานอยู่ ณ ปัจจุบัน (เก็บอยู่ใน 2 บิตล่างสุดของรีจิสเตอร์ CS)
+
+:::
+
+---
+
+### ทำไม Ring 1 และ 2 ถึงไม่ถูกใช้งาน?
+
+1. **ความเข้ากันได้ข้ามสถาปัตยกรรม (Portability)**
+   - CPU อื่น ๆ (เช่น ARM, RISC-V, MIPS) มักมีเพียง 2 โหมดหลัก คือ *Supervisor* และ *User*
+   - OS จึงออกแบบบนโมเดล 2 ระดับ เพื่อให้พอร์ตโค้ดข้ามฮาร์ดแวร์ได้ง่าย
+2. **ประสิทธิภาพ (Performance Overhead)**
+   - การสลับข้าม Ring มีต้นทุนเรื่องเวลา และไดรเวอร์ส่วนใหญ่ต้องการเข้าถึงฮาร์ดแวร์โดยตรง
+   - การรวมไว้ที่ Ring 0 จึงทำงานเร็วและซับซ้อนน้อยกว่า
+3. **ข้อจำกัดของ Paging (บิต `U/S`)**
+   - Page Table Entry ใช้บิต `U/S` (*User/Supervisor*) แยกสิทธิ์ได้แค่ 2 กลุ่มเท่านั้น
+
+---
+
+### Ring support in Linux
+
+![](linux_ring_0_3.png){width="70%"}
+
+---
+
+### คำสั่งที่ใช้ได้ในแต่ละ Ring
+
+| Instruction | Ring 0 | Ring 3 ในระบบทั่วไป |
+|---|:---:|:---:|
+| MOV AX, BX | ✅ | ✅ |
+| ADD AX, BX | ✅ | ✅ |
+| CALL | ✅ | ✅ |
+| CLI | ✅ | ❌ |
+| HLT | ✅ | ❌ |
+| MOV CR0, EAX | ✅ | ❌ |
+| LGDT | ✅ | ❌ |
+| OUT | ✅ | ขึ้นอยู่กับสิทธิ์ I/O |
+
+::: {.notes}
+หากโปรแกรมพยายาม Execute คำสั่งที่ไม่มีสิทธิ์ CPU สามารถสร้าง Exception เช่น General Protection Fault (#GP)
+:::
+
+---
+
+### 5. Segmentation in Protected Mode
+
+#### 5.1 Real Mode
+
+```asm
+mov ax, 0x1000
+mov ds, ax
+```
+
+Segment Base คำนวณได้จาก
+
+$$Segment\ Base=0x1000\times16$$
+
+---
+
+### 5.2 Protected Mode
+
+```asm
+mov ax, 0x10
+mov ds, ax
+```
+
+- ค่า 0x10 ในกรณีนี้เรียกว่า Segment Selector
+
+- CPU จะนำ Selector ไปค้นหา Segment Descriptor ที่เกี่ยวข้อง เพื่อรับข้อมูลต่อไปนี้
+    - Segment Base
+    - Segment Limit
+    - Access Rights
+    - Privilege Level
+    - Segment Type
+
+::: {.notes}
+Protected Mode: เลิกคูณ 16 แล้ว! CPU จะมองตัวเลขใน DS เป็น เลขดัชนี (Segment Selector) เพื่อไปเปิดตาราง GDT แทน
+
+mov ds, 0x10 → CPU ไม่ได้ เอา 0x10 × 16 = 0x100
+
+แต่เอา 0x10 ไปเปิด GDT ลำดับที่ 2 เพื่อไปอ่านว่า Segment Base, Limit และสิทธิ์การเข้าถึง (Access Rights) ของ Segment นั้นคืออะไร
+:::
+
+---
+
+### 5.2 Protected Mode (cont.)
+
+![](segment_protected_mode.png)
+
+:::{.notes}
+
+- CPU จะโหลดและเก็บรายละเอียด Descriptor ไว้ในส่วนภายในของ Segment Register เมื่อโหลด Selector จึงไม่จำเป็นต้องอ่าน GDT ใหม่ทุกครั้งที่เข้าถึงข้อมูล
+
+- ในเชิงเทคนิคตัวรีจิสเตอร์ DS จะมี 2 ส่วนอยู่ด้วยกัน:
+    - ส่วนที่เรามองเห็น (Visible): เก็บตัวเลข 0x10 (Segment Selector)
+    - ส่วนที่ซ่อนอยู่ข้างใน (Hidden / Cache): เก็บรายละเอียดที่ไปดึงมาจากตาราง GDT (Base, Limit, Access Rights)
+
+- เปรียบเทียบ Segmentation
+
+| Property | Real Mode | Protected Mode |
+|---|---|---|
+| Segment Register เก็บ | Segment Value | Segment Selector |
+| Base Address | Segment × 16 | จาก Descriptor |
+| Segment Limit ปกติ | 64 KiB | กำหนดผ่าน Descriptor |
+| Access Rights | ไม่มีการกำหนดแบบ Descriptor | กำหนดได้ |
+| Address Calculation | Segment × 16 + Offset | Descriptor Base + Offset |
+
+- ใน Protected Mode การคำนวณนี้ให้ Linear Address และหากเปิด Paging จะมีขั้นตอนแปลง Linear Address ไปเป็น Physical Address เพิ่มเติม
+
+:::
+
+---
+
+### 6. Global Descriptor Table (GDT)
+
+- GDT เป็นตารางที่จัดเก็บรายละเอียดของ Segment ที่ CPU สามารถเลือกใช้งานได้
+
+| Index | Selector | Descriptor | Base | Effective Limit |
+|---:|---|---|---|---|
+| 0 | `0x00` | Null Descriptor | — | — |
+| 1 | `0x08` | Code Segment | 00000000 | FFFFFFFF |
+| 2 | `0x10` | Data Segment | 00000000 | FFFFFFFF |
+
+---
+
+### 6. Global Descriptor Table (GDT) (cont.)
+
+แต่ละ Descriptor มีขนาด 8 Bytes
+$$GDT\ Size=3\times8=24\ Bytes$$
+
+::: {.notes}
+
+- แล้วทำไมต้องมีคำว่า "Effective"? (ทำไมไม่เรียก Limit เฉย ๆ)
+
+เพราะในตัว Descriptor ขนาด 64 บิต (0x00CF9A000000FFFF) มันมีที่เก็บตัวเลข Limit อยู่แค่ 20 bits (ใส่ค่าได้สูงสุดแค่ 0xFFFFF หรือ 1 MB) ไม่สามารถยัดตัวเลข 0xFFFFFFFF (32 bits) ลงไปตรง ๆ ได้ครับ
+
+Intel เลยแก้ปัญหาด้วยการใส่สวิตช์ที่ชื่อว่า Granularity Bit (G) เข้ามา:
+
+- ถ้า G = 0: ตัวเลข 20 บิตนั้นมีหน่วยเป็น Byte (ได้สูงสุด 1 MB)
+- ถ้า G = 1: ตัวเลข 20 บิตนั้นจะมีหน่วยเป็น ก้อนละ 4 KiB (4,096 Bytes) แทน
+
+$$\text{Effective Limit} = (\text{0xFFFFF} + 1) \times 4096 - 1 = \mathbf{0xFFFFFFFF}\text{ (4 GiB)}$$
+
+:::
+
+---
+
+### 6.1 Segment Descriptor
+
+- Descriptor ขนาด 64 bits ประกอบด้วยข้อมูลหลายส่วน
+
+| Field | Description |
+|---|---|
+| **Base** | ตำแหน่งเริ่มต้นของ Segment |
+| **Limit** | ขอบเขตสูงสุดของ Segment |
+| **Type** | ประเภทและสิทธิ์การเข้าถึง |
+| S | System หรือ Code/Data Descriptor |
+
+::: {.notes}
+เน้นเพียง Base, Limit, Type และ DPL ก่อน
+:::
+---
+
+### 6.1 Segment Descriptor (cont.)
+
+| Field | Description |
+|---|---|
+| DPL | Descriptor Privilege Level |
+| P | Present Bit |
+| D/B | Default Operand Size หรือ Stack Address Size ตามชนิด Segment |
+| G | Granularity |
+| AVL | Available for use by system software |
+
+::: {.notes}
+เน้นเพียง Base, Limit, Type และ DPL ก่อน
+:::
+---
+
+### Example 2 - Creating a GDT
+
+```asm
+align 8, db 0
+
+gdt:
+
+    dq 0x0000000000000000
+
+    dq 0x00CF9A000000FFFF
+
+    dq 0x00CF92000000FFFF
+
+gdt_end:
+```
+
+---
+
+### Null Descriptor
+
+- Entry แรกของ GDT สงวนไว้สำหรับ Null Selector
+
+```asm
+dq 0x0000000000000000
+```
+
+
+---
+
+### Code Segment Descriptor
+
+```asm
+dq 0x00CF9A000000FFFF
+```
+
+| ตำแหน่งไบต์ (Byte) | `[B7]` | `[B6 สูง]` | `[B6 ต่ำ]` | `[B5]` | `[B4]` | `[B3]` | `[B2]` | `[B1–B0]` |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **ค่า (Hex)** | `0x00` | `C` | `F` | `9A` | `00` | `00` | `00` | `FFFF` |
+
+
+---
+
+### Code Segment Descriptor (cont.)
+
+
+| ชิ้นส่วน | ดึงมาจากตำแหน่งไหน | ค่าที่ได้ | ความหมาย |
+| :--- | :--- | :--- | :--- |
+| **Base (32 bits)** | B7 + B4 + B3 + B2 (`00` + `00` + `00` + `00`) | `0x00000000` | เริ่มที่ตำแหน่ง 0 |
+| **Limit (20 bits)** | B6 ต่ำ + B1–B0 (`F` + `FFFF`) | `0xFFFFF` | เมื่อรวมกับ G=1 จะขยายเป็น `0xFFFFFFFF` (4 GiB) |
+
+---
+
+### Code Segment Descriptor (cont.)
+
+| ชิ้นส่วน | ดึงมาจากตำแหน่งไหน | ค่าที่ได้ | ความหมาย |
+| :--- | :--- | :--- | :--- |
+| **Flags (4 bits)** | B6 สูง (`C` = `1100` ในฐานสอง) | `G=1, D/B=1, L=0, AVL=0` | `G=1` (คูณ 4 KiB), `D/B=1` (32-bit mode) |
+| **Access Byte (8 bits)** | B5 (`9A` = `1001 1010` ในฐานสอง) | `P=1, DPL=00, S=1, Type=1010` | มีอยู่จริง, Ring 0, Descriptor Type, Code (Executable + Readable) |
+
+---
+
+1. S (Descriptor Type bit — บิตที่ 4 ของ Access Byte)
+
+ตัว S เอาไว้บอกว่า Descriptor ตัวนี้เป็น "กลุ่มโค้ด/ข้อมูลทั่วไป" หรือ "กลุ่มโครงสร้างระบบ"
+
+- S = 1: เป็น Code หรือ Data Segment (เอาไว้เก็บโค้ดโปรแกรมหรือข้อมูล/Stack ทั่วไป)
+
+- S = 0: เป็น System Segment (เอาไว้ใช้กับกลไกภายในของ CPU เช่น TSS, LDT หรือ Call Gate)
+
+---
+
+2. Type = 1010 (4 บิตล่างสุดของ Access Byte)
+พอ S = 1 แล้ว CPU ถึงจะมาอ่านความหมายของ Type ทั้ง 4 บิต โดยแยกทีละบิตจากซ้ายไปขวา:
+
+
+| บิตใน Type | ค่าใน `1010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 3 (ซ้ายสุด)** | `1` | Executable (E) | 1 = Code Segment (รันคำสั่งได้), 0 = Data Segment |
+
+---
+
+| บิตใน Type | ค่าใน `1010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 2** | `0` | Conforming (C) | 0 = Non-conforming (เรียกได้เฉพาะระดับสิทธิ์เดียวกันตามปกติ) |
+
+---
+
+| บิตใน Type | ค่าใน `1010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 1** | `1` | Readable (R) | 1 = อ่านค่าจาก Code Segment นี้ได้ (ถ้า 0 จะรันได้อย่างเดียว อ่านไม่ได้) |
+
+---
+
+| บิตใน Type | ค่าใน `1010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 0 (ขวาสุด)** | `0` | Accessed (A) | CPU จะเป็นคนเปลี่ยนบิตนี้เป็น 1 เองตอนมีการเรียกใช้ Segment นี้ครั้งแรก |
+
+
+---
+
+### Code Segment Descriptor (cont.)
+
+| Property | Value |
+|---|---|
+| Base (G=1) | 0x00000000 |
+| Effective Limit (G=1) | 0xFFFFFFFF |
+| Privilege Level (DPL) | Ring 0 |
+| Executable (Type บิต 3) | Yes |
+| Readable (Type บิต 1) | Yes |
+| Default Operand Size (D/B) | 32 bits |
+| Present (P) | Yes |
+
+---
+
+### Data Segment Descriptor
+
+```asm
+dq 0x00CF92000000FFFF
+```
+
+---
+
+1. S (Descriptor Type bit — บิตที่ 4 ของ Access Byte)
+
+ตัว S เอาไว้บอกว่า Descriptor ตัวนี้เป็น "กลุ่มโค้ด/ข้อมูลทั่วไป" หรือ "กลุ่มโครงสร้างระบบ"
+
+- S = 1: เป็น Code หรือ Data Segment (เอาไว้เก็บโค้ดโปรแกรมหรือข้อมูล/Stack ทั่วไป)
+
+- S = 0: เป็น System Segment (เอาไว้ใช้กับกลไกภายในของ CPU เช่น TSS, LDT หรือ Call Gate)
+
+---
+
+2. Type = 0010 (4 บิตล่างสุดของ Access Byte)
+พอ S = 1 แล้ว CPU ถึงจะมาอ่านความหมายของ Type ทั้ง 4 บิต โดยแยกทีละบิตจากซ้ายไปขวา:
+
+
+| บิตใน Type | ค่าใน `0010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 3 (ซ้ายสุด)** | `0` | Executable (E) | 1 = Code Segment (รันคำสั่งได้), 0 = Data Segment |
+
+---
+
+| บิตใน Type | ค่าใน `0010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 2** | `0` | Direction (DC) | 0 = Grow-up (Segment ขยายตัวขึ้นจากล่างไปบน) ส่วนถ้าเป็น 1 จะเป็น Expand-down (ขยายตัวลง มักใช้กับ Stack บางแบบ) |
+
+---
+
+| บิตใน Type | ค่าใน `0010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 1** | `1` | Writable (W) | 1 = เขียนข้อมูลลงใน Data Segment นี้ได้ (และอ่านได้ตามปกติ) ส่วนถ้าเป็น 0 จะ อ่านได้อย่างเดียว (Read-only)|
+
+---
+
+| บิตใน Type | ค่าใน `0010` | ชื่อเรียก | ความหมาย |
+| :--- | :---: | :--- | :--- |
+| **บิตที่ 0 (ขวาสุด)** | `0` | Accessed (A) | CPU จะเป็นคนเปลี่ยนบิตนี้เป็น 1 เองตอนมีการเรียกใช้ Segment นี้ครั้งแรก |
+
+
+---
+
+### Data Segment Descriptor (cont.)
+
+| Property | Value |
+|---|---|
+| Base | 0x00000000 |
+| Effective Limit | 0xFFFFFFFF |
+| Privilege Level | Ring 0 |
+| Readable | Yes |
+| Writable | Yes |
+| Stack Address Size เมื่อใช้กับ SS | 32 bits |
+| Present | Yes |
+
+---
+
+### ความต่างของ Code Segment กับ Data Segment ใน GDT
+
+
+| คุณสมบัติ | Code Segment (`0x08` / `0x9A`) | Data Segment (`0x10` / `0x92`) |
+| :--- | :---: | :---: |
+| **รันเป็นคำสั่ง CPU (Execute)** | ✅ ได้ (`E = 1`) | ❌ ไม่ได้ (`E = 0`) |
+| **อ่านข้อมูล (Read)** | ✅ ได้ (`R = 1`) | ✅ ได้ (เป็นค่าเริ่มต้น) |
+| **เขียน/แก้ไขข้อมูล (Write)** | ❌ ไม่ได้ | ✅ ได้ (`W = 1`) |
+| **ใช้กับ Segment Register ไหน** | `CS` เท่านั้น | `DS`, `ES`, `FS`, `GS`, `SS` |
+
+---
+
+### 7. Flat Memory Model
+
+- ใน Real Mode เราต้องคำนวณ
+
+$$Physical\ Address=(Segment\times16)+Offset$$
+
+- แต่เมื่อใช้ Flat Memory Model โดยกำหนด Segment Base เป็นศูนย์
+
+$$
+\begin{gathered}
+\begin{aligned}
+\text{Linear Address} &= \text{Base} + \text{Offset} \\
+&= 0 + \text{Offset}
+\end{aligned} \\
+\boxed{\text{Linear Address} = \text{Offset}}
+\end{gathered}
+$$
+
+---
+
+### 7. Flat Memory Model (cont.)
+
+- เมื่อ Paging ยังปิดอยู่ และเงื่อนไขทาง Hardware เช่น A20 รองรับ Address ที่กำลังใช้งาน
+
+$$Physical\ Address=Linear\ Address$$
+
+::: {.notes}
+
+ทำไมถึงมีเรื่อง "เปิด/ปิด A20" (A20 Gate)?
+
+1. ยุค 8086 มี Address Bus แค่ 20 เส้น (A0–A19) อ้างอิงหน่วยความจำได้แค่ 1 MiB (0x00000–0xFFFFF)
+
+2. ถ้าโปรแกรมคำนวณได้ 0x100000 (เกิน 1 MiB) ตัวเลข 1 ในบิตที่ 20 จะไม่มีสายให้ส่งออกไป จึงถูกตัดทิ้งและวนกลับไปที่ 0x00000 (เรียกว่า Wrap-around)
+
+3. พอ 80286 / 80386 มีสาย Address เพิ่มขึ้นเกิน 20 เส้น บางโปรแกรมรุ่นเก่าที่อาศัยพฤติกรรมวนกลับนี้จะทำงานพัง IBM เลยใส่สวิตช์ที่เรียกว่า A20 Gate ไว้บนเมนบอร์ด โดยตั้งค่าเริ่มต้นตอนเปิดเครื่องให้ บังคับปิดสาย A20 เป็น 0 ไว้ก่อน เพื่อให้เหมือนเครื่อง 8086 รุ่นเก่า
+:::
+
+---
+
+### Example 3 - Accessing Memory
+
+```asm
+mov eax, 0x12345678
+
+mov [0x10000], eax
+
+mov ebx, [0x10000]
+```
+
+---
+
+### Example 3 - Accessing Memory (cont.)
+
+- ภายใต้ Flat Memory Model ของเรา
+
+| Component | Value |
+|---|---|
+| DS | 0x10 |
+| Descriptor Base | 0x00000000 |
+| Offset | 0x00010000 |
+| Linear Address | 0x00010000 |
+| Data | 0x12345678 |
+
+---
+
+### Memory Layout
+
+| Physical Address | Byte |
+|---|---|
+| 0x10000 | 78 |
+| 0x10001 | 56 |
+| 0x10002 | 34 |
+| 0x10003 | 12 |
+
+---
+
+### 8. Segment Selector
+
+- ใน Protected Mode Segment Register มีขนาด 16 bits เช่นเดิม แต่ข้อมูลภายในถูกแบ่งออกเป็นสามส่วน
+
+| Bits | Field | Description |
+|---|---|---|
+| 15–3 | Index | หมายเลข Descriptor |
+| 2 | TI | Table Indicator |
+| 1–0 | RPL | Requested Privilege Level |
+
+---
+
+### 8. Segment Selector (cont.)
+
+- สำหรับ GDT
+    - TI = 0 เลือก GDT
+    - RPL = 0
+    - Descriptor แต่ละรายการมีขนาด 8 Bytes
+- ดังนั้น
+
+$$Selector=(Index\ll3)$$
+
+เมื่อ TI และ RPL เป็นศูนย์
+
+---
+
+### 8. Segment Selector (cont.)
+#### Code Segment
+
+$$
+\begin{aligned}
+Index&=1 \\
+Selector&=1\times8 \\
+&=\boxed{0x08}
+\end{aligned}
+$$
+
+#### Data Segment
+
+$$
+\begin{aligned}
+Index&=2 \\
+Selector&=2\times8 \\
+&=\boxed{0x10} \\
+\end{aligned}
+$$
+
+---
+
+### 8. Segment Selector (cont.)
+
+| Index | Selector | Binary |
+|---:|---|---|
+| 0 | 0x00 | 0000 0000 0000 0000 |
+| 1 | 0x08 | 0000 0000 0000 1000 |
+| 2 | 0x10 | 0000 0000 0001 0000 |
+
+```asm
+mov ax, 0x10
+mov ds, ax
+```
+
+---
+
+### 9. Global Descriptor Table Register (GDTR)
+
+เมื่อสร้าง GDT ขึ้นมาแล้ว CPU จะรู้ได้อย่างไรว่าตารางอยู่ใน Memory ตำแหน่งใด?
+
+- CPU มี Register สำหรับเก็บข้อมูลนี้โดยเฉพาะ เรียกว่า GDTR
+
+- ในตัวอย่างนี้ใช้โครงสร้างขนาด 6 Bytes
+
+| Field | Size |
+|---|---:|
+| GDT Limit | 16 bits |
+| GDT Base Address | 32 bits |
+
+---
+
+
+### Example 4 — Creating GDTR Data
+
+```asm
+gdtr:
+
+    dw gdt_end - gdt - 1
+
+    dd gdt
+```
+
+---
+
+### GDT Limit
+
+เนื่องจาก GDT ของเรามีขนาด 24 Bytes
+
+$$
+\begin {aligned}
+Limit&=24-1 \\
+&=23 \\
+&=\boxed{0x17}
+\end {aligned}
+$$
+
+:::{.notes}
+
+ทำไมต้องลบ 1?
+เพราะ Limit ระบุ Offset สุดท้ายที่อนุญาต
+
+| Byte Index | Description |
+|---|---|
+| 0–7 | Null Descriptor |
+| 8–15 | Code Descriptor |
+| 16–23 | Data Descriptor |
+
+ดังนั้น Byte สุดท้ายคือหมายเลข 23
+:::
+
+---
+
+### LGDT Instruction
+
+- คำสั่งนี้จะโหลดตำแหน่งและขอบเขตของ GDT เข้า GDTR
+
+```asm
+lgdt [gdtr]
+```
+
+---
+
+### LGDT Instruction (cont.)
+
+![](lgdt.png){width="40%"}
+
+:::{.notes}
+สำหรับโค้ดที่ผมเตรียมไว้ GDT อยู่ที่ Address 0x8058 ซึ่งอยู่ในช่วงที่ LGDT แบบ 16-bit สามารถโหลด Base ได้โดยตรง
+:::
+
+---
+
+### 10. Control Register 0 (CR0)
+
+นอกจาก General-Purpose Registers และ Segment Registers แล้ว x86 ยังมี Control Registers สำหรับควบคุมการทำงานของ CPU
+
+| Register | Purpose |
+|---|---|
+| CR0 | ควบคุม Operating Mode และคุณสมบัติพื้นฐาน |
+| CR2 | เก็บ Linear Address ที่เกี่ยวข้องกับ Page Fault |
+| CR3 | ระบุตำแหน่งโครงสร้าง Paging |
+| CR4 | ควบคุมคุณสมบัติเพิ่มเติมของ CPU |
+
+- สนใจ CR0 เพียงตัวเดียว
+
+::: {.notes}
+
+ใน Lab นี้เราจะสนใจ CR0 เพียงตัวเดียว
+::: 
+
+---
+
+### Important CR0 Bits
+
+| Bit | Name | Description |
+|---:|---|---|
+| 0 | PE | Protection Enable |
+| 1 | MP | Monitor Coprocessor |
+| 2 | EM | Emulation |
+| 3 | TS | Task Switched |
+| 16 | WP | Write Protect |
+| 31 | PG | Paging Enable |
+
+---
+
+### Protection Enable Bit
+
+| CR0.PE | Mode |
+|---:|---|
+| 0 | Real Mode |
+| 1 | Protected Mode ในบริบทของ Lab นี้ |
+
+---
+
+### Example 5 — Enabling Protected Mode
+
+:::: {.columns}
+
+:::{.column}
+
+```asm
+mov eax, cr0
+
+or eax, 1
+
+mov cr0, eax
+```
+:::
+
+::: {.column}
+#### Step 1 — Read CR0
+
+อ่านค่าปัจจุบันของ CR0 มาเก็บใน EAX
+
+```asm
+mov eax, cr0
+```
+
+สมมติว่า `CR0 = 0x00000010`
+
+:::
+
+::::
+
+---
+
+### Example 5 — Enabling Protected Mode (cont.)
+
+:::: {.columns}
+
+:::{.column}
+
+```asm
+mov eax, cr0
+
+or eax, 1
+
+mov cr0, eax
+```
+:::
+
+::: {.column}
+
+#### Step 2 — Set Bit 0
+
+```asm
+or eax, 1
+```
+
+| Operation | Binary (8 bits ล่าง) |
+|---|---|
+| EAX | `00010000` |
+| OR 1 | `00000001` |
+| Result | `00010001` |
+
+ผลลัพธ์ `EAX = 0x00000011`
+
+:::
+
+::::
+
+---
+
+### Example 5 — Enabling Protected Mode (cont.)
+
+:::: {.columns}
+
+:::{.column}
+
+```asm
+mov eax, cr0
+
+or eax, 1
+
+mov cr0, eax
+```
+:::
+
+::: {.column}
+
+#### Step 3 — Write CR0
+
+```asm
+mov cr0, eax
+```
+
+เมื่อ PE เปลี่ยนเป็น 1 CPU จะเข้าสู่ Protected Mode และเราต้องโหลด Code Segment ที่เหมาะสมต่อทันที
+
+:::
+
+::::
+
+::: {.notes}
+
+ทำไมจึงไม่เขียนแบบนี้?
+
+```asm
+mov eax, 1
+mov cr0, eax
+```
+1. ทำไมต้องใช้ OR (ไม่ใช้ mov cr0, 1)?
+
+รีจิสเตอร์ CR0 (Control Register 0) ขนาด 32 บิต เก็บแฟล็กควบคุม CPU ไว้หลายตัวพร้อมกัน (เช่น Caching, FPU, Paging ฯลฯ) ไม่ได้มีแค่บิตเข้า Protected Mode อย่างเดียว
+
+- บิตที่ 0 (PE — Protection Enable): คือสวิตช์เข้า Protected Mode (0 = Real Mode, 1 = Protected Mode)
+
+- บิตที่ 1–31: คือสวิตช์ระบบอื่น ๆ ที่ BIOS หรือฮาร์ดแวร์อาจตั้งค่าเอาไว้ก่อนหน้าแล้ว
+
+ถ้าเราเผลอเขียน mov eax, 1 แล้วโยนกลับเข้า cr0 บิตที่ 1–31 ทั้งหมดจะถูก ล้างเป็น 0 ซึ่งอาจทำให้การตั้งค่าระบบอื่น ๆ พังได้
+
+```
+eax (ค่าเดิมจาก cr0) :  xxxx xxxx ... xxxx xxx0   (สมมติบิต 0 เป็น 0)
+  ค่า 1 (0x00000001)  :  0000 0000 ... 0000 0001
+  ----------------------------------------------  OR
+  eax (ผลลัพธ์ใหม่)    :  xxxx xxxx ... xxxx xxx1   (บิต 0 เป็น 1, บิตอื่นเหมือนเดิมเป๊ะ)
+```
+
+สรุป 3 บรรทัดรวมกัน
+1. mov eax, cr0 — อ่านค่าปัจจุบันของ CR0 ออกมาเก็บใน eax ก่อน (เพราะ CPU ไม่อนุญาตให้สั่ง or cr0, 1 โดยตรง)
+
+2. or eax, 1 — บังคับเฉพาะบิตที่ 0 (PE) ให้เป็น 1 ส่วนบิตที่เหลือคงค่าเดิมไว้
+
+3. mov cr0, eax — เขียนค่าที่แก้แล้วกลับเข้าไปใน CR0 เพื่อ สลับ CPU เข้าสู่ Protected Mode ครับ
+:::
+
+---
+
+### 11. Far Jump and Changing Code Segment
+
+หลังจากเปิด Protection Enable Bit แล้ว
+
+```asm
+mov eax, cr0
+or eax, 1
+mov cr0, eax
+```
+
+เราจะใช้
+
+```asm
+jmp 0x08:pm_entry
+```
+
+เพื่อโหลด CS ด้วย Code Segment Selector ที่เราสร้างไว้ใน GDT และเปลี่ยนไป Execute คำสั่งภายใต้ Code Segment แบบ 32-bit
+
+| Component | Meaning |
+|---|---|
+| `0x08` | Code Segment Selector |
+| `pm_entry` | Offset ของคำสั่งปลายทาง |
+
+---
+
+### Far Jump ใน Real Mode
+
+```asm
+jmp 0x0000:0x8000
+```
+
+$$Physical\ Address=(0\times16)+0x8000$$
+
+### Far Jump ใน Protected Mode
+
+```asm
+jmp 0x08:pm_entry
+```
+
+$$Linear\ Address=DescriptorBase+Offset$$
+
+---
+
+
+![](16bit_to_32bit.png)
+
+:::{.notes}
+
+1. จุดเริ่มต้น (01): 16-bit Real Mode — โหมดเริ่มต้นตอนเปิดเครื่อง (จำกัดหน่วยความจำ 1 MB, ใช้ Segment:Offset แบบ 16 บิต)
+
+2. จุดเปลี่ยนผ่าน (02–04): LGDT และ Set CR0.PE = 1 — โหลดตาราง GDT แล้วเปิดสวิตช์เข้าสู่ Protected Mode
+
+3. จุดจบและเริ่มรัน 32-bit (05–08): Far JMP 0x08:pm_entry — โหลด Code Segment Descriptor (0x08) ซึ่งมีค่า D/B = 1 (Default size = 32 bits) ทำให้ CPU สลับมาตีความคำสั่งและใช้ Address แบบ 32-bit ได้เต็มรูปแบบครับ
+:::
+
+---
+
+### 12. BITS 16 vs. BITS 32
+
+เป็น **Assembler Directives** ที่ใช้บอก NASM ว่าโค้ดส่วนนี้จะถูกรันบน CPU ที่อยู่ในโหมดใด เพื่อให้ NASM เข้ารหัส Machine Code ได้สอดคล้องกับโหมดนั้น (ไม่ได้เป็นคำสั่งที่ทำให้ CPU เปลี่ยนโหมดเอง)
+
+- เมื่อเจอ `bits 16` — NASM จะเข้ารหัสโดยถือว่า **Default Operand/Address Size เป็น 16-bit** (หากมีคำสั่ง 32-bit จะเติม prefix `0x66` / `0x67` ให้)
+
+```asm
+bits 16
+```
+- เมื่อเจอ `bits 32` — NASM จะเข้ารหัสโดยถือว่า **Default Operand/Address Size เป็น 32-bit** (หากมีคำสั่ง 16-bit จะเติม prefix `0x66` / `0x67` ให้)
+
+
+```asm
+bits 32
+```
+
+---
+
+### Example Prefix Operand Size
+
+- ในกรณี Operand ขนาด 16-bit (ax)
+- Byte 0x66 คือ Operand-Size Override Prefix
+
+```asm
+mov ax, 5
+```
+
+| NASM Mode | Machine Code | Size |
+|---|---|---:|
+| BITS 16 | `B8 05 00` | 3 Bytes |
+| BITS 32 | `66 B8 05 00` | 4 Bytes |
+
+---
+
+### Example Prefix Operand Size (cont.)
+
+- ในกรณี Operand ขนาด 32-bit (eax)
+- Byte 0x66 คือ Operand-Size Override Prefix
+
+```asm
+mov eax, 5
+```
+
+| NASM Mode | Machine Code | Size |
+|---|---|---:|
+| BITS 16 | `66 B8 05 00 00 00` | 6 Bytes |
+| BITS 32 | `B8 05 00 00 00` | 5 Bytes |
+
+---
+
+### Example Prefix Address Size
+
+- ในกรณี Memory Addressing ขนาด 16-bit (`[bx]`)
+- Byte `0x67` คือ Address-Size Override Prefix
+
+```asm
+mov al, [bx]
+```
+
+| NASM Mode | Machine Code | Size |
+| :--- | :--- | ---: |
+| BITS 16 | `8A 07` | 2 Bytes |
+| BITS 32 | `67 8A 07` | 3 Bytes |
+
+---
+
+### Example Prefix Address Size (cont.)
+
+- ในกรณี Memory Addressing ขนาด 32-bit (`[ebx]`)
+- Byte `0x67` คือ Address-Size Override Prefix
+
+```asm
+mov al, [ebx]
+```
+
+| NASM Mode | Machine Code | Size |
+| :--- | :--- | ---: |
+| BITS 16 | `67 8A 03` | 3 Bytes |
+| BITS 32 | `8A 03` | 2 Bytes |
+
+
+---
+
+### CPU Mode
+
+ส่วนการเปลี่ยน CPU Mode เป็นหน้าที่ของคำสั่งที่ CPU Execute จริง
+
+| Statement | ผู้ดำเนินการ | Purpose |
+|---|---|---|
+| `bits 16` | NASM | สร้าง Machine Code ตามค่าเริ่มต้นแบบ 16-bit |
+| `lgdt [gdtr]` | CPU | โหลด GDTR |
+| `mov cr0, eax` | CPU | กำหนด Control Register (เปิดบิต PE = 1 เพื่อเข้า Protected Mode) |
+
+---
+
+### CPU Mode (cont.)
+
+| Statement | ผู้ดำเนินการ | Purpose |
+|---|---|---|
+| `jmp 0x08:pm_entry` | CPU | โหลด Code Segment ใหม่ (CS = 0x08) และ flush prefetch queue เพื่อเริ่มรันแบบ 32-bit |
+| `bits 32` | NASM | สร้าง Machine Code ตามค่าเริ่มต้นแบบ 32-bit |
+
+---
+
+### 13. Initializing 32-bit Protected Mode
+
+หลังจากเข้าสู่ Code Segment แบบ 32-bit แล้ว เราต้องกำหนดค่า Segment Registers อื่นและเตรียม Stack ใหม่
+
+```asm
+bits 32
+
+pm_entry:
+
+    mov ax, 0x10
+
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    mov ss, ax
+    mov esp, 0x90000
+```
+
+---
+
+### 13. Initializing 32-bit Protected Mode
+
+| Register | Value | Description |
+|---|---|---|
+| CS | 0x08 | Code Segment Selector |
+| DS | 0x10 | Data Segment Selector |
+| ES | 0x10 | Extra Segment Selector |
+| FS | 0x10 | Additional Segment |
+| GS | 0x10 | Additional Segment |
+| SS | 0x10 | Stack Segment Selector |
+| ESP | 0x90000 | Initial Stack Pointer |
+
+:::{.notes}
+
+ทำไม ESP จึงเป็น 0x90000?
+ผมเลือกตำแหน่งนี้สำหรับการทดลองบน QEMU เพื่อให้ Stack อยู่ห่างจากพื้นที่ Bootloader และ Stage 2 และยังอยู่ต่ำกว่า 1 MiB
+
+ในการพัฒนา OS จริงต้องตรวจสอบ Memory Map ก่อนเลือกพื้นที่ใช้งาน
+
+:::
+
+
+---
+
+### 16-bit Stack vs 32-bit Stack
+
+
+| Property | 16-bit | 32-bit |
+|---|---|---|
+| Stack Pointer | SP | ESP |
+| Base Pointer | BP | EBP |
+| Default PUSH Size | 2 Bytes | 4 Bytes |
+| Default POP Size | 2 Bytes | 4 Bytes |
+| Near CALL Return Address | 2 Bytes | 4 Bytes |
+
+---
+
+### Example 7 - 32-bit Stack
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov eax, 0x12345678
+
+push eax
+
+pop ebx
+
+nop
+```
+
+:::
+
+::: {.column}
+
+#### Step 1 — Initial State
+
+```
+ESP = 0x00090000
+EAX = 0x12345678
+```
+
+:::
+
+::::
+
+---
+
+### Example 7 - 32-bit Stack (cont.)
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov eax, 0x12345678
+
+push eax
+
+pop ebx
+
+nop
+```
+
+:::
+
+::: {.column}
+
+#### Step 2 — PUSH EAX
+
+$$
+\begin{aligned}
+ESP&=0x90000-4 \\
+&=\boxed{0x8FFFC}
+\end{aligned}
+$$
+
+:::
+
+::::
+
+
+---
+
+### Example 7 - 32-bit Stack (cont.)
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov eax, 0x12345678
+
+push eax
+
+pop ebx
+
+nop
+```
+
+:::
+
+::: {.column}
+
+#### Memory Layout
+
+| Address | Data |
+|---|---|
+| `0x8FFFF` | 12 |
+| `0x8FFFE` | 34 |
+| `0x8FFFD` | 56 |
+| `0x8FFFC` | 78 ← ESP |
+
+
+:::
+
+::::
+
+---
+
+### Example 7 - 32-bit Stack (cont.)
+
+::::{.columns}
+
+:::{.column}
+
+```asm
+mov eax, 0x12345678
+
+push eax
+
+pop ebx
+
+nop
+```
+
+:::
+
+::: {.column}
+
+#### Step 3 — POP EBX
+
+```
+EBX = 0x12345678
+ESP = 0x00090000
+```
+
+
+:::
+
+::::
+
+---
+
+### A20 Gate
+
+- พิจารณา Logical Address ใน Real Mode เพื่อคำนวณหา Physical Address
+
+```
+FFFF:0010
+```
+
+$$
+\begin{aligned}
+\text{Physical Address}&=(0xFFFF\times16)+0x0010 \\
+&=0xFFFF0+0x0010 \\
+&=\boxed{0x100000}
+\end{aligned}
+$$
+
+
+---
+
+### A20 Gate (cont.)
+
+- Address นี้ตรงกับตำแหน่ง 1 MiB พอดี และต้องใช้ Address Bit หมายเลข 20 
+
+- Intel 8086 ดั้งเดิมมี Address Bus เพียง 20 bits (0-19) จึงเกิด Address Wraparound
+
+| A20 | Address ที่ร้องขอ | Address ที่เข้าถึง |
+|---|---|---|
+| Disabled | 0x100000 | 0x000000 |
+| Enabled | 0x100000 | 0x100000 |
+
+::: {.notes}
+ทำไมจึงสำคัญ?
+Kernel จำนวนมากนิยมโหลดไว้ที่ Address ตั้งแต่ 1 MiB ขึ้นไป หาก A20 ถูกปิดอยู่ การเข้าถึง Memory อาจไปทับข้อมูลบริเวณต่ำกว่า 1 MiB
+
+สำหรับ Lab 10 นี้ ผมออกแบบให้ Address ที่มีการใช้งานจริงทั้งหมดอยู่ต่ำกว่า 1 MiB จึงสามารถแยกหัวข้อการตรวจสอบและเปิด A20 ไปไว้ใน Lab 11 ได้
+
+- ระบบเก่าจะปิด A20 เอาไว้เป็นค่า Default หรือบางทีต้องการเข้าถึง RAM เกิน 1 MiB ถึงค่อยเปิด
+- แต่ถ้าระบบใหม่ๆ จะเปิดเอาไว้อยู่แล้ว
+:::
+
+---
+
+### 15. Implementing Protected Mode
+
+- Stage 1: อ่าน Sector 2 and load Stage 2 at 0x8000
+- Stage 2: Prepare Protected Mode, enter 32-bit Protected Mode
+
+---
+
+### 15. Implementing Protected Mode (cont.)
+
+- วิเคราะห์การทำงานของโปรแกรม
+
+| Phase | CPU Environment | Operation |
+|---|---|---|
+| 1 | Real Mode | Execute Stage 1 |
+| 2 | Real Mode | Load Stage 2 |
+| 3 | Real Mode | Display Real Mode Message |
+| 4 | Real Mode | Disable Interrupts |
+| 5 | Real Mode | Load GDT |
+| 6 | Mode Transition | Set CR0.PE |
+
+::: {.notes}
+ในโค้ดจริง CLI ทำงานตั้งแต่เริ่ม Stage 2 ก่อนแสดงข้อความ เพื่อป้องกัน Maskable Interrupt ระหว่างเตรียมเปลี่ยน Mode
+:::
+---
+
+### 15. Implementing Protected Mode (cont.)
+
+| Phase | CPU Environment | Operation |
+|---|---|---|
+| 7 | Protected Mode | Far Jump |
+| 8 | 32-bit Protected Mode | Initialize Segment Registers |
+| 9 | 32-bit Protected Mode | Initialize ESP |
+| 10 | 32-bit Protected Mode | Display Protected Mode Message |
+| 11 | 32-bit Protected Mode | Test PUSH and POP |
+
+::: {.notes}
+ในโค้ดจริง CLI ทำงานตั้งแต่เริ่ม Stage 2 ก่อนแสดงข้อความ เพื่อป้องกัน Maskable Interrupt ระหว่างเตรียมเปลี่ยน Mode
+:::
+
+---
+
+### 16. Why Can't We Continue Using BIOS Interrupts?
+
+- ใน Real Mode CPU ใช้ IVT เพื่อหาตำแหน่ง BIOS Handler
+
+```asm
+mov ah, 0x0E
+mov al, 'A'
+
+int 0x10
+```
+
+---
+
+### 16. Why Can't We Continue Using BIOS Interrupts? (cont.)
+
+- แต่เมื่อเข้าสู่ Protected Mode กลไก Interrupt จะใช้โครงสร้างที่เรียกว่า Interrupt Descriptor Table (IDT)
+
+- เราจึงใช้ `out` เพื่อแสดงข้อความผ่าน QEMU Debug Port แทนการเรียก BIOS หลังเปลี่ยน Mode
+
+```asm
+out 0xE9, al
+```
+
+::: {.notes}
+
+ทำไมยังไม่ใช้ STI?
+ใน Lab นี้เรายังไม่ได้สร้าง IDT และ Interrupt Handlers ที่เหมาะสมสำหรับ Protected Mode
+
+จึงจำเป็นต้องคง IF = 0 ไว้ก่อน
+
+ถ้าพยายามเปิด Interrupt โดยยังไม่ได้เตรียม Environment ให้ถูกต้อง อาจเกิด Exception ต่อเนื่องจนถึง Triple Fault และ CPU Reset
+
+อย่างไรก็ตาม CLI ไม่ได้ป้องกัน CPU Exceptions หรือ NMI ดังนั้นโค้ดและ Descriptor ยังต้องถูกต้องด้วย
+:::
+
+---
+
+| Property | Real Mode | 32-bit Protected Mode |
+|---|---|---|
+| Interrupt Table | IVT | IDT |
+| Entry Size | 4 Bytes | 8 Bytes |
+| Handler Address | Segment:Offset | Selector และ Offset |
+| Privilege Checking | ไม่มีแบบ Protected Mode | รองรับ |
+| Legacy BIOS Handler | เรียกใช้ได้โดยตรง | ต้องใช้กลไกเพิ่มเติม |
+
+::: {.notes}
+
+ทำไมยังไม่ใช้ STI?
+ใน Lab นี้เรายังไม่ได้สร้าง IDT และ Interrupt Handlers ที่เหมาะสมสำหรับ Protected Mode
+
+จึงจำเป็นต้องคง IF = 0 ไว้ก่อน
+
+ถ้าพยายามเปิด Interrupt โดยยังไม่ได้เตรียม Environment ให้ถูกต้อง อาจเกิด Exception ต่อเนื่องจนถึง Triple Fault และ CPU Reset
+
+อย่างไรก็ตาม CLI ไม่ได้ป้องกัน CPU Exceptions หรือ NMI ดังนั้นโค้ดและ Descriptor ยังต้องถูกต้องด้วย
+:::
+---
+
+### 17. Running
+
+::: {.notes}
+
+```bash
+cd bootloader/lab10
+make run
+```
+
+:::
+
+- OUTPUT
+
+```
+Stage 1 - reading sector 2
+Stage 2 - Real Mode
+Stage 2 - 32-bit Protected Mode
+```
+
+---
+
+### Debug
+
+| Register | Before LGDT | After Far Jump | Before HLT |
+|---|---|---|---|
+| CR0.PE | 0 | 1 | 1 |
+| CS | 0000 | 0008 | 0008 |
+| DS | 0000 | 0000 | 0010 |
+| SS | 0000 | 0000 | 0010 |
+| ESP | SP เดิม | SP เดิม | 00090000 |
+| EBX | — | — | 12345678 |
+
+::: {.notes}
+
+- Terminal 1
+
+```bash
+make debug
+```
+
+- Terminal 2
+
+```bash
+cd bootloader/lab10
+gdb -q -x trace.gdb
+```
+
+ถ้า Terminal ที่สองอยู่ใน Directory lab10 แล้ว ให้ข้ามคำสั่ง cd
+
+ผมเตรียม GDB Script สำหรับหยุดและแสดง CPU State สามตำแหน่งไว้ให้แล้ว โดยใช้ Port 1236 เพื่อแยกจาก Lab ก่อนหน้า
+
+
+- ให้สังเกตค่า CR0 โดยเฉพาะ Bit 0 (ดูจาก บิต 0 สุดท้าย ที่เหลือไม่ต้องสนใจ)
+
+```bash
+p/x $cr0
+```
+
+- ตรวจสอบ GDT จะเห็นได้ว่า data segment จะโดนเปลี่ยน
+
+```bash
+x/3gx 0x8058
+```
+- สาเหตุเกิดจาก CPU เองเป็นคนเข้าไปแก้บิตที่ 0 ของ Access Byte (Accessed bit) ให้เป็น 1 โดยอัตโนมัติครับ:
+    - 0x92 = 1001 0010₂ → บิตที่ 0 (A = Accessed) เป็น 0 (ค่าตั้งต้นที่คุณเขียนไว้ใน stage2.asm)
+    - 0x93 = 1001 0011₂ → บิตที่ 0 (A = Accessed) เป็น 1
+
+- พอเปลี่ยนเป็น 1 เพื่อบอกว่า Segment นี้ถูกใช้งานแล้ว
+
+- ตรวจสอบ Stack
+
+```bash
+x/1wx 0x8fffc
+```
+
+- OUTPUT
+
+```bash
+0x8fffc: 0x12345678
+```
+
+| Register | ผลทดสอบ |
+|---|---|
+| EIP | 0x804A |
+| CR0 | 0x11 |
+| CS | 0x08 |
+| DS | 0x10 |
+| ESP | 0x90000 |
+| EBX | 0x12345678 |
+
+:::
+
+---
+
+## Loading and Executing a C Kernel
+
+---
+
+### Normal C Program Execution
+
+![](normal_c_execution.png)
+
+::: {.notes}
+
+ในระบบ Linux ปกติ Kernel และ Runtime Environment ช่วยจัดเตรียมสิ่งต่าง ๆ ให้โปรแกรมก่อนเรียก main()
+
+แต่ถ้าเรากำลังเขียน Kernel เอง จะยังไม่มี Operating System มาทำหน้าที่เหล่านี้ให้
+:::
+
+---
+
+### Hosted vs Freestanding Environment
+
+ภาษา C รองรับ Execution Environment สองรูปแบบหลัก
+
+1. Hosted Environment
+- เป็น Environment ที่มีสิ่งอำนวยความสะดวกตามมาตรฐาน Hosted C เช่น Standard Library และกลไกเริ่มต้นโปรแกรม
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+int main(void)
+{
+    int *p = malloc(sizeof(int));
+    if (p == NULL)
+        return 1;
+    *p = 100;
+    printf("%d\n", *p);
+    free(p);
+    return 0;
+}
+```
+
+---
+
+2. Freestanding Environment
+- เป็น Environment ที่สามารถทำงานได้โดยไม่มีระบบปฏิบัติการรองรับ และมีข้อกำหนดเกี่ยวกับ Standard Library จำกัดกว่า Hosted Environment
+
+:::: {.columns}
+
+
+::: {.column}
+
+- พบได้ในงานประเภท
+    - Operating System Kernel
+    - Bootloader
+    - Embedded Systems
+    - Firmware
+    - Bare-metal Programming
+:::
+
+:::{.column}
+
+```c
+void kmain(void)
+{
+    while (1) {
+    }
+}
+```
+:::
+
+::::
+
+---
+
+### GCC Option
+
+```bash
+gcc -m32 -ffreestanding -c kernel.c -o kernel.o
+```
+
+
+
+- `-ffreestanding` เป็นการแจ้ง GCC ว่าโปรแกรมจะทำงานใน Freestanding Environment 
+- และ -m32 เพื่อบอกให้ compiler คอมไพล์โค้ดออกมาเป็น สถาปัตยกรรม x86 แบบ 32-bit (i386)
+
+- ในการทำ Bootable Kernel จะมีขั้นตอนอื่นๆเพิ่มเติมเช่น Link และ Load
+
+---
+
+### Compilation Process
+
+```bash
+gcc main.c -o main
+```
+
+![](compilation_process.png)
+
+---
+
+### Compilation Process (cont.)
+
+| Stage | Input | Output | Tool |
+|---|---|---|---|
+| Preprocessing | `.c` | `.i` | CPP |
+| Compilation | `.i` | `.s` | GCC Compiler |
+| Assembling | `.s` | `.o` | GNU Assembler |
+| Linking | `.o` | Executable | GNU Linker |
+
+---
+
+### Example 1 — Observing Compilation Stages
+
+```c {filename="example.c"}
+#define VALUE 10
+
+int add(int a, int b)
+{
+    return a + b;
+}
+
+int main(void)
+{
+    int result = add(VALUE, 20);
+
+    return result;
+}
+```
+
+---
+
+### Step 1 - Preprocessing
+
+```bash
+gcc -E example.c -o example.i
+```
+
+
+:::{.notes}
+
+- ดูข้างในไฟล์
+
+```bash
+cat example.i
+```
+
+- OUTPUT
+
+```c
+int result = add(10, 20);
+```
+:::
+
+---
+
+### Step 2 - Compilation
+
+- Assembly ที่ GCC สร้างอาจแตกต่างกันตาม Architecture, Compiler Version และ Optimization Level
+
+:::{.notes}
+
+
+- compile ปกติ (ระบบจะเปิดฟีเจอร์ความปลอดภัยอย่าง Intel CET (endbr64) และ Debug/Unwind info (.cfi_*) มาให้เป็นค่าเริ่มต้น)
+
+```bash
+gcc -S -O0 -masm=intel example.c -o example.s
+```
+
+- อันนี้จะตัด metadata ออก
+
+```bash
+gcc -S -O0 -masm=intel -fno-asynchronous-unwind-tables -fno-dwarf2-cfi-asm -fcf-protection=none -fno-ident example.c -o example.s
+```
+
+
+```bash
+cat example.s
+```
+
+- OUTPUT
+
+```asm
+add:
+    push rbp
+    mov rbp, rsp
+
+    mov DWORD PTR -4[rbp], edi
+    mov DWORD PTR -8[rbp], esi
+
+    mov edx, DWORD PTR -4[rbp]
+    mov eax, DWORD PTR -8[rbp]
+
+    add eax, edx
+
+    pop rbp
+    ret
+```
+:::
+
+```bash
+gcc -S -O0 -masm=intel example.c -o example.s
+```
+
+---
+
+### Step 3 - Assembling
+
+```bash
+gcc -c example.c -o example.o
+```
+
+::: {.notes}
+
+- ตรวจสอบ
+
+```bash
+file example.o
+```
+
+- OUTPUT
+
+```
+example.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+```
+
+:::
+
+---
+
+### Step 4 - Linking
+
+```bash
+gcc example.o -o example
+```
+
+::: {.notes}
+
+- ตรวจสอบ
+
+```bash
+file example
+```
+
+```
+example: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=251403ac58696d8314f7c851c505a25de8788972, for GNU/Linux 3.2.0, not stripped
+```
+
+- แล้วทดลองรัน
+
+```bash
+./example
+echo $?
+```
+
+- OUTPUT
+
+```bash
+30
+```
+
+GCC เป็น Compiler Driver ที่สามารถประสานงานหลายขั้นตอน รวมถึงเรียก Assembler และ Linker ให้ผู้พัฒนาได้
+
+เมื่อเราสร้าง Kernel เราจะเข้ามาควบคุมขั้นตอนเหล่านี้ละเอียดขึ้น
+:::
+
+---
+
+### Object Files and Symbols
+
+### Example 2 - Multiple Source Files
+
+```c{filename="add.c"}
+int add(int a, int b)
+{
+    return a + b;
+}
+```
+
+```c{filename="main.c"}
+extern int add(int a, int b);
+
+int main(void)
+{
+    return add(10, 20);
+}
+```
+
+- compile แยกกัน
+
+```bash
+gcc -c add.c -o add.o
+gcc -c main.c -o main.o
+```
+
+
+---
+
+### Symbol Table
+
+
+:::: {.columns}
+
+:::{.column}
+
+```bash 
+nm add.o
+```
+
+- OUTPUT
+
+```txt
+0000000000000000 T add
+```
+
+:::
+
+:::{.column}
+
+
+```bash
+nm main.o
+```
+
+- OUTPUT
+
+```txt
+                 U add
+0000000000000000 T main
+```
+
+:::
+::::
+
+| Symbol Type | Meaning |
+|---|---|
+| T | Symbol อยู่ใน Code Section |
+| D | Initialized Data |
+| B | BSS |
+| R | Read-only Data |
+| U | Undefined Symbol |
+
+:::{.notes}
+ตัว U add ใน main.o หมายความว่า main.o ต้องการเรียกใช้ Function add แต่ยังไม่มีตำแหน่งของ Function ดังกล่าวอยู่ใน Object File นี้
+:::
+
+---
+
+### Link File
+
+#### Partial Linking (Relocatable Linking)
+
+```bash
+ld -r main.o add.o -o combined.o
+```
+
+- ดูสถานะ Symbol
+
+```bash
+nm combined.o
+```
+
+- OUTPUT
+
+```
+0000000000000019 T add
+0000000000000000 T main
+```
+
+---
+
+#### Excutable File
+
+```bash
+gcc combined.o -o program
+```
+
+- หรือ
+
+```bash
+gcc main.o add.o -o program
+```
+
+![](link_program.png)
+
+---
+
+### Calling C Functions from Assembly
+
+:::: {.columns}
+
+::: {.column}
+
+```asm
+bits 32
+
+global _start
+extern kmain
+
+section .text
+
+_start:
+
+    call kmain
+
+    cli
+
+stop:
+    hlt
+    jmp stop
+```
+
+:::
+
+::: {.column}
+
+```c
+void kmain(void)
+{
+    int a = 5;
+    int b = 3;
+
+    int result = a + b;
+}
+```
+
+:::
+::::
+
+---
+
+![](combine_c_and_assembly.png)
+
+---
+
+### GLOBAL and EXTERN
+
+| NASM Directive | Description |
+|---|---|
+| `global _start` | ประกาศ Symbol ให้ Object File อื่นอ้างถึงได้ |
+| `extern kmain` | ประกาศว่า Symbol นี้ถูกนิยามไว้ภายนอก |
+| `call kmain` | เรียก Function โดย Linker จะช่วยแก้ไขตำแหน่งปลายทาง |
+
+::: {.notes}
+ใครเป็นผู้กำหนดชื่อ kmain()?
+- ผู้พัฒนา Kernel เป็นผู้กำหนดเอง
+
+สามารถตั้งชื่ออื่นได้ เช่น
+
+```c
+void kernel_main(void)
+{
+}
+```
+- แล้วเปลี่ยน Assembly เป็น
+
+```asm
+extern kernel_main
+
+call kernel_main
+```
+
+- ชื่อ kmain() เป็นธรรมเนียมที่นิยมใช้ในการพัฒนา Kernel
+
+:::
+
+---
+
+### ELF File Structure
+
+ELF ย่อมาจาก Executable and Linkable Format
+
+เป็นรูปแบบไฟล์ที่ใช้จัดเก็บ Object Files, Executable Files และ Shared Libraries บนระบบ Unix-like หลายระบบ
+
+
+---
+
+### Important ELF Sections
+
+| Section | Description |
+|---|---|
+| `.text` | Machine Instructions |
+| `.rodata` | Read-only Data |
+| `.data` | Initialized Global และ Static Variables |
+| `.bss` | Zero-initialized และ Uninitialized Static Storage |
+| `.symtab` | Symbol Table |
+| `.strtab` | Symbol Names |
+| `.debug_info` | Debug Information |
+| `.debug_line` | Source Line Information |
+
+---
+
