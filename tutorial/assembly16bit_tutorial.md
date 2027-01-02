@@ -9589,3 +9589,931 @@ ELF ย่อมาจาก Executable and Linkable Format
 
 ---
 
+### Exercise 3 — Global vs Local Variables
+
+
+```c
+int a = 100;
+
+int b;
+
+const int c = 50;
+
+void kmain(void)
+{
+    int x = 10;
+    int y = 20;
+
+    b = x + y + a + c;
+}
+```
+
+---
+
+- โดยทั่วไปเมื่อ Compile แบบไม่ Optimize จะมีการจัดเก็บดังนี้
+
+| Component | Typical Location |
+|---|---|
+| `a` | `.data` |
+| `b` | `.bss` |
+| `c` | `.data` |
+| `message` | `.rodata` |
+| `add()` | `.text` |
+| `result` | Stack หรือ Register |
+| `x`, `y` | Stack หรือ Register ตาม Calling Convention |
+
+
+::: {.notes}
+
+- To check
+
+```bash
+nm add.o
+```
+
+- D a → ตัวพิมพ์ใหญ่ D = อยู่ใน section .data (global ที่กำหนดค่าเริ่มต้นแล้ว)
+
+- B b → ตัวพิมพ์ใหญ่ B = อยู่ใน section .bss (global ที่ยังไม่กำหนดค่าเริ่มต้น)
+
+- d c → ตัวพิมพ์เล็ก d = อยู่ใน section .data (แต่เป็น local/internal linkage เพราะใส่ static)
+
+- R message → ตัวพิมพ์ใหญ่ R = อยู่ใน section .rodata (read-only data เพราะเป็น const)
+
+- T add → ตัวพิมพ์ใหญ่ T = อยู่ใน section .text (code/function)
+
+
+```bash
+readelf -s add.o
+```
+
+```
+ Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS add.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     3: 0000000000000004     4 OBJECT  LOCAL  DEFAULT    2 c
+     4: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    2 a
+     5: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 b
+     6: 0000000000000000     6 OBJECT  GLOBAL DEFAULT    4 message
+     7: 0000000000000000    30 FUNC    GLOBAL DEFAULT    1 add
+```
+
+```bash
+objdump -t add.o
+```
+
+จะได้
+
+```
+add.o:     file format elf64-x86-64
+
+SYMBOL TABLE:
+0000000000000000 l    df *ABS*  0000000000000000 add.c
+0000000000000000 l    d  .text  0000000000000000 .text
+0000000000000004 l     O .data  0000000000000004 c
+0000000000000000 g     O .data  0000000000000004 a
+0000000000000000 g     O .bss   0000000000000004 b
+0000000000000000 g     O .rodata        0000000000000006 message
+0000000000000000 g     F .text  000000000000001e add
+```
+
+:::
+
+---
+
+![](elf_file_structure.png)
+
+::: {.notes}
+
+- ทำไมต้องแยก .bss?
+สมมติว่ามีการประกาศ
+
+```c
+int buffer[10000];
+```
+
+- หาก int มีขนาด 4 Bytes
+
+$$10000\times4=40,000\ Bytes$$
+
+ระบบสามารถบันทึกเพียงข้อมูลว่าต้องจองพื้นที่ 40,000 Bytes และกำหนดให้เป็นศูนย์ขณะเตรียมโปรแกรม โดยไม่ต้องจัดเก็บ Byte ที่เป็นศูนย์ทั้งหมดลงในไฟล์
+
+สำหรับ Kernel ที่เราสร้างเอง เราต้องจัดเตรียมการล้าง .bss ด้วย
+:::
+
+---
+
+### Linker Script
+
+- ในโปรแกรม C ทั่วไป Linker มี Default Linker Script ให้ใช้งานอยู่แล้ว
+
+- แต่เมื่อเขียน Kernel เราต้องควบคุมตำแหน่งที่ Kernel จะอยู่ใน Memory ให้ตรงกับตำแหน่งที่ Bootloader โหลดเข้ามา
+
+---
+
+### Example 4 - Minimal Linker Script
+
+:::: {.columns}
+
+:::{.column}
+
+```ld
+OUTPUT_FORMAT(elf32-i386)
+
+ENTRY(_start)
+
+SECTIONS
+{
+    . = 0x10000;
+
+    .text :
+    {
+        *(.text*)
+    }
+
+
+```
+:::
+:::{.column}
+
+```ld
+    .rodata :
+    {
+        *(.rodata*)
+    }
+
+    .data :
+    {
+        *(.data*)
+    }
+
+    .bss :
+    {
+        *(.bss*)
+    }
+}
+```
+
+:::
+
+::::
+
+---
+
+### อธิบายแต่ละส่วน
+
+| Statement | Description |
+|---|---|
+| `OUTPUT_FORMAT(elf32-i386)` | สร้าง ELF แบบ 32-bit x86 |
+| `ENTRY(_start)` | กำหนด Entry Point ใน ELF |
+| `. = 0x10000` | กำหนดตำแหน่งเริ่มต้นของ Section ถัดไป |
+| `*(.text*)` | รวม Code Sections จาก Object Files |
+| `*(.rodata*)` | รวม Read-only Data |
+| `*(.data*)` | รวม Initialized Data |
+| `*(.bss*)` | รวม BSS Sections |
+
+::: {.notes}
+
+- เครื่องหมาย . ใน Linker Script เรียกว่า Location Counter
+
+- ทำไมต้องกำหนด 0x10000?
+เพราะเรากำหนดให้ Stage 2 อ่าน Kernel จาก Disk เข้ามายัง Physical Address 0x10000
+
+ดังนั้นตำแหน่งต่อไปนี้จะต้องสอดคล้องกัน
+
+| Component | Address |
+|---|---|
+| BIOS Disk Read Destination | `0x10000` |
+| Linker Script | `0x10000` |
+| Kernel Entry Code | `0x10000` |
+| Jump Destination | `0x10000` |
+
+
+นี่เป็นจุดที่นักศึกษาจะเห็นความสัมพันธ์ระหว่าง Linking และ Loading
+:::
+
+---
+
+### Designing Our Kernel Memory Layout
+
+| Physical Address | Size | Description |
+|---|---:|---|
+| `0x00000 – 0x003FF` | 1 KiB | IVT |
+| `0x00400 – 0x004FF` | 256 Bytes | BIOS Data Area |
+| ต่ำกว่า `0x07C00` | — | 16-bit Stack ของ Lab |
+
+---
+
+### Designing Our Kernel Memory Layout (cont.)
+
+| Physical Address | Size | Description |
+|---|---:|---|
+| `0x07C00 – 0x07DFF` | 512 Bytes | Stage 1 |
+| `0x08000 – 0x081FF` | 512 Bytes | Stage 2 |
+| `0x10000 – 0x10FFF` | 4 KiB | Kernel |
+| `0x90000` | — | Initial 32-bit Stack Pointer |
+
+---
+
+### Disk Layout
+
+| Sector | File Offset | Content |
+|---|---|---|
+| 1 | `0x0000` | Stage 1 |
+| 2 | `0x0200` | Stage 2 |
+| 3–10 | `0x0400 – 0x13FF` | Kernel และ Padding |
+
+- Kernel มีพื้นที่ที่กำหนดไว้ 8 Sectors
+
+$$8\times512=4096\ Bytes$$
+
+::: {.notes}
+
+- ทำไมถึงยังไม่โหลด Kernel ที่ 0x100000?
+
+เพื่อไม่ให้บทเรียนนี้ซับซ้อนเกินไป (เพราะต้องสอนเรื่อง A20 และวิธี copy Kernel ขึ้นไปเหนือ 1 MiB เพิ่มอีก) จึงตั้งใจวางทุกอย่างไว้ต่ำกว่า 1 MiB ไปก่อน (0x7C00, 0x8000, 0x10000) นักศึกษาจะได้โฟกัสแค่ขั้นตอนหลัก คือ Compile → Link → Load Kernel ให้รันได้ก่อนครับ
+
+:::
+
+---
+
+![](kernel_memory_layout.png)
+
+---
+
+### Implementing the Bootloader
+
+::: {.notes}
+
+- อยู่ใน folder
+
+bootloader/lab11/ex5/stage2.asm
+
+:::
+
+1. Loading Kernel from Disk
+
+| Register | Value | Description |
+|---|---|---|
+| AH | 02 | Read Sectors |
+| AL | 08 | อ่าน 8 Sectors |
+| CH | 00 | Cylinder 0 |
+| CL | 03 | เริ่มต้น Sector 3 |
+| DH | 00 | Head 0 |
+| DL | Boot Drive | รับต่อมาจาก Stage 1 |
+| ES | 1000 | Destination Segment |
+| BX | 0000 | Destination Offset |
+
+---
+
+### Physical Address Calculation
+
+$$
+\begin{aligned}
+ES:BX&=1000:0000 \\
+Physical\ Address&=(0x1000\times16)+0 \\
+&=\boxed{0x10000}
+\end{aligned}
+$$
+
+---
+
+2. Switching to Protected Mode
+
+:::: {.columns}
+
+::: {.column}
+
+```asm
+bits 32
+
+pm_entry:
+
+    mov ax, 0x10
+
+    mov ds, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    mov ss, ax
+    mov esp, 0x90000
+
+    cld
+    mov eax, 0x10000
+    jmp eax
+```
+:::
+
+::: {.column}
+
+```asm
+; เติม 0x00 ให้ตาราง GDT 
+; เริ่มที่ขอบเขต 8-byte
+align 8, db 0
+
+gdt:
+
+    dq 0
+    dq 0x00CF9A000000FFFF
+    dq 0x00CF92000000FFFF
+
+gdtr:
+
+    dw gdtr - gdt - 1
+    dd gdt
+
+times 512-($-$$) db 0
+```
+
+:::
+::::
+
+---
+
+![](stage2_flow.png)
+
+---
+
+### Kernel Entry Point
+
+1. Kernel Marker
+
+```asm
+jmp short init
+
+dw 0
+
+db 'K1'
+```
+
+---
+
+### ผลที่ได้จากการ Assemble และ Link จริง
+
+| Physical Address | Data | Description |
+|---|---|---|
+| 10000 | EB | JMP |
+| 10001 | 04 | Relative Offset |
+| 10002 | 00 | Reserved |
+| 10003 | 00 | Reserved |
+| 10004 | 4B | ASCII K |
+| 10005 | 31 | ASCII 1 |
+| 10006 | FC | CLD |
+
+---
+
+### ดังนั้น Stage 2 จึงตรวจสอบด้วย
+
+
+- หากข้อมูล (Marker) ไม่ตรงกัน  Bootloader จะแสดง Error และหยุดการทำงาน
+
+```asm
+cmp word [es:4], 0x314B ; K1
+```
+
+---
+
+### 2. Initializing BSS
+
+```asm
+xor eax, eax          ; AL  = 0              (ตรงตาราง: ค่าที่จะเขียน)
+mov edi, __bss_start  ; EDI = จุดเริ่มต้น       (ตรงตาราง: Address ปลายทาง)
+mov ecx, __bss_end    ; ECX = จุดสิ้นสุด       (พักไว้เพื่อคำนวณเฉยๆ)
+sub ecx, edi          ; ECX = ขนาด (Bytes)   (ตรงตาราง: จำนวน Bytes)
+cld                   ; DF  = 0              (ตรงตาราง: ทิศทางเดินหน้า)
+rep stosb             ; เริ่มทำงานจริงโดยใช้ AL, EDI, ECX, DF
+```
+
+- คำสั่ง `stosb` จะนำ `AL` ไปเขียนยัง Memory ที่ `ES:EDI` อ้างถึง และเพิ่ม `EDI` เมื่อ `DF` = 0
+
+- ส่วน `rep stosb` จะทำซ้ำตามจำนวนที่กำหนดใน `ECX`
+
+
+::: {.notes}
+
+
+จุดที่อาจทำให้สับสนคือ ECX ถูกใช้งาน "2 จังหวะ" ในโค้ดชุดเดียวกัน:
+
+1. จังหวะที่ 1 (เตรียมข้อมูลก่อนเรียก rep stosb):
+
+เรายืม ECX มาเก็บค่า __bss_end ชั่วคราวก่อน: mov ecx, __bss_end
+
+จากนั้นสั่ง sub ecx, edi เพื่อเอา (Address สิ้นสุด) - (Address เริ่มต้น)
+
+ผลลัพธ์ที่ได้คือ จำนวน Bytes แล้วเก็บกลับลงใน ECX พอดี
+
+2. จังหวะที่ 2 (ตอนรันคำสั่ง rep stosb):
+
+ตอนนี้ ECX ไม่ใช่ Address แล้ว แต่เป็น "จำนวน Bytes" ตรงตามตารางเลยครับ
+
+CPU จะอ่านค่าจาก 4 ตัวนี้ตามตารางเป๊ะ:
+
+AL = 0 (ค่าที่จะเขียน)
+
+EDI = __bss_start (Address ปลายทางที่จะเริ่มเขียน)
+
+ECX = ขนาดของ .bss ที่เพิ่งลบได้ (จำนวน Bytes ที่จะเขียนซ้ำ)
+
+DF = 0 (เดินหน้าเพิ่มค่า EDI ทีละ 1 หลังเขียนเสร็จแต่ละไบต์)
+
+จะคล้าย C
+
+```c
+unsigned char *p = bss_start;
+
+while (p < bss_end)
+{
+    *p = 0;
+    p++;
+}
+```
+
+หรือ
+
+```c
+memset(bss_start, 0, bss_size);
+```
+
+:::
+
+---
+
+### 3. Calling kmain()
+
+- ก่อน Execute `ESP = 0x00090000`
+
+- เมื่อ Execute `call kmain` แบบ 32-bit
+
+- หลัง Execute 
+
+$$
+\begin{aligned}
+ESP&=0x90000-4 \\
+&=\boxed{0x8FFFC}
+\end{aligned}
+$$
+
+- Stack จะมีข้อมูลดังนี้
+
+| Address | Data | Description |
+|---|---|---|
+| `0x90000` | — | Initial ESP |
+| `0x8FFFC` | `0x0001001C` | Return Address ← ESP |
+
+---
+
+### 3. Calling kmain() (cont.)
+
+- จากนั้น CPU เปลี่ยน `EIP` ไปยัง function `kmain()`
+
+![](call_kmain.png)
+
+
+---
+
+### Writing Our First C Kernel
+
+- จะไม่มีการใช้ Linux System call กับ Standard C Library เข้ามา
+
+```c{filename="kernel.c"}
+volatile unsigned int result;
+static void print(const char *s){
+    while (*s) {
+        __asm__ volatile (
+            "outb %0, $0xe9"
+            :
+            : "a"(*s)
+        );
+        ++s;
+    }
+}
+void kmain(void){
+    print("Lab 11 - kmain() in 32-bit C\r\n");
+    result = 5 + 3;
+    print("Returning to Assembly\r\n");
+}
+```
+
+---
+
+### 1. Global Variable
+
+```c
+volatile unsigned int result;
+```
+
+- ตัวแปรนี้มี Static Storage Duration และเริ่มต้นด้วยค่า 0
+
+- ในไฟล์ที่ Build ได้ ตัวแปร `result` อยู่ใน `.bss`
+
+- เราใช้ `volatile` เพื่อกำหนดให้ Compiler รักษาการเข้าถึงตัวแปรตามข้อกำหนดของ Volatile Object เหมาะกับการทดลองตรวจสอบผลผ่าน Debugger
+
+```c
+result = 5 + 3;
+```
+
+- จะได้
+
+```
+result = 8
+```
+
+---
+
+### 2. Why Can't We Use printf()?
+
+```c
+void kmain(void)
+{
+    printf("Hello Kernel");
+}
+```
+
+- ใน Environment นี้ยังไม่มี Header และ Implementation ของ printf() ที่เตรียมให้ Kernel
+
+- หากประกาศ Function แล้วพยายาม Link โดยไม่มี Implementation ก็จะพบปัญหา Undefined Reference
+
+- Kernel ต้องมีวิธีส่งข้อมูลออกไปยังอุปกรณ์จริงหรืออุปกรณ์จำลองด้วย
+
+---
+
+### 3. Inline Assembly
+
+- สังเกตว่า Inline Assembly ของ GCC ตัวอย่างนี้ใช้ AT&T Syntax ขณะที่ไฟล์ .asm ของเราใช้ NASM Intel Syntax จึงมีลำดับ Operand ต่างกัน
+
+```c
+__asm__ volatile (
+    "outb %0, $0xe9"
+    :
+    : "a"(*s)
+);
+```
+
+- เทียบกับ NASM
+
+```asm
+mov al, 'A'
+out 0xE9, al
+```
+
+---
+
+### 3. Inline Assembly (cont.)
+
+| Component | Description |
+|---|---|
+| `__asm__` | แทรก Assembly ใน C ด้วย GCC |
+| `volatile` | บอก Compiler ให้คงการทำงานของ Inline Assembly ที่มีผลข้างเคียง |
+| `outb` | ส่งข้อมูลขนาด 1 Byte ไปยัง I/O Port |
+| `%0` | Operand ตัวแรก |
+| `$0xe9` | หมายเลข Debug Port ของ QEMU |
+| `"a"` | กำหนดให้ใช้ (al) |
+| `*s` | ข้อมูลจริงที่จะถูกพิมพ์ |
+
+::: {.notes}
+
+คำว่า **`volatile`** แปลตรงตัวว่า **"ผันผวน / เปลี่ยนแปลงได้ง่าย"** แต่ในบริบทของการเขียนภาษา C และ Assembly (โดยเฉพาะ **`__asm__ volatile`** ที่คุณถามถึงก่อนหน้านี้) มันคือคำสั่งที่เอาไว้ **"ห้าม Compiler ปรับแต่ง (Optimize) หรือลบบล็อกนี้ทิ้ง"** ครับ
+
+เพื่อให้เห็นภาพชัดขึ้น มี 2 ความหมายหลักในงานเขียน OS / Systems Programming:
+
+---
+
+### 1. ใน `__asm__ volatile (...)` (GCC Inline Assembly)
+
+โดยปกติเวลา Compiler (เช่น `gcc -O2`) เห็นโค้ด Inline Assembly ที่ **ไม่มี Output** (สังเกตจากช่อง `: :` ที่ว่างไว้หลัง `outb`):
+
+```c
+__asm__ volatile (
+    "outb %0, $0xe9"
+    :            // <-- ไม่มี Output!
+    : "a"(*s)
+);
+
+```
+
+* **ถ้าไม่ใส่ `volatile`:** Compiler อาจมองว่า *"โค้ดนี้รับ Input เข้ามา แต่ไม่ได้คืนค่าอะไรกลับไปเลย แปลว่าไม่มีประโยชน์"* แล้วมันอาจ **ลบทิ้งไปเลย** หรือย้ายลำดับไปไว้ที่อื่น
+* **พอใส่ `volatile`:** เป็นการบังคับ Compiler ว่า **"ห้ามลบทิ้ง ห้ามย้ายลำดับ และห้ามยุบรวม ถึงแม้จะดูเหมือนไม่มีผลลัพธ์ในภาษา C ก็ตาม"** เพราะมันมี Side Effect ภายนอก (ในที่นี้คือการส่งตัวอักษรออกไปที่ I/O Port `0xe9` ให้ QEMU แสดงผล)
+
+---
+
+### 2. ในการประกาศตัวแปร `volatile` (เช่น `volatile char *vga`)
+
+ในงานเขียน Kernel หรือ Embedded เช่น การเขียนตัวอักษรลง Video Memory (`0xB8000`) หรืออ่านค่าจาก Hardware Register:
+
+```c
+volatile char *video = (volatile char *)0xB8000;
+
+```
+
+* **ถ้าไม่ใส่ `volatile`:** Compiler จะคิดว่าค่าใน Memory นั้นไม่มีทางเปลี่ยนเองได้ถ้าโค้ด C ไม่ได้แก้มัน จึงอาจแอบ Cache ค่าไว้ใน Register หรือถ้าเห็นการเขียนซ้ำที่เดิม 2 ครั้ง มันอาจลบครั้งแรกทิ้งแล้วเหลือแค่ครั้งสุดท้าย
+* **พอใส่ `volatile`:** เป็นการบอก Compiler ว่า **"ค่าที่ตำแหน่ง Memory นี้อาจถูกเปลี่ยนแปลงจากภายนอกได้ตลอดเวลา (เช่น จาก Hardware, Interrupt หรือ Thread อื่น) ให้ไปอ่าน/เขียนจาก Memory จริงทุกครั้ง ห้ามแอบ Cache หรือตัดทิ้ง"**
+
+---
+
+**สรุปสั้นๆ:**
+`volatile` คือการบอก Compiler ว่า **"เชื่อฉันเถอะ โค้ดนี้มีความสำคัญกับโลกภายนอก (Hardware/I/O) อย่าไปหวังดี Optimize หรือลบทิ้งนะ"** ครับ
+:::
+
+---
+
+### Implementing the Linker Script
+
+:::: {.columns}
+
+::: {.column}
+
+```ld
+OUTPUT_FORMAT(elf32-i386)
+ENTRY(_start)
+PHDRS
+{
+    code PT_LOAD FLAGS(5);
+    data PT_LOAD FLAGS(6);
+}
+SECTIONS
+{
+    . = 0x10000;
+    .text :
+    {
+        KEEP(*(.entry))
+        *(.text*)
+    } :code
+```
+
+:::
+
+::: {.column}
+
+```ld
+
+    .rodata :
+    {
+        *(.rodata*)
+    }
+
+    . = ALIGN(16);
+
+    .data :
+    {
+        *(.data*)
+    } :data
+
+```
+
+:::
+::::
+
+---
+
+### Implementing the Linker Script
+
+:::: {.columns}
+
+::: {.column}
+
+```ld
+    .bss (NOLOAD) :
+    {
+        __bss_start = .;
+
+        *(.bss*)
+        *(COMMON)
+
+        __bss_end = .;
+
+    } :data
+
+    ASSERT(_start == 0x10000,
+           "Wrong kernel entry")
+
+    ASSERT(. <= 0x11000,
+"Kernel exceeds the lab's 4 KiB budget")
+```
+
+:::
+
+::: {.column}
+
+```ld
+    /DISCARD/ :
+    {
+        *(.comment)
+        *(.eh_frame*)
+        *(.note*)
+    }
+}
+```
+
+:::
+::::
+
+---
+
+### 1. Kernel Starting Address
+
+```ld
+. = 0x10000;
+```
+
+- กำหนดตำแหน่งเริ่มต้นที่ Kernel จะถูก Link ให้ทำงาน
+
+### 2. Kernel Entry
+
+```ld
+KEEP(*(.entry))
+```
+
+- กำหนดให้ Machine Code จาก Section .entry ของ entry.asm อยู่ก่อน Code อื่น และรักษา Section นี้ไว้เมื่อใช้การตัด Section ที่ไม่ได้ใช้งาน
+
+- เพราะ Bootloader ของเรากระโดดมายัง Address 0x10000 โดยตรง จึงต้องมีคำสั่งเริ่มต้นจริงอยู่ตรงนั้น
+
+---
+
+### 3. BSS Symbols
+
+```ld
+__bss_start = .;
+```
+
+```ld
+__bss_end = .;
+```
+
+- สร้าง Symbol ที่ Assembly สามารถนำไปใช้คำนวณพื้นที่ที่ต้องกำหนดค่าให้เป็นศูนย์
+
+---
+
+### 4. Kernel Size Limit
+
+```ld
+ASSERT(. <= 0x11000,
+       "Kernel exceeds the lab's 4 KiB budget")
+```
+
+- เนื่องจากเรากำหนดพื้นที่ Kernel ไว้ตั้งแต่ `0x10000 – 0x10FFF`
+
+- หาก Kernel รวมพื้นที่ .bss มีขนาดเกินขอบเขตดังกล่าว Linker จะรายงาน Error
+
+### 5. Program Headers
+
+```ld
+code PT_LOAD FLAGS(5);
+data PT_LOAD FLAGS(6);
+```
+
+- กำหนด Permission ใน ELF
+
+| Value | ELF Permission |
+|---|---|
+| 5 | Read + Execute |
+| 6 | Read + Write |
+
+---
+
+### Building the Kernel
+
+#### Step 1 - Assemble Kernel Entry
+
+```bash
+nasm -f elf32 -g -F dwarf \
+    entry.asm -o entry.o
+```
+
+#### Step 2 - Compile C Kernel
+
+```bash
+gcc -m32 \
+    -march=i386 \
+    -g \
+    -O0 \
+    -ffreestanding \
+    -fno-pie \
+    -fno-stack-protector \
+    -fno-asynchronous-unwind-tables \
+    -c kernel.c \
+    -o kernel.o
+```
+
+---
+
+### GCC Options
+
+| Option | Description |
+|---|---|
+| `-m32` | สร้างโปรแกรมสำหรับ x86 32-bit |
+| `-march=i386` | กำหนด Target Instruction Set |
+| `-g` | สร้าง Debug Information |
+| `-O0` | ปิด Optimization ส่วนใหญ่เพื่อให้ง่ายต่อการ Debug |
+| `-ffreestanding` | กำหนด Freestanding Environment |
+| `-fno-pie` | ปิดการสร้าง Position Independent Executable Code |
+
+---
+
+### GCC Options (cont.)
+
+| Option | Description |
+|---|---|
+| `-fno-stack-protector` | ปิด Stack Protector ที่ต้องอาศัย Runtime Support ซึ่ง Lab ยังไม่ได้เตรียม |
+| `-fno-asynchronous-unwind-tables` | ลดข้อมูลสำหรับ Stack Unwinding |
+| `-c` | Compile เป็น Object File โดยยังไม่ Link |
+
+
+---
+
+### Linking
+
+```bash
+ld -m elf_i386 \
+    -T linker.ld \
+    -o kernel.elf \
+    entry.o kernel.o
+```
+
+---
+
+### Step 4 - Convert ELF to Raw Binary
+
+
+```bash
+objcopy -O binary kernel.elf kernel.bin
+```
+
+| File | Purpose |
+|---|---|
+| `kernel.elf` | เก็บ Symbol และ Debug Information สำหรับ GDB |
+| `kernel.bin` | Machine Code และข้อมูลที่ Bootloader โหลดเข้า RAM |
+
+---
+
+### Step 5 - Create Disk Image
+
+- Stage 1
+
+```bash
+nasm -f bin stage1.asm -o stage1.bin
+```
+
+- Stage 2
+
+```bash
+nasm -f bin stage2.asm -o stage2.bin
+```
+
+- Combine
+
+```bash
+cat stage1.bin stage2.bin kernel.bin > disk.img
+
+truncate -s 1440K disk.img
+```
+
+---
+
+### Running
+
+```bash
+qemu-system-i386 -accel tcg -no-reboot -display none -monitor none -serial none -debugcon stdio -boot a -drive if=floppy,format=raw,readonly=on,file=disk.img
+```
+
+- OUTPUT
+
+```
+Stage 1 - reading sector 2
+Lab 11 - kmain() in 32-bit C
+Returning to Assembly
+```
+
+--- 
+
+### ดูค่า Result
+
+- Terminal 1
+- หาตำแหน่ง result
+
+```bash
+nm kernel.elf | grep result
+```
+- จะได้ `000100a0 B result`
+
+จากนั้น
+
+- Terminal 2
+
+```bash
+qemu-system-i386 -accel tcg -no-reboot -display none \
+  -monitor stdio -serial none -debugcon file:debug.log \
+  -boot a -drive if=floppy,format=raw,readonly=on,file=disk.img
+```
+
+- พิมพ์คำสั่ง
+
+```bash
+x /1wx 0x000100a0
+```
+
+- จะได้ result `000100a0: 0x00000008`
+
+
+
+

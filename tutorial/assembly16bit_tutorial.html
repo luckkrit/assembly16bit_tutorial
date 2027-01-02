@@ -6,8 +6,8 @@
 <script src="assembly16bit_tutorial_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="assembly16bit_tutorial_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="assembly16bit_tutorial_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-204e14f15910316c170267f8d0a55226.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.11.9">
+<link href="assembly16bit_tutorial_files/libs/quarto-html/quarto-syntax-highlighting-dark-2054e557de804ebbb42f1835f059894c.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.11.10">
 
   <title>Assembly 16-Bit Tutorial</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14563,7 +14563,7 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 <ul>
 <li>OUTPUT</li>
 </ul>
-<pre><code>ELF 64-bit LSB relocatable, x86-64</code></pre>
+<pre><code>example.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped</code></pre>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -14585,15 +14585,16 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 <li>ตรวจสอบ</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb391"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb391-1"><a href="" aria-label="1"></a><span class="fu">file</span> example</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>example: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=251403ac58696d8314f7c851c505a25de8788972, for GNU/Linux 3.2.0, not stripped</code></pre>
 <ul>
 <li>แล้วทดลองรัน</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb392"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb392-1"><a href="" aria-label="1"></a><span class="ex">./example</span></span>
-<span id="cb392-2"><a href="" aria-label="2"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb393"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb393-1"><a href="" aria-label="1"></a><span class="ex">./example</span></span>
+<span id="cb393-2"><a href="" aria-label="2"></a><span class="bu">echo</span> <span class="va">$?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>OUTPUT</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb393"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb393-1"><a href="" aria-label="1"></a><span class="ex">30</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb394"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb394-1"><a href="" aria-label="1"></a><span class="ex">30</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>GCC เป็น Compiler Driver ที่สามารถประสานงานหลายขั้นตอน รวมถึงเรียก Assembler และ Linker ให้ผู้พัฒนาได้</p>
 <p>เมื่อเราสร้าง Kernel เราจะเข้ามาควบคุมขั้นตอนเหล่านี้ละเอียดขึ้น</p>
 <style type="text/css">
@@ -14616,45 +14617,45 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 <div class="code-with-filename-file">
 <pre><strong>add.c</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb394" data-filename="add.c"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb394-1"><a href="" aria-label="1"></a><span class="dt">int</span> add<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span></span>
-<span id="cb394-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
-<span id="cb394-3"><a href="" aria-label="3"></a>    <span class="cf">return</span> a <span class="op">+</span> b<span class="op">;</span></span>
-<span id="cb394-4"><a href="" aria-label="4"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb395" data-filename="add.c"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb395-1"><a href="" aria-label="1"></a><span class="dt">int</span> add<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span></span>
+<span id="cb395-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb395-3"><a href="" aria-label="3"></a>    <span class="cf">return</span> a <span class="op">+</span> b<span class="op">;</span></span>
+<span id="cb395-4"><a href="" aria-label="4"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>main.c</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb395" data-filename="main.c"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb395-1"><a href="" aria-label="1"></a><span class="kw">extern</span> <span class="dt">int</span> add<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">);</span></span>
-<span id="cb395-2"><a href="" aria-label="2"></a></span>
-<span id="cb395-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
-<span id="cb395-4"><a href="" aria-label="4"></a><span class="op">{</span></span>
-<span id="cb395-5"><a href="" aria-label="5"></a>    <span class="cf">return</span> add<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">);</span></span>
-<span id="cb395-6"><a href="" aria-label="6"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb396" data-filename="main.c"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb396-1"><a href="" aria-label="1"></a><span class="kw">extern</span> <span class="dt">int</span> add<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">);</span></span>
+<span id="cb396-2"><a href="" aria-label="2"></a></span>
+<span id="cb396-3"><a href="" aria-label="3"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb396-4"><a href="" aria-label="4"></a><span class="op">{</span></span>
+<span id="cb396-5"><a href="" aria-label="5"></a>    <span class="cf">return</span> add<span class="op">(</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">);</span></span>
+<span id="cb396-6"><a href="" aria-label="6"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li>compile แยกกัน</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb396"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb396-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> <span class="at">-c</span> add.c <span class="at">-o</span> add.o</span>
-<span id="cb396-2"><a href="" aria-label="2"></a><span class="fu">gcc</span> <span class="at">-c</span> main.c <span class="at">-o</span> main.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb397"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb397-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> <span class="at">-c</span> add.c <span class="at">-o</span> add.o</span>
+<span id="cb397-2"><a href="" aria-label="2"></a><span class="fu">gcc</span> <span class="at">-c</span> main.c <span class="at">-o</span> main.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section class="slide level2">
 
 <h3 id="symbol-table">Symbol Table</h3>
 <div class="columns">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb397"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb397-1"><a href="" aria-label="1"></a><span class="fu">nm</span> add.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb398"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb398-1"><a href="" aria-label="1"></a><span class="fu">nm</span> add.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>OUTPUT</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb398"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb398-1"><a href="" aria-label="1"></a>0000000000000000 T add</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb399"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb399-1"><a href="" aria-label="1"></a>0000000000000000 T add</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb399"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb399-1"><a href="" aria-label="1"></a><span class="fu">nm</span> main.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb400"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb400-1"><a href="" aria-label="1"></a><span class="fu">nm</span> main.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>OUTPUT</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb400"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb400-1"><a href="" aria-label="1"></a>                 U add</span>
-<span id="cb400-2"><a href="" aria-label="2"></a>0000000000000000 T main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb401"><pre class="sourceCode numberSource txt number-lines code-with-copy"><code class="sourceCode default"><span id="cb401-1"><a href="" aria-label="1"></a>                 U add</span>
+<span id="cb401-2"><a href="" aria-label="2"></a>0000000000000000 T main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 <table class="caption-top">
 <thead>
@@ -14704,11 +14705,11 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 
 <h3 id="link-file">Link File</h3>
 <h4 id="partial-linking-relocatable-linking">Partial Linking (Relocatable Linking)</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb401"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb401-1"><a href="" aria-label="1"></a><span class="fu">ld</span> <span class="at">-r</span> main.o add.o <span class="at">-o</span> combined.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb402"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb402-1"><a href="" aria-label="1"></a><span class="fu">ld</span> <span class="at">-r</span> main.o add.o <span class="at">-o</span> combined.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>ดูสถานะ Symbol</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb402"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb402-1"><a href="" aria-label="1"></a><span class="fu">nm</span> combined.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb403"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb403-1"><a href="" aria-label="1"></a><span class="fu">nm</span> combined.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>OUTPUT</li>
 </ul>
@@ -14718,11 +14719,11 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 <section class="slide level2">
 
 <h4 id="excutable-file">Excutable File</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb404"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb404-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> combined.o <span class="at">-o</span> program</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb405"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb405-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> combined.o <span class="at">-o</span> program</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>หรือ</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb405"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb405-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> main.o add.o <span class="at">-o</span> program</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb406"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb406-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> main.o add.o <span class="at">-o</span> program</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><img data-src="link_program.png"></p>
 </section>
 <section class="slide level2">
@@ -14730,30 +14731,30 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 <h3 id="calling-c-functions-from-assembly">Calling C Functions from Assembly</h3>
 <div class="columns">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb406"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb406-1"><a href="" aria-label="1"></a>bits <span class="dv">32</span></span>
-<span id="cb406-2"><a href="" aria-label="2"></a></span>
-<span id="cb406-3"><a href="" aria-label="3"></a>global _start</span>
-<span id="cb406-4"><a href="" aria-label="4"></a>extern kmain</span>
-<span id="cb406-5"><a href="" aria-label="5"></a></span>
-<span id="cb406-6"><a href="" aria-label="6"></a><span class="bu">section</span> <span class="op">.</span>text</span>
-<span id="cb406-7"><a href="" aria-label="7"></a></span>
-<span id="cb406-8"><a href="" aria-label="8"></a><span class="fu">_start:</span></span>
-<span id="cb406-9"><a href="" aria-label="9"></a></span>
-<span id="cb406-10"><a href="" aria-label="10"></a>    <span class="cf">call</span> kmain</span>
-<span id="cb406-11"><a href="" aria-label="11"></a></span>
-<span id="cb406-12"><a href="" aria-label="12"></a>    <span class="bu">cli</span></span>
-<span id="cb406-13"><a href="" aria-label="13"></a></span>
-<span id="cb406-14"><a href="" aria-label="14"></a><span class="fu">stop:</span></span>
-<span id="cb406-15"><a href="" aria-label="15"></a>    <span class="bu">hlt</span></span>
-<span id="cb406-16"><a href="" aria-label="16"></a>    <span class="cf">jmp</span> stop</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div><div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb407"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb407-1"><a href="" aria-label="1"></a><span class="dt">void</span> kmain<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
-<span id="cb407-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
-<span id="cb407-3"><a href="" aria-label="3"></a>    <span class="dt">int</span> a <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb407-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> b <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb407"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb407-1"><a href="" aria-label="1"></a>bits <span class="dv">32</span></span>
+<span id="cb407-2"><a href="" aria-label="2"></a></span>
+<span id="cb407-3"><a href="" aria-label="3"></a>global _start</span>
+<span id="cb407-4"><a href="" aria-label="4"></a>extern kmain</span>
 <span id="cb407-5"><a href="" aria-label="5"></a></span>
-<span id="cb407-6"><a href="" aria-label="6"></a>    <span class="dt">int</span> result <span class="op">=</span> a <span class="op">+</span> b<span class="op">;</span></span>
-<span id="cb407-7"><a href="" aria-label="7"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb407-6"><a href="" aria-label="6"></a><span class="bu">section</span> <span class="op">.</span>text</span>
+<span id="cb407-7"><a href="" aria-label="7"></a></span>
+<span id="cb407-8"><a href="" aria-label="8"></a><span class="fu">_start:</span></span>
+<span id="cb407-9"><a href="" aria-label="9"></a></span>
+<span id="cb407-10"><a href="" aria-label="10"></a>    <span class="cf">call</span> kmain</span>
+<span id="cb407-11"><a href="" aria-label="11"></a></span>
+<span id="cb407-12"><a href="" aria-label="12"></a>    <span class="bu">cli</span></span>
+<span id="cb407-13"><a href="" aria-label="13"></a></span>
+<span id="cb407-14"><a href="" aria-label="14"></a><span class="fu">stop:</span></span>
+<span id="cb407-15"><a href="" aria-label="15"></a>    <span class="bu">hlt</span></span>
+<span id="cb407-16"><a href="" aria-label="16"></a>    <span class="cf">jmp</span> stop</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb408"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb408-1"><a href="" aria-label="1"></a><span class="dt">void</span> kmain<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb408-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb408-3"><a href="" aria-label="3"></a>    <span class="dt">int</span> a <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb408-4"><a href="" aria-label="4"></a>    <span class="dt">int</span> b <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb408-5"><a href="" aria-label="5"></a></span>
+<span id="cb408-6"><a href="" aria-label="6"></a>    <span class="dt">int</span> result <span class="op">=</span> a <span class="op">+</span> b<span class="op">;</span></span>
+<span id="cb408-7"><a href="" aria-label="7"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div></div>
 </section>
 <section class="slide level2">
@@ -14788,15 +14789,15 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 <aside class="notes">
 <p>ใครเป็นผู้กำหนดชื่อ kmain()? - ผู้พัฒนา Kernel เป็นผู้กำหนดเอง</p>
 <p>สามารถตั้งชื่ออื่นได้ เช่น</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb408"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb408-1"><a href="" aria-label="1"></a><span class="dt">void</span> kernel_main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
-<span id="cb408-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
-<span id="cb408-3"><a href="" aria-label="3"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb409"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb409-1"><a href="" aria-label="1"></a><span class="dt">void</span> kernel_main<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb409-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb409-3"><a href="" aria-label="3"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>แล้วเปลี่ยน Assembly เป็น</li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb409"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb409-1"><a href="" aria-label="1"></a>extern kernel_main</span>
-<span id="cb409-2"><a href="" aria-label="2"></a></span>
-<span id="cb409-3"><a href="" aria-label="3"></a><span class="cf">call</span> kernel_main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb410"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb410-1"><a href="" aria-label="1"></a>extern kernel_main</span>
+<span id="cb410-2"><a href="" aria-label="2"></a></span>
+<span id="cb410-3"><a href="" aria-label="3"></a><span class="cf">call</span> kernel_main</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
 <li>ชื่อ kmain() เป็นธรรมเนียมที่นิยมใช้ในการพัฒนา Kernel</li>
 </ul>
@@ -14866,6 +14867,1109 @@ Stage 2 - 32-bit Protected Mode</code></pre>
 </section>
 <section class="slide level2">
 
+<h3 id="exercise-3-global-vs-local-variables">Exercise 3 — Global vs Local Variables</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb411"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb411-1"><a href="" aria-label="1"></a><span class="dt">int</span> a <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb411-2"><a href="" aria-label="2"></a></span>
+<span id="cb411-3"><a href="" aria-label="3"></a><span class="dt">int</span> b<span class="op">;</span></span>
+<span id="cb411-4"><a href="" aria-label="4"></a></span>
+<span id="cb411-5"><a href="" aria-label="5"></a><span class="dt">const</span> <span class="dt">int</span> c <span class="op">=</span> <span class="dv">50</span><span class="op">;</span></span>
+<span id="cb411-6"><a href="" aria-label="6"></a></span>
+<span id="cb411-7"><a href="" aria-label="7"></a><span class="dt">void</span> kmain<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb411-8"><a href="" aria-label="8"></a><span class="op">{</span></span>
+<span id="cb411-9"><a href="" aria-label="9"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb411-10"><a href="" aria-label="10"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb411-11"><a href="" aria-label="11"></a></span>
+<span id="cb411-12"><a href="" aria-label="12"></a>    b <span class="op">=</span> x <span class="op">+</span> y <span class="op">+</span> a <span class="op">+</span> c<span class="op">;</span></span>
+<span id="cb411-13"><a href="" aria-label="13"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<ul>
+<li>โดยทั่วไปเมื่อ Compile แบบไม่ Optimize จะมีการจัดเก็บดังนี้</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Typical Location</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>a</code></td>
+<td><code>.data</code></td>
+</tr>
+<tr class="even">
+<td><code>b</code></td>
+<td><code>.bss</code></td>
+</tr>
+<tr class="odd">
+<td><code>c</code></td>
+<td><code>.data</code></td>
+</tr>
+<tr class="even">
+<td><code>message</code></td>
+<td><code>.rodata</code></td>
+</tr>
+<tr class="odd">
+<td><code>add()</code></td>
+<td><code>.text</code></td>
+</tr>
+<tr class="even">
+<td><code>result</code></td>
+<td>Stack หรือ Register</td>
+</tr>
+<tr class="odd">
+<td><code>x</code>, <code>y</code></td>
+<td>Stack หรือ Register ตาม Calling Convention</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<ul>
+<li>To check</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb412"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb412-1"><a href="" aria-label="1"></a><span class="fu">nm</span> add.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><p>D a → ตัวพิมพ์ใหญ่ D = อยู่ใน section .data (global ที่กำหนดค่าเริ่มต้นแล้ว)</p></li>
+<li><p>B b → ตัวพิมพ์ใหญ่ B = อยู่ใน section .bss (global ที่ยังไม่กำหนดค่าเริ่มต้น)</p></li>
+<li><p>d c → ตัวพิมพ์เล็ก d = อยู่ใน section .data (แต่เป็น local/internal linkage เพราะใส่ static)</p></li>
+<li><p>R message → ตัวพิมพ์ใหญ่ R = อยู่ใน section .rodata (read-only data เพราะเป็น const)</p></li>
+<li><p>T add → ตัวพิมพ์ใหญ่ T = อยู่ใน section .text (code/function)</p></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb413"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb413-1"><a href="" aria-label="1"></a><span class="ex">readelf</span> <span class="at">-s</span> add.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS add.c
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    1 .text
+     3: 0000000000000004     4 OBJECT  LOCAL  DEFAULT    2 c
+     4: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    2 a
+     5: 0000000000000000     4 OBJECT  GLOBAL DEFAULT    3 b
+     6: 0000000000000000     6 OBJECT  GLOBAL DEFAULT    4 message
+     7: 0000000000000000    30 FUNC    GLOBAL DEFAULT    1 add</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb415"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb415-1"><a href="" aria-label="1"></a><span class="ex">objdump</span> <span class="at">-t</span> add.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>จะได้</p>
+<pre><code>add.o:     file format elf64-x86-64
+
+SYMBOL TABLE:
+0000000000000000 l    df *ABS*  0000000000000000 add.c
+0000000000000000 l    d  .text  0000000000000000 .text
+0000000000000004 l     O .data  0000000000000004 c
+0000000000000000 g     O .data  0000000000000004 a
+0000000000000000 g     O .bss   0000000000000004 b
+0000000000000000 g     O .rodata        0000000000000006 message
+0000000000000000 g     F .text  000000000000001e add</code></pre>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<p><img data-src="elf_file_structure.png"></p>
+<aside class="notes">
+<ul>
+<li>ทำไมต้องแยก .bss? สมมติว่ามีการประกาศ</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb417"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb417-1"><a href="" aria-label="1"></a><span class="dt">int</span> buffer<span class="op">[</span><span class="dv">10000</span><span class="op">];</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>หาก int มีขนาด 4 Bytes</li>
+</ul>
+<p><span class="math display">\[10000\times4=40,000\ Bytes\]</span></p>
+<p>ระบบสามารถบันทึกเพียงข้อมูลว่าต้องจองพื้นที่ 40,000 Bytes และกำหนดให้เป็นศูนย์ขณะเตรียมโปรแกรม โดยไม่ต้องจัดเก็บ Byte ที่เป็นศูนย์ทั้งหมดลงในไฟล์</p>
+<p>สำหรับ Kernel ที่เราสร้างเอง เราต้องจัดเตรียมการล้าง .bss ด้วย</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="linker-script-1">Linker Script</h3>
+<ul>
+<li><p>ในโปรแกรม C ทั่วไป Linker มี Default Linker Script ให้ใช้งานอยู่แล้ว</p></li>
+<li><p>แต่เมื่อเขียน Kernel เราต้องควบคุมตำแหน่งที่ Kernel จะอยู่ใน Memory ให้ตรงกับตำแหน่งที่ Bootloader โหลดเข้ามา</p></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="example-4---minimal-linker-script">Example 4 - Minimal Linker Script</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb418"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb418-1"><a href="" aria-label="1"></a>OUTPUT_FORMAT(elf32-i386)</span>
+<span id="cb418-2"><a href="" aria-label="2"></a></span>
+<span id="cb418-3"><a href="" aria-label="3"></a>ENTRY(_start)</span>
+<span id="cb418-4"><a href="" aria-label="4"></a></span>
+<span id="cb418-5"><a href="" aria-label="5"></a>SECTIONS</span>
+<span id="cb418-6"><a href="" aria-label="6"></a>{</span>
+<span id="cb418-7"><a href="" aria-label="7"></a>    . = 0x10000;</span>
+<span id="cb418-8"><a href="" aria-label="8"></a></span>
+<span id="cb418-9"><a href="" aria-label="9"></a>    .text :</span>
+<span id="cb418-10"><a href="" aria-label="10"></a>    {</span>
+<span id="cb418-11"><a href="" aria-label="11"></a>        *(.text*)</span>
+<span id="cb418-12"><a href="" aria-label="12"></a>    }</span>
+<span id="cb418-13"><a href="" aria-label="13"></a></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb419"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb419-1"><a href="" aria-label="1"></a>    .rodata :</span>
+<span id="cb419-2"><a href="" aria-label="2"></a>    {</span>
+<span id="cb419-3"><a href="" aria-label="3"></a>        *(.rodata*)</span>
+<span id="cb419-4"><a href="" aria-label="4"></a>    }</span>
+<span id="cb419-5"><a href="" aria-label="5"></a></span>
+<span id="cb419-6"><a href="" aria-label="6"></a>    .data :</span>
+<span id="cb419-7"><a href="" aria-label="7"></a>    {</span>
+<span id="cb419-8"><a href="" aria-label="8"></a>        *(.data*)</span>
+<span id="cb419-9"><a href="" aria-label="9"></a>    }</span>
+<span id="cb419-10"><a href="" aria-label="10"></a></span>
+<span id="cb419-11"><a href="" aria-label="11"></a>    .bss :</span>
+<span id="cb419-12"><a href="" aria-label="12"></a>    {</span>
+<span id="cb419-13"><a href="" aria-label="13"></a>        *(.bss*)</span>
+<span id="cb419-14"><a href="" aria-label="14"></a>    }</span>
+<span id="cb419-15"><a href="" aria-label="15"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="อธบายแตละสวน">อธิบายแต่ละส่วน</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Statement</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>OUTPUT_FORMAT(elf32-i386)</code></td>
+<td>สร้าง ELF แบบ 32-bit x86</td>
+</tr>
+<tr class="even">
+<td><code>ENTRY(_start)</code></td>
+<td>กำหนด Entry Point ใน ELF</td>
+</tr>
+<tr class="odd">
+<td><code>. = 0x10000</code></td>
+<td>กำหนดตำแหน่งเริ่มต้นของ Section ถัดไป</td>
+</tr>
+<tr class="even">
+<td><code>*(.text*)</code></td>
+<td>รวม Code Sections จาก Object Files</td>
+</tr>
+<tr class="odd">
+<td><code>*(.rodata*)</code></td>
+<td>รวม Read-only Data</td>
+</tr>
+<tr class="even">
+<td><code>*(.data*)</code></td>
+<td>รวม Initialized Data</td>
+</tr>
+<tr class="odd">
+<td><code>*(.bss*)</code></td>
+<td>รวม BSS Sections</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<ul>
+<li><p>เครื่องหมาย . ใน Linker Script เรียกว่า Location Counter</p></li>
+<li><p>ทำไมต้องกำหนด 0x10000? เพราะเรากำหนดให้ Stage 2 อ่าน Kernel จาก Disk เข้ามายัง Physical Address 0x10000</p></li>
+</ul>
+<p>ดังนั้นตำแหน่งต่อไปนี้จะต้องสอดคล้องกัน</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BIOS Disk Read Destination</td>
+<td><code>0x10000</code></td>
+</tr>
+<tr class="even">
+<td>Linker Script</td>
+<td><code>0x10000</code></td>
+</tr>
+<tr class="odd">
+<td>Kernel Entry Code</td>
+<td><code>0x10000</code></td>
+</tr>
+<tr class="even">
+<td>Jump Destination</td>
+<td><code>0x10000</code></td>
+</tr>
+</tbody>
+</table>
+<p>นี่เป็นจุดที่นักศึกษาจะเห็นความสัมพันธ์ระหว่าง Linking และ Loading</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="designing-our-kernel-memory-layout">Designing Our Kernel Memory Layout</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Physical Address</th>
+<th style="text-align: right;">Size</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x00000 – 0x003FF</code></td>
+<td style="text-align: right;">1 KiB</td>
+<td>IVT</td>
+</tr>
+<tr class="even">
+<td><code>0x00400 – 0x004FF</code></td>
+<td style="text-align: right;">256 Bytes</td>
+<td>BIOS Data Area</td>
+</tr>
+<tr class="odd">
+<td>ต่ำกว่า <code>0x07C00</code></td>
+<td style="text-align: right;">—</td>
+<td>16-bit Stack ของ Lab</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="designing-our-kernel-memory-layout-cont.">Designing Our Kernel Memory Layout (cont.)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Physical Address</th>
+<th style="text-align: right;">Size</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x07C00 – 0x07DFF</code></td>
+<td style="text-align: right;">512 Bytes</td>
+<td>Stage 1</td>
+</tr>
+<tr class="even">
+<td><code>0x08000 – 0x081FF</code></td>
+<td style="text-align: right;">512 Bytes</td>
+<td>Stage 2</td>
+</tr>
+<tr class="odd">
+<td><code>0x10000 – 0x10FFF</code></td>
+<td style="text-align: right;">4 KiB</td>
+<td>Kernel</td>
+</tr>
+<tr class="even">
+<td><code>0x90000</code></td>
+<td style="text-align: right;">—</td>
+<td>Initial 32-bit Stack Pointer</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="disk-layout">Disk Layout</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Sector</th>
+<th>File Offset</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>0x0000</code></td>
+<td>Stage 1</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>0x0200</code></td>
+<td>Stage 2</td>
+</tr>
+<tr class="odd">
+<td>3–10</td>
+<td><code>0x0400 – 0x13FF</code></td>
+<td>Kernel และ Padding</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Kernel มีพื้นที่ที่กำหนดไว้ 8 Sectors</li>
+</ul>
+<p><span class="math display">\[8\times512=4096\ Bytes\]</span></p>
+<aside class="notes">
+<ul>
+<li>ทำไมถึงยังไม่โหลด Kernel ที่ 0x100000?</li>
+</ul>
+<p>เพื่อไม่ให้บทเรียนนี้ซับซ้อนเกินไป (เพราะต้องสอนเรื่อง A20 และวิธี copy Kernel ขึ้นไปเหนือ 1 MiB เพิ่มอีก) จึงตั้งใจวางทุกอย่างไว้ต่ำกว่า 1 MiB ไปก่อน (0x7C00, 0x8000, 0x10000) นักศึกษาจะได้โฟกัสแค่ขั้นตอนหลัก คือ Compile → Link → Load Kernel ให้รันได้ก่อนครับ</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<p><img data-src="kernel_memory_layout.png"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="implementing-the-bootloader">Implementing the Bootloader</h3>
+<aside class="notes">
+<ul>
+<li>อยู่ใน folder</li>
+</ul>
+<p>bootloader/lab11/ex5/stage2.asm</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+<ol type="1">
+<li>Loading Kernel from Disk</li>
+</ol>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Register</th>
+<th>Value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AH</td>
+<td>02</td>
+<td>Read Sectors</td>
+</tr>
+<tr class="even">
+<td>AL</td>
+<td>08</td>
+<td>อ่าน 8 Sectors</td>
+</tr>
+<tr class="odd">
+<td>CH</td>
+<td>00</td>
+<td>Cylinder 0</td>
+</tr>
+<tr class="even">
+<td>CL</td>
+<td>03</td>
+<td>เริ่มต้น Sector 3</td>
+</tr>
+<tr class="odd">
+<td>DH</td>
+<td>00</td>
+<td>Head 0</td>
+</tr>
+<tr class="even">
+<td>DL</td>
+<td>Boot Drive</td>
+<td>รับต่อมาจาก Stage 1</td>
+</tr>
+<tr class="odd">
+<td>ES</td>
+<td>1000</td>
+<td>Destination Segment</td>
+</tr>
+<tr class="even">
+<td>BX</td>
+<td>0000</td>
+<td>Destination Offset</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="physical-address-calculation">Physical Address Calculation</h3>
+<p><span class="math display">\[
+\begin{aligned}
+ES:BX&amp;=1000:0000 \\
+Physical\ Address&amp;=(0x1000\times16)+0 \\
+&amp;=\boxed{0x10000}
+\end{aligned}
+\]</span></p>
+</section>
+<section class="slide level2">
+
+<ol start="2" type="1">
+<li>Switching to Protected Mode</li>
+</ol>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb420"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb420-1"><a href="" aria-label="1"></a>bits <span class="dv">32</span></span>
+<span id="cb420-2"><a href="" aria-label="2"></a></span>
+<span id="cb420-3"><a href="" aria-label="3"></a><span class="fu">pm_entry:</span></span>
+<span id="cb420-4"><a href="" aria-label="4"></a></span>
+<span id="cb420-5"><a href="" aria-label="5"></a>    <span class="bu">mov</span> <span class="kw">ax</span><span class="op">,</span> <span class="bn">0x10</span></span>
+<span id="cb420-6"><a href="" aria-label="6"></a></span>
+<span id="cb420-7"><a href="" aria-label="7"></a>    <span class="bu">mov</span> <span class="kw">ds</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb420-8"><a href="" aria-label="8"></a>    <span class="bu">mov</span> <span class="kw">es</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb420-9"><a href="" aria-label="9"></a>    <span class="bu">mov</span> <span class="kw">fs</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb420-10"><a href="" aria-label="10"></a>    <span class="bu">mov</span> <span class="kw">gs</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb420-11"><a href="" aria-label="11"></a></span>
+<span id="cb420-12"><a href="" aria-label="12"></a>    <span class="bu">mov</span> <span class="kw">ss</span><span class="op">,</span> <span class="kw">ax</span></span>
+<span id="cb420-13"><a href="" aria-label="13"></a>    <span class="bu">mov</span> <span class="kw">esp</span><span class="op">,</span> <span class="bn">0x90000</span></span>
+<span id="cb420-14"><a href="" aria-label="14"></a></span>
+<span id="cb420-15"><a href="" aria-label="15"></a>    <span class="bu">cld</span></span>
+<span id="cb420-16"><a href="" aria-label="16"></a>    <span class="bu">mov</span> <span class="kw">eax</span><span class="op">,</span> <span class="bn">0x10000</span></span>
+<span id="cb420-17"><a href="" aria-label="17"></a>    <span class="cf">jmp</span> <span class="kw">eax</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb421"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb421-1"><a href="" aria-label="1"></a><span class="co">; เติม 0x00 ให้ตาราง GDT </span></span>
+<span id="cb421-2"><a href="" aria-label="2"></a><span class="co">; เริ่มที่ขอบเขต 8-byte</span></span>
+<span id="cb421-3"><a href="" aria-label="3"></a><span class="bu">align</span> <span class="dv">8</span><span class="op">,</span> <span class="dt">db</span> <span class="dv">0</span></span>
+<span id="cb421-4"><a href="" aria-label="4"></a></span>
+<span id="cb421-5"><a href="" aria-label="5"></a><span class="fu">gdt:</span></span>
+<span id="cb421-6"><a href="" aria-label="6"></a></span>
+<span id="cb421-7"><a href="" aria-label="7"></a>    <span class="dt">dq</span> <span class="dv">0</span></span>
+<span id="cb421-8"><a href="" aria-label="8"></a>    <span class="dt">dq</span> <span class="bn">0x00CF9A000000FFFF</span></span>
+<span id="cb421-9"><a href="" aria-label="9"></a>    <span class="dt">dq</span> <span class="bn">0x00CF92000000FFFF</span></span>
+<span id="cb421-10"><a href="" aria-label="10"></a></span>
+<span id="cb421-11"><a href="" aria-label="11"></a><span class="fu">gdtr:</span></span>
+<span id="cb421-12"><a href="" aria-label="12"></a></span>
+<span id="cb421-13"><a href="" aria-label="13"></a>    <span class="dt">dw</span> gdtr <span class="op">-</span> gdt <span class="op">-</span> <span class="dv">1</span></span>
+<span id="cb421-14"><a href="" aria-label="14"></a>    <span class="dt">dd</span> gdt</span>
+<span id="cb421-15"><a href="" aria-label="15"></a></span>
+<span id="cb421-16"><a href="" aria-label="16"></a><span class="pp">times</span> <span class="dv">512</span><span class="op">-($-$$)</span> <span class="dt">db</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<p><img data-src="stage2_flow.png"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="kernel-entry-point">Kernel Entry Point</h3>
+<ol type="1">
+<li>Kernel Marker</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb422"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb422-1"><a href="" aria-label="1"></a><span class="cf">jmp</span> <span class="op">short</span> init</span>
+<span id="cb422-2"><a href="" aria-label="2"></a></span>
+<span id="cb422-3"><a href="" aria-label="3"></a><span class="dt">dw</span> <span class="dv">0</span></span>
+<span id="cb422-4"><a href="" aria-label="4"></a></span>
+<span id="cb422-5"><a href="" aria-label="5"></a><span class="dt">db</span> <span class="st">'K1'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="ผลทไดจากการ-assemble-และ-link-จรง">ผลที่ได้จากการ Assemble และ Link จริง</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Physical Address</th>
+<th>Data</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>10000</td>
+<td>EB</td>
+<td>JMP</td>
+</tr>
+<tr class="even">
+<td>10001</td>
+<td>04</td>
+<td>Relative Offset</td>
+</tr>
+<tr class="odd">
+<td>10002</td>
+<td>00</td>
+<td>Reserved</td>
+</tr>
+<tr class="even">
+<td>10003</td>
+<td>00</td>
+<td>Reserved</td>
+</tr>
+<tr class="odd">
+<td>10004</td>
+<td>4B</td>
+<td>ASCII K</td>
+</tr>
+<tr class="even">
+<td>10005</td>
+<td>31</td>
+<td>ASCII 1</td>
+</tr>
+<tr class="odd">
+<td>10006</td>
+<td>FC</td>
+<td>CLD</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="ดงนน-stage-2-จงตรวจสอบดวย">ดังนั้น Stage 2 จึงตรวจสอบด้วย</h3>
+<ul>
+<li>หากข้อมูล (Marker) ไม่ตรงกัน Bootloader จะแสดง Error และหยุดการทำงาน</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb423"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb423-1"><a href="" aria-label="1"></a><span class="bu">cmp</span> <span class="dt">word</span> <span class="op">[</span><span class="kw">es</span><span class="op">:</span><span class="dv">4</span><span class="op">],</span> <span class="bn">0x314B</span> <span class="co">; K1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="initializing-bss">2. Initializing BSS</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb424"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb424-1"><a href="" aria-label="1"></a><span class="bu">xor</span> <span class="kw">eax</span><span class="op">,</span> <span class="kw">eax</span>          <span class="co">; AL  = 0              (ตรงตาราง: ค่าที่จะเขียน)</span></span>
+<span id="cb424-2"><a href="" aria-label="2"></a><span class="bu">mov</span> <span class="kw">edi</span><span class="op">,</span> __bss_start  <span class="co">; EDI = จุดเริ่มต้น       (ตรงตาราง: Address ปลายทาง)</span></span>
+<span id="cb424-3"><a href="" aria-label="3"></a><span class="bu">mov</span> <span class="kw">ecx</span><span class="op">,</span> __bss_end    <span class="co">; ECX = จุดสิ้นสุด       (พักไว้เพื่อคำนวณเฉยๆ)</span></span>
+<span id="cb424-4"><a href="" aria-label="4"></a><span class="bu">sub</span> <span class="kw">ecx</span><span class="op">,</span> <span class="kw">edi</span>          <span class="co">; ECX = ขนาด (Bytes)   (ตรงตาราง: จำนวน Bytes)</span></span>
+<span id="cb424-5"><a href="" aria-label="5"></a><span class="bu">cld</span>                   <span class="co">; DF  = 0              (ตรงตาราง: ทิศทางเดินหน้า)</span></span>
+<span id="cb424-6"><a href="" aria-label="6"></a><span class="bu">rep</span> <span class="bu">stosb</span>             <span class="co">; เริ่มทำงานจริงโดยใช้ AL, EDI, ECX, DF</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><p>คำสั่ง <code>stosb</code> จะนำ <code>AL</code> ไปเขียนยัง Memory ที่ <code>ES:EDI</code> อ้างถึง และเพิ่ม <code>EDI</code> เมื่อ <code>DF</code> = 0</p></li>
+<li><p>ส่วน <code>rep stosb</code> จะทำซ้ำตามจำนวนที่กำหนดใน <code>ECX</code></p></li>
+</ul>
+<aside class="notes">
+<p>จุดที่อาจทำให้สับสนคือ ECX ถูกใช้งาน “2 จังหวะ” ในโค้ดชุดเดียวกัน:</p>
+<ol type="1">
+<li>จังหวะที่ 1 (เตรียมข้อมูลก่อนเรียก rep stosb):</li>
+</ol>
+<p>เรายืม ECX มาเก็บค่า __bss_end ชั่วคราวก่อน: mov ecx, __bss_end</p>
+<p>จากนั้นสั่ง sub ecx, edi เพื่อเอา (Address สิ้นสุด) - (Address เริ่มต้น)</p>
+<p>ผลลัพธ์ที่ได้คือ จำนวน Bytes แล้วเก็บกลับลงใน ECX พอดี</p>
+<ol start="2" type="1">
+<li>จังหวะที่ 2 (ตอนรันคำสั่ง rep stosb):</li>
+</ol>
+<p>ตอนนี้ ECX ไม่ใช่ Address แล้ว แต่เป็น “จำนวน Bytes” ตรงตามตารางเลยครับ</p>
+<p>CPU จะอ่านค่าจาก 4 ตัวนี้ตามตารางเป๊ะ:</p>
+<p>AL = 0 (ค่าที่จะเขียน)</p>
+<p>EDI = __bss_start (Address ปลายทางที่จะเริ่มเขียน)</p>
+<p>ECX = ขนาดของ .bss ที่เพิ่งลบได้ (จำนวน Bytes ที่จะเขียนซ้ำ)</p>
+<p>DF = 0 (เดินหน้าเพิ่มค่า EDI ทีละ 1 หลังเขียนเสร็จแต่ละไบต์)</p>
+<p>จะคล้าย C</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb425"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb425-1"><a href="" aria-label="1"></a><span class="dt">unsigned</span> <span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> bss_start<span class="op">;</span></span>
+<span id="cb425-2"><a href="" aria-label="2"></a></span>
+<span id="cb425-3"><a href="" aria-label="3"></a><span class="cf">while</span> <span class="op">(</span>p <span class="op">&lt;</span> bss_end<span class="op">)</span></span>
+<span id="cb425-4"><a href="" aria-label="4"></a><span class="op">{</span></span>
+<span id="cb425-5"><a href="" aria-label="5"></a>    <span class="op">*</span>p <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb425-6"><a href="" aria-label="6"></a>    p<span class="op">++;</span></span>
+<span id="cb425-7"><a href="" aria-label="7"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>หรือ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb426"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb426-1"><a href="" aria-label="1"></a>memset<span class="op">(</span>bss_start<span class="op">,</span> <span class="dv">0</span><span class="op">,</span> bss_size<span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="calling-kmain">3. Calling kmain()</h3>
+<ul>
+<li><p>ก่อน Execute <code>ESP = 0x00090000</code></p></li>
+<li><p>เมื่อ Execute <code>call kmain</code> แบบ 32-bit</p></li>
+<li><p>หลัง Execute</p></li>
+</ul>
+<p><span class="math display">\[
+\begin{aligned}
+ESP&amp;=0x90000-4 \\
+&amp;=\boxed{0x8FFFC}
+\end{aligned}
+\]</span></p>
+<ul>
+<li>Stack จะมีข้อมูลดังนี้</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Address</th>
+<th>Data</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x90000</code></td>
+<td>—</td>
+<td>Initial ESP</td>
+</tr>
+<tr class="even">
+<td><code>0x8FFFC</code></td>
+<td><code>0x0001001C</code></td>
+<td>Return Address ← ESP</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="calling-kmain-cont.">3. Calling kmain() (cont.)</h3>
+<ul>
+<li>จากนั้น CPU เปลี่ยน <code>EIP</code> ไปยัง function <code>kmain()</code></li>
+</ul>
+<p><img data-src="call_kmain.png"></p>
+</section>
+<section class="slide level2">
+
+<h3 id="writing-our-first-c-kernel">Writing Our First C Kernel</h3>
+<ul>
+<li>จะไม่มีการใช้ Linux System call กับ Standard C Library เข้ามา</li>
+</ul>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>kernel.c</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb427" data-filename="kernel.c"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb427-1"><a href="" aria-label="1"></a><span class="dt">volatile</span> <span class="dt">unsigned</span> <span class="dt">int</span> result<span class="op">;</span></span>
+<span id="cb427-2"><a href="" aria-label="2"></a><span class="dt">static</span> <span class="dt">void</span> print<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>s<span class="op">){</span></span>
+<span id="cb427-3"><a href="" aria-label="3"></a>    <span class="cf">while</span> <span class="op">(*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb427-4"><a href="" aria-label="4"></a>        __asm__ <span class="dt">volatile</span> <span class="op">(</span></span>
+<span id="cb427-5"><a href="" aria-label="5"></a>            <span class="st">"outb %0, $0xe9"</span></span>
+<span id="cb427-6"><a href="" aria-label="6"></a>            <span class="op">:</span></span>
+<span id="cb427-7"><a href="" aria-label="7"></a>            <span class="op">:</span> <span class="st">"a"</span><span class="op">(*</span>s<span class="op">)</span></span>
+<span id="cb427-8"><a href="" aria-label="8"></a>        <span class="op">);</span></span>
+<span id="cb427-9"><a href="" aria-label="9"></a>        <span class="op">++</span>s<span class="op">;</span></span>
+<span id="cb427-10"><a href="" aria-label="10"></a>    <span class="op">}</span></span>
+<span id="cb427-11"><a href="" aria-label="11"></a><span class="op">}</span></span>
+<span id="cb427-12"><a href="" aria-label="12"></a><span class="dt">void</span> kmain<span class="op">(</span><span class="dt">void</span><span class="op">){</span></span>
+<span id="cb427-13"><a href="" aria-label="13"></a>    print<span class="op">(</span><span class="st">"Lab 11 - kmain() in 32-bit C</span><span class="sc">\r\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb427-14"><a href="" aria-label="14"></a>    result <span class="op">=</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb427-15"><a href="" aria-label="15"></a>    print<span class="op">(</span><span class="st">"Returning to Assembly</span><span class="sc">\r\n</span><span class="st">"</span><span class="op">);</span></span>
+<span id="cb427-16"><a href="" aria-label="16"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section class="slide level2">
+
+<h3 id="global-variable">1. Global Variable</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb428"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb428-1"><a href="" aria-label="1"></a><span class="dt">volatile</span> <span class="dt">unsigned</span> <span class="dt">int</span> result<span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><p>ตัวแปรนี้มี Static Storage Duration และเริ่มต้นด้วยค่า 0</p></li>
+<li><p>ในไฟล์ที่ Build ได้ ตัวแปร <code>result</code> อยู่ใน <code>.bss</code></p></li>
+<li><p>เราใช้ <code>volatile</code> เพื่อกำหนดให้ Compiler รักษาการเข้าถึงตัวแปรตามข้อกำหนดของ Volatile Object เหมาะกับการทดลองตรวจสอบผลผ่าน Debugger</p></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb429"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb429-1"><a href="" aria-label="1"></a>result <span class="op">=</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>จะได้</li>
+</ul>
+<pre><code>result = 8</code></pre>
+</section>
+<section class="slide level2">
+
+<h3 id="why-cant-we-use-printf">2. Why Can’t We Use printf()?</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb431"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb431-1"><a href="" aria-label="1"></a><span class="dt">void</span> kmain<span class="op">(</span><span class="dt">void</span><span class="op">)</span></span>
+<span id="cb431-2"><a href="" aria-label="2"></a><span class="op">{</span></span>
+<span id="cb431-3"><a href="" aria-label="3"></a>    printf<span class="op">(</span><span class="st">"Hello Kernel"</span><span class="op">);</span></span>
+<span id="cb431-4"><a href="" aria-label="4"></a><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><p>ใน Environment นี้ยังไม่มี Header และ Implementation ของ printf() ที่เตรียมให้ Kernel</p></li>
+<li><p>หากประกาศ Function แล้วพยายาม Link โดยไม่มี Implementation ก็จะพบปัญหา Undefined Reference</p></li>
+<li><p>Kernel ต้องมีวิธีส่งข้อมูลออกไปยังอุปกรณ์จริงหรืออุปกรณ์จำลองด้วย</p></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="inline-assembly">3. Inline Assembly</h3>
+<ul>
+<li>สังเกตว่า Inline Assembly ของ GCC ตัวอย่างนี้ใช้ AT&amp;T Syntax ขณะที่ไฟล์ .asm ของเราใช้ NASM Intel Syntax จึงมีลำดับ Operand ต่างกัน</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb432"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb432-1"><a href="" aria-label="1"></a>__asm__ <span class="dt">volatile</span> <span class="op">(</span></span>
+<span id="cb432-2"><a href="" aria-label="2"></a>    <span class="st">"outb %0, $0xe9"</span></span>
+<span id="cb432-3"><a href="" aria-label="3"></a>    <span class="op">:</span></span>
+<span id="cb432-4"><a href="" aria-label="4"></a>    <span class="op">:</span> <span class="st">"a"</span><span class="op">(*</span>s<span class="op">)</span></span>
+<span id="cb432-5"><a href="" aria-label="5"></a><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>เทียบกับ NASM</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb433"><pre class="sourceCode numberSource asm number-lines code-with-copy"><code class="sourceCode fasm"><span id="cb433-1"><a href="" aria-label="1"></a><span class="bu">mov</span> <span class="kw">al</span><span class="op">,</span> <span class="st">'A'</span></span>
+<span id="cb433-2"><a href="" aria-label="2"></a><span class="bu">out</span> <span class="bn">0xE9</span><span class="op">,</span> <span class="kw">al</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="inline-assembly-cont.">3. Inline Assembly (cont.)</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Component</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>__asm__</code></td>
+<td>แทรก Assembly ใน C ด้วย GCC</td>
+</tr>
+<tr class="even">
+<td><code>volatile</code></td>
+<td>บอก Compiler ให้คงการทำงานของ Inline Assembly ที่มีผลข้างเคียง</td>
+</tr>
+<tr class="odd">
+<td><code>outb</code></td>
+<td>ส่งข้อมูลขนาด 1 Byte ไปยัง I/O Port</td>
+</tr>
+<tr class="even">
+<td><code>%0</code></td>
+<td>Operand ตัวแรก</td>
+</tr>
+<tr class="odd">
+<td><code>$0xe9</code></td>
+<td>หมายเลข Debug Port ของ QEMU</td>
+</tr>
+<tr class="even">
+<td><code>"a"</code></td>
+<td>กำหนดให้ใช้ (al)</td>
+</tr>
+<tr class="odd">
+<td><code>*s</code></td>
+<td>ข้อมูลจริงที่จะถูกพิมพ์</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>คำว่า <strong><code>volatile</code></strong> แปลตรงตัวว่า <strong>“ผันผวน / เปลี่ยนแปลงได้ง่าย”</strong> แต่ในบริบทของการเขียนภาษา C และ Assembly (โดยเฉพาะ <strong><code>__asm__ volatile</code></strong> ที่คุณถามถึงก่อนหน้านี้) มันคือคำสั่งที่เอาไว้ <strong>“ห้าม Compiler ปรับแต่ง (Optimize) หรือลบบล็อกนี้ทิ้ง”</strong> ครับ</p>
+<p>เพื่อให้เห็นภาพชัดขึ้น มี 2 ความหมายหลักในงานเขียน OS / Systems Programming:</p>
+<hr>
+<h3 id="ใน-__asm__-volatile-...-gcc-inline-assembly">1. ใน <code>__asm__ volatile (...)</code> (GCC Inline Assembly)</h3>
+<p>โดยปกติเวลา Compiler (เช่น <code>gcc -O2</code>) เห็นโค้ด Inline Assembly ที่ <strong>ไม่มี Output</strong> (สังเกตจากช่อง <code>: :</code> ที่ว่างไว้หลัง <code>outb</code>):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb434"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb434-1"><a href="" aria-label="1"></a>__asm__ <span class="dt">volatile</span> <span class="op">(</span></span>
+<span id="cb434-2"><a href="" aria-label="2"></a>    <span class="st">"outb %0, $0xe9"</span></span>
+<span id="cb434-3"><a href="" aria-label="3"></a>    <span class="op">:</span>            <span class="co">// &lt;-- ไม่มี Output!</span></span>
+<span id="cb434-4"><a href="" aria-label="4"></a>    <span class="op">:</span> <span class="st">"a"</span><span class="op">(*</span>s<span class="op">)</span></span>
+<span id="cb434-5"><a href="" aria-label="5"></a><span class="op">);</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>ถ้าไม่ใส่ <code>volatile</code>:</strong> Compiler อาจมองว่า <em>“โค้ดนี้รับ Input เข้ามา แต่ไม่ได้คืนค่าอะไรกลับไปเลย แปลว่าไม่มีประโยชน์”</em> แล้วมันอาจ <strong>ลบทิ้งไปเลย</strong> หรือย้ายลำดับไปไว้ที่อื่น</li>
+<li><strong>พอใส่ <code>volatile</code>:</strong> เป็นการบังคับ Compiler ว่า <strong>“ห้ามลบทิ้ง ห้ามย้ายลำดับ และห้ามยุบรวม ถึงแม้จะดูเหมือนไม่มีผลลัพธ์ในภาษา C ก็ตาม”</strong> เพราะมันมี Side Effect ภายนอก (ในที่นี้คือการส่งตัวอักษรออกไปที่ I/O Port <code>0xe9</code> ให้ QEMU แสดงผล)</li>
+</ul>
+<hr>
+<h3 id="ในการประกาศตวแปร-volatile-เชน-volatile-char-vga">2. ในการประกาศตัวแปร <code>volatile</code> (เช่น <code>volatile char *vga</code>)</h3>
+<p>ในงานเขียน Kernel หรือ Embedded เช่น การเขียนตัวอักษรลง Video Memory (<code>0xB8000</code>) หรืออ่านค่าจาก Hardware Register:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb435"><pre class="sourceCode numberSource c number-lines code-with-copy"><code class="sourceCode c"><span id="cb435-1"><a href="" aria-label="1"></a><span class="dt">volatile</span> <span class="dt">char</span> <span class="op">*</span>video <span class="op">=</span> <span class="op">(</span><span class="dt">volatile</span> <span class="dt">char</span> <span class="op">*)</span><span class="bn">0xB8000</span><span class="op">;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>ถ้าไม่ใส่ <code>volatile</code>:</strong> Compiler จะคิดว่าค่าใน Memory นั้นไม่มีทางเปลี่ยนเองได้ถ้าโค้ด C ไม่ได้แก้มัน จึงอาจแอบ Cache ค่าไว้ใน Register หรือถ้าเห็นการเขียนซ้ำที่เดิม 2 ครั้ง มันอาจลบครั้งแรกทิ้งแล้วเหลือแค่ครั้งสุดท้าย</li>
+<li><strong>พอใส่ <code>volatile</code>:</strong> เป็นการบอก Compiler ว่า <strong>“ค่าที่ตำแหน่ง Memory นี้อาจถูกเปลี่ยนแปลงจากภายนอกได้ตลอดเวลา (เช่น จาก Hardware, Interrupt หรือ Thread อื่น) ให้ไปอ่าน/เขียนจาก Memory จริงทุกครั้ง ห้ามแอบ Cache หรือตัดทิ้ง”</strong></li>
+</ul>
+<hr>
+<p><strong>สรุปสั้นๆ:</strong> <code>volatile</code> คือการบอก Compiler ว่า <strong>“เชื่อฉันเถอะ โค้ดนี้มีความสำคัญกับโลกภายนอก (Hardware/I/O) อย่าไปหวังดี Optimize หรือลบทิ้งนะ”</strong> ครับ</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
+<h3 id="implementing-the-linker-script">Implementing the Linker Script</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb436"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb436-1"><a href="" aria-label="1"></a>OUTPUT_FORMAT(elf32-i386)</span>
+<span id="cb436-2"><a href="" aria-label="2"></a>ENTRY(_start)</span>
+<span id="cb436-3"><a href="" aria-label="3"></a>PHDRS</span>
+<span id="cb436-4"><a href="" aria-label="4"></a>{</span>
+<span id="cb436-5"><a href="" aria-label="5"></a>    code PT_LOAD FLAGS(5);</span>
+<span id="cb436-6"><a href="" aria-label="6"></a>    data PT_LOAD FLAGS(6);</span>
+<span id="cb436-7"><a href="" aria-label="7"></a>}</span>
+<span id="cb436-8"><a href="" aria-label="8"></a>SECTIONS</span>
+<span id="cb436-9"><a href="" aria-label="9"></a>{</span>
+<span id="cb436-10"><a href="" aria-label="10"></a>    . = 0x10000;</span>
+<span id="cb436-11"><a href="" aria-label="11"></a>    .text :</span>
+<span id="cb436-12"><a href="" aria-label="12"></a>    {</span>
+<span id="cb436-13"><a href="" aria-label="13"></a>        KEEP(*(.entry))</span>
+<span id="cb436-14"><a href="" aria-label="14"></a>        *(.text*)</span>
+<span id="cb436-15"><a href="" aria-label="15"></a>    } :code</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb437"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb437-1"><a href="" aria-label="1"></a></span>
+<span id="cb437-2"><a href="" aria-label="2"></a>    .rodata :</span>
+<span id="cb437-3"><a href="" aria-label="3"></a>    {</span>
+<span id="cb437-4"><a href="" aria-label="4"></a>        *(.rodata*)</span>
+<span id="cb437-5"><a href="" aria-label="5"></a>    }</span>
+<span id="cb437-6"><a href="" aria-label="6"></a></span>
+<span id="cb437-7"><a href="" aria-label="7"></a>    . = ALIGN(16);</span>
+<span id="cb437-8"><a href="" aria-label="8"></a></span>
+<span id="cb437-9"><a href="" aria-label="9"></a>    .data :</span>
+<span id="cb437-10"><a href="" aria-label="10"></a>    {</span>
+<span id="cb437-11"><a href="" aria-label="11"></a>        *(.data*)</span>
+<span id="cb437-12"><a href="" aria-label="12"></a>    } :data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="implementing-the-linker-script-1">Implementing the Linker Script</h3>
+<div class="columns">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb438"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb438-1"><a href="" aria-label="1"></a>    .bss (NOLOAD) :</span>
+<span id="cb438-2"><a href="" aria-label="2"></a>    {</span>
+<span id="cb438-3"><a href="" aria-label="3"></a>        __bss_start = .;</span>
+<span id="cb438-4"><a href="" aria-label="4"></a></span>
+<span id="cb438-5"><a href="" aria-label="5"></a>        *(.bss*)</span>
+<span id="cb438-6"><a href="" aria-label="6"></a>        *(COMMON)</span>
+<span id="cb438-7"><a href="" aria-label="7"></a></span>
+<span id="cb438-8"><a href="" aria-label="8"></a>        __bss_end = .;</span>
+<span id="cb438-9"><a href="" aria-label="9"></a></span>
+<span id="cb438-10"><a href="" aria-label="10"></a>    } :data</span>
+<span id="cb438-11"><a href="" aria-label="11"></a></span>
+<span id="cb438-12"><a href="" aria-label="12"></a>    ASSERT(_start == 0x10000,</span>
+<span id="cb438-13"><a href="" aria-label="13"></a>           "Wrong kernel entry")</span>
+<span id="cb438-14"><a href="" aria-label="14"></a></span>
+<span id="cb438-15"><a href="" aria-label="15"></a>    ASSERT(. &lt;= 0x11000,</span>
+<span id="cb438-16"><a href="" aria-label="16"></a>"Kernel exceeds the lab's 4 KiB budget")</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb439"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb439-1"><a href="" aria-label="1"></a>    /DISCARD/ :</span>
+<span id="cb439-2"><a href="" aria-label="2"></a>    {</span>
+<span id="cb439-3"><a href="" aria-label="3"></a>        *(.comment)</span>
+<span id="cb439-4"><a href="" aria-label="4"></a>        *(.eh_frame*)</span>
+<span id="cb439-5"><a href="" aria-label="5"></a>        *(.note*)</span>
+<span id="cb439-6"><a href="" aria-label="6"></a>    }</span>
+<span id="cb439-7"><a href="" aria-label="7"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+</section>
+<section class="slide level2">
+
+<h3 id="kernel-starting-address">1. Kernel Starting Address</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb440"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb440-1"><a href="" aria-label="1"></a>. = 0x10000;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>กำหนดตำแหน่งเริ่มต้นที่ Kernel จะถูก Link ให้ทำงาน</li>
+</ul>
+<h3 id="kernel-entry">2. Kernel Entry</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb441"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb441-1"><a href="" aria-label="1"></a>KEEP(*(.entry))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><p>กำหนดให้ Machine Code จาก Section .entry ของ entry.asm อยู่ก่อน Code อื่น และรักษา Section นี้ไว้เมื่อใช้การตัด Section ที่ไม่ได้ใช้งาน</p></li>
+<li><p>เพราะ Bootloader ของเรากระโดดมายัง Address 0x10000 โดยตรง จึงต้องมีคำสั่งเริ่มต้นจริงอยู่ตรงนั้น</p></li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="bss-symbols">3. BSS Symbols</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb442"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb442-1"><a href="" aria-label="1"></a>__bss_start = .;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb443"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb443-1"><a href="" aria-label="1"></a>__bss_end = .;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>สร้าง Symbol ที่ Assembly สามารถนำไปใช้คำนวณพื้นที่ที่ต้องกำหนดค่าให้เป็นศูนย์</li>
+</ul>
+</section>
+<section class="slide level2">
+
+<h3 id="kernel-size-limit">4. Kernel Size Limit</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb444"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb444-1"><a href="" aria-label="1"></a>ASSERT(. &lt;= 0x11000,</span>
+<span id="cb444-2"><a href="" aria-label="2"></a>       "Kernel exceeds the lab's 4 KiB budget")</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><p>เนื่องจากเรากำหนดพื้นที่ Kernel ไว้ตั้งแต่ <code>0x10000 – 0x10FFF</code></p></li>
+<li><p>หาก Kernel รวมพื้นที่ .bss มีขนาดเกินขอบเขตดังกล่าว Linker จะรายงาน Error</p></li>
+</ul>
+<h3 id="program-headers">5. Program Headers</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb445"><pre class="sourceCode numberSource ld number-lines code-with-copy"><code class="sourceCode"><span id="cb445-1"><a href="" aria-label="1"></a>code PT_LOAD FLAGS(5);</span>
+<span id="cb445-2"><a href="" aria-label="2"></a>data PT_LOAD FLAGS(6);</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>กำหนด Permission ใน ELF</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Value</th>
+<th>ELF Permission</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>5</td>
+<td>Read + Execute</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Read + Write</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="building-the-kernel">Building the Kernel</h3>
+<h4 id="step-1---assemble-kernel-entry">Step 1 - Assemble Kernel Entry</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb446"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb446-1"><a href="" aria-label="1"></a><span class="fu">nasm</span> <span class="at">-f</span> elf32 <span class="at">-g</span> <span class="at">-F</span> dwarf <span class="dt">\</span></span>
+<span id="cb446-2"><a href="" aria-label="2"></a>    entry.asm <span class="at">-o</span> entry.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<h4 id="step-2---compile-c-kernel">Step 2 - Compile C Kernel</h4>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb447"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb447-1"><a href="" aria-label="1"></a><span class="fu">gcc</span> <span class="at">-m32</span> <span class="dt">\</span></span>
+<span id="cb447-2"><a href="" aria-label="2"></a>    <span class="at">-march</span><span class="op">=</span>i386 <span class="dt">\</span></span>
+<span id="cb447-3"><a href="" aria-label="3"></a>    <span class="at">-g</span> <span class="dt">\</span></span>
+<span id="cb447-4"><a href="" aria-label="4"></a>    <span class="at">-O0</span> <span class="dt">\</span></span>
+<span id="cb447-5"><a href="" aria-label="5"></a>    <span class="at">-ffreestanding</span> <span class="dt">\</span></span>
+<span id="cb447-6"><a href="" aria-label="6"></a>    <span class="at">-fno-pie</span> <span class="dt">\</span></span>
+<span id="cb447-7"><a href="" aria-label="7"></a>    <span class="at">-fno-stack-protector</span> <span class="dt">\</span></span>
+<span id="cb447-8"><a href="" aria-label="8"></a>    <span class="at">-fno-asynchronous-unwind-tables</span> <span class="dt">\</span></span>
+<span id="cb447-9"><a href="" aria-label="9"></a>    <span class="at">-c</span> kernel.c <span class="dt">\</span></span>
+<span id="cb447-10"><a href="" aria-label="10"></a>    <span class="at">-o</span> kernel.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="gcc-options">GCC Options</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>-m32</code></td>
+<td>สร้างโปรแกรมสำหรับ x86 32-bit</td>
+</tr>
+<tr class="even">
+<td><code>-march=i386</code></td>
+<td>กำหนด Target Instruction Set</td>
+</tr>
+<tr class="odd">
+<td><code>-g</code></td>
+<td>สร้าง Debug Information</td>
+</tr>
+<tr class="even">
+<td><code>-O0</code></td>
+<td>ปิด Optimization ส่วนใหญ่เพื่อให้ง่ายต่อการ Debug</td>
+</tr>
+<tr class="odd">
+<td><code>-ffreestanding</code></td>
+<td>กำหนด Freestanding Environment</td>
+</tr>
+<tr class="even">
+<td><code>-fno-pie</code></td>
+<td>ปิดการสร้าง Position Independent Executable Code</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="gcc-options-cont.">GCC Options (cont.)</h3>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>-fno-stack-protector</code></td>
+<td>ปิด Stack Protector ที่ต้องอาศัย Runtime Support ซึ่ง Lab ยังไม่ได้เตรียม</td>
+</tr>
+<tr class="even">
+<td><code>-fno-asynchronous-unwind-tables</code></td>
+<td>ลดข้อมูลสำหรับ Stack Unwinding</td>
+</tr>
+<tr class="odd">
+<td><code>-c</code></td>
+<td>Compile เป็น Object File โดยยังไม่ Link</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="linking">Linking</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb448"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb448-1"><a href="" aria-label="1"></a><span class="fu">ld</span> <span class="at">-m</span> elf_i386 <span class="dt">\</span></span>
+<span id="cb448-2"><a href="" aria-label="2"></a>    <span class="at">-T</span> linker.ld <span class="dt">\</span></span>
+<span id="cb448-3"><a href="" aria-label="3"></a>    <span class="at">-o</span> kernel.elf <span class="dt">\</span></span>
+<span id="cb448-4"><a href="" aria-label="4"></a>    entry.o kernel.o</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="step-4---convert-elf-to-raw-binary">Step 4 - Convert ELF to Raw Binary</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb449"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb449-1"><a href="" aria-label="1"></a><span class="ex">objcopy</span> <span class="at">-O</span> binary kernel.elf kernel.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>kernel.elf</code></td>
+<td>เก็บ Symbol และ Debug Information สำหรับ GDB</td>
+</tr>
+<tr class="even">
+<td><code>kernel.bin</code></td>
+<td>Machine Code และข้อมูลที่ Bootloader โหลดเข้า RAM</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section class="slide level2">
+
+<h3 id="step-5---create-disk-image">Step 5 - Create Disk Image</h3>
+<ul>
+<li>Stage 1</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb450"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb450-1"><a href="" aria-label="1"></a><span class="fu">nasm</span> <span class="at">-f</span> bin stage1.asm <span class="at">-o</span> stage1.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Stage 2</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb451"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb451-1"><a href="" aria-label="1"></a><span class="fu">nasm</span> <span class="at">-f</span> bin stage2.asm <span class="at">-o</span> stage2.bin</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>Combine</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb452"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb452-1"><a href="" aria-label="1"></a><span class="fu">cat</span> stage1.bin stage2.bin kernel.bin <span class="op">&gt;</span> disk.img</span>
+<span id="cb452-2"><a href="" aria-label="2"></a></span>
+<span id="cb452-3"><a href="" aria-label="3"></a><span class="fu">truncate</span> <span class="at">-s</span> 1440K disk.img</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section class="slide level2">
+
+<h3 id="running-1">Running</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb453"><pre class="sourceCode numberSource bash number-lines code-with-copy"><code class="sourceCode bash"><span id="cb453-1"><a href="" aria-label="1"></a><span class="ex">qemu-system-i386</span> <span class="at">-accel</span> tcg <span class="at">-no-reboot</span> <span class="at">-display</span> none <span class="at">-monitor</span> none <span class="at">-serial</span> none <span class="at">-debugcon</span> stdio <span class="at">-boot</span> a <span class="at">-drive</span> if=floppy,format=raw,readonly=on,file=disk.img</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>OUTPUT</li>
+</ul>
+<pre><code>Stage 1 - reading sector 2
+Lab 11 - kmain() in 32-bit C
+Returning to Assembly</code></pre>
 
 </section>
     </div>
